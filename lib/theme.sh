@@ -10,18 +10,28 @@ theme_available() {
   done
 }
 
+theme_title() { printf '%s%s' "$(printf '%s' "$1" | cut -c1 | tr '[:lower:]' '[:upper:]')" "$(printf '%s' "$1" | cut -c2-)"; }
+
+# The 16 colours of the loaded theme in ANSI, in the order of their numbers.
+theme_ansi() {
+  local black
+  # Black and white must stay readable on the background of the theme.
+  if [ "$THEME_KIND" = dark ]; then
+    black=$BG_ALT ANSI_WHITE=$FG_DIM
+  else
+    black=$FG ANSI_WHITE=$MUTED
+  fi
+  ANSI="$black $RED $GREEN $YELLOW $BLUE $PURPLE $CYAN $ANSI_WHITE $MUTED $RED $GREEN $ORANGE $BLUE $PINK $CYAN $FG"
+}
+
 theme_render() { # name
   local out=$THEME_DIR black white
   # shellcheck source=/dev/null
   . "$NOCTRA_HOME/themes/$1.sh"
   mkdir -p "$out"
   shell_strings "$1"
-  # ANSI black/white must stay readable on the background of the theme.
-  if [ "$THEME_KIND" = dark ]; then
-    black=$BG_ALT white=$FG_DIM
-  else
-    black=$FG white=$MUTED
-  fi
+  theme_ansi
+  black=${ANSI%% *} white=$ANSI_WHITE
 
   cat >"$out/kitty.conf" <<EOF
 background $BG
@@ -60,7 +70,12 @@ color15 $FG
 map kitty_mod+i kitten "$NOCTRA_HOME/config/kitty/side.py"
 EOF
 
+  motion_render "$out"
   terminal_render "$out" "$black" "$white"
+  # shellcheck disable=SC2086
+  gnome_render "$1" $ANSI
+  # shellcheck disable=SC2086
+  apple_render "$1" $ANSI
 
   cat >"$out/tmux.conf" <<EOF
 set -g status-style "bg=$BG_ALT,fg=$FG_DIM"
@@ -291,6 +306,7 @@ return {
   bg = "$BG", bg_alt = "$BG_ALT", bg_sel = "$BG_SEL", fg = "$FG", fg_dim = "$FG_DIM", muted = "$MUTED",
   red = "$RED", orange = "$ORANGE", yellow = "$YELLOW", green = "$GREEN", cyan = "$CYAN",
   blue = "$BLUE", purple = "$PURPLE", pink = "$PINK", accent = "$ACCENT",
+  motion = $([ -e "$out/still" ] && echo false || echo true),
   diff_add = "$DIFF_ADD", diff_del = "$DIFF_DEL", diff_text = "$DIFF_ADD_EMPH",
 }
 EOF
@@ -330,5 +346,6 @@ cmd_theme() {
   conf_set theme "$name"
   theme_render "$name"
   theme_reload
+  apple_switch "$name"
   ok "$(t theme_set "$name")"
 }

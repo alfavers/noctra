@@ -95,6 +95,7 @@ Server für TypeScript, Python, Rust, Go, Java und Dart können Code aus dem Pro
 | `noctra ai`, `ai` | KI-Agent, siehe unten |
 | `noctra commit`, `gcm` | Commit-Nachricht für vorgemerkte Änderungen vorschlagen lassen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln, oder direkt: `noctra theme dawn` |
+| `noctra motion on` / `noctra motion off` | Animationen ein- oder ausschalten |
 | `noctra lang` | Sprache wechseln |
 | `noctra stack` / `noctra stack rust` | Programmiersprachen zeigen und hinzufügen |
 | `noctra keys` | Tastenkürzel |
@@ -110,6 +111,11 @@ Server für TypeScript, Python, Rust, Go, Java und Dart können Code aus dem Pro
 `noctra stack` zeigt und ergänzt Umgebungen. Für eine andere Version in einem Projekt dort `mise use node@24` ausführen.
 Die Version wird in `mise.toml` festgehalten und beim Betreten des Ordners aktiv.
 
+## Animationen
+
+Cursor-Spur in kitty, Bewegung in Neovim, Logo im Menü und Anzeige der KI: `noctra motion off` schaltet alles ab, `noctra motion on` wieder ein.
+Ohne eigene Wahl gilt die Einstellung deines Systems für weniger Bewegung. Offene Neovim-Fenster folgen sofort.
+
 ## Terminals
 
 Noctra richtet jedes dieser Terminals ein, das es bei `noctra install` findet. Später installiert? `noctra install --config-only`.
@@ -120,11 +126,15 @@ Noctra richtet jedes dieser Terminals ein, das es bei `noctra install` findet. S
 | iTerm2 | einmal in den Einstellungen unter Profiles das Profil **Noctra** wählen, deine Profile bleiben unverändert |
 | Ghostty | Konfiguration neu laden: Strg+Umschalt+, auf Linux, Cmd+Umschalt+, auf macOS. Das gilt auch nach einem Theme-Wechsel |
 | WezTerm, Alacritty | nichts zu tun, Theme-Wechsel wirken sofort |
+| GNOME Terminal | einmal in den Einstellungen das Profil **Noctra** als Standard wählen, Theme-Wechsel wirken sofort |
+| Ptyxis (Fedora), nicht als Flatpak | wie GNOME Terminal. Die Schrift gilt in Ptyxis für alle Profile, wähle dort *JetBrainsMono Nerd Font* selbst |
+| Terminal von macOS | die Profildatei laden, die die Einrichtung nennt, und in den Einstellungen als Standard wählen. Volle Farben gibt es ab macOS 26 |
 | Windows Terminal | neu starten und in der Profilliste **Noctra (Ubuntu)** öffnen, siehe unten |
 
 Hast du für WezTerm oder in Alacritty den Abschnitt `[general]` schon selbst angelegt, zeigt die Einrichtung die Zeile, die du
 ergänzen musst. Eine alte `alacritty.yml` wandelst du vorher mit `alacritty migrate` um. In diesen Terminals öffnet Strg+Umschalt+I die KI in tmux als Seitenleiste, sonst im ganzen Fenster.
-iTerm2 ist noch nicht auf einem Mac geprüft.
+In GNOME Terminal, Ptyxis und dem Terminal von macOS gibt es diese Taste nicht, dort öffnet Alt+A oder `ai` die KI.
+iTerm2 und das Terminal von macOS sind noch nicht auf einem Mac geprüft.
 
 ### Windows Terminal mit WSL 2
 

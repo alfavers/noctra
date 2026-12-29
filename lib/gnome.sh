@@ -1,0 +1,188 @@
+# shellcheck shell=bash
+# GNOME Terminal and Ptyxis, the terminal of Fedora and other current GNOME systems.
+#
+# Both keep their profiles in the settings service of GNOME and not in files. Noctra adds a profile of its own there,
+# the profiles of the user and the choice of the default one stay as they are.
+
+GNOME_LIST=org.gnome.Terminal.ProfilesList
+GNOME_ID=6e6f6374-7261-4a00-8000-7465726d696e
+GNOME_PROFILE=org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$GNOME_ID/
+PTYXIS_LIST=org.gnome.Ptyxis
+PTYXIS_ID=6e6f637472614a0080007465726d696e
+PTYXIS_PROFILE_PATH=org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/$PTYXIS_ID/
+PTYXIS_PALETTES=$NOCTRA_DATA/org.gnome.Ptyxis/palettes
+
+# The service belongs to the session and not to $HOME. With another home folder, as in tests, it would change the
+# settings of the real user, so nothing happens then.
+_gnome_there() { # schema
+  local home
+  [ "$OS" = linux ] && has gsettings || return 1
+  if [ -z "${NOCTRA_GSETTINGS_TEST:-}" ]; then
+    home=$(getent passwd "$(id -u)" | cut -d: -f6) || return 1
+    [ -n "$home" ] && [ "$HOME" -ef "$home" ] || return 1
+  fi
+  gsettings list-keys "$1" >/dev/null 2>&1
+}
+
+_gnome_has() { # schema key id
+  case $(gsettings get "$1" "$2" 2>/dev/null) in *"'$3'"*) return 0 ;; *) return 1 ;; esac
+}
+
+_gnome_add() { # schema key id
+  local list
+  list=$(gsettings get "$1" "$2") || return 1
+  case $list in
+    *"'$3'"*) return 0 ;;
+    *"'"*) list="${list%]}, '$3']" ;;
+    *) list="['$3']" ;;
+  esac
+  # Without a session, for example over SSH, writing fails without an error code.
+  gsettings set "$1" "$2" "$list" 2>/dev/null
+  _gnome_has "$1" "$2" "$3"
+}
+
+# The default of the user, to return to it when Noctra is removed.
+_gnome_remember() { # schema default-key id
+  local default
+  default=$(gsettings get "$1" "$2" | tr -d "'")
+  if [ -n "$default" ] && [ "$default" != "$3" ]; then
+    mkdir -p "$NOCTRA_STATE" && printf '%s\n' "$default" >"$NOCTRA_STATE/$1.default"
+  fi
+}
+
+_gnome_drop() { # schema key default-key id profile
+  local list next=
+  _gnome_has "$1" "$2" "$4" || return 0
+  list=$(gsettings get "$1" "$2" | sed "s/, '$4'//; s/'$4', //; s/'$4'//")
+  if [ "$(gsettings get "$1" "$3")" = "'$4'" ]; then
+    [ ! -r "$NOCTRA_STATE/$1.default" ] || read -r next <"$NOCTRA_STATE/$1.default" || true
+    case $list in
+      *"'${next:-none}'"*) ;;
+      *) next=$(printf '%s' "$list" | sed -n "s/^[^']*'\([^']*\)'.*/\1/p") ;;
+    esac
+    if [ -n "$next" ]; then gsettings set "$1" "$3" "$next"; else gsettings reset "$1" "$3"; fi
+  fi 2>/dev/null
+  case $list in
+    *"'"*) gsettings set "$1" "$2" "$list" ;;
+    *) gsettings reset "$1" "$2" ;;
+  esac 2>/dev/null
+  # Without a session nothing was written, although gsettings reports success.
+  ! _gnome_has "$1" "$2" "$4" || return 1
+  gsettings reset-recursively "$5"
+  rm -f "$NOCTRA_STATE/$1.default"
+}
+
+_ptyxis_palette() { # title 16 colours
+  local i color section
+  printf '[Palette]\nName=%s\n' "$1"
+  shift
+  # The same colours for both, so that the light or dark mode of GNOME does not change the theme.
+  for section in Light Dark; do
+    printf '\n[%s]\nBackground=%s\nForeground=%s\nCursor=%s\n' "$section" "$BG" "$FG" "$ACCENT"
+    i=0
+    for color in "$@"; do
+      printf 'Color%s=%s\n' "$i" "$color"
+      i=$((i + 1))
+    done
+  done
+}
+
+# All themes at once: a running Ptyxis falls back to its own colours if it is told to use a file it has not read yet.
+_ptyxis_palettes() {
+  local name file
+  mkdir -p "$PTYXIS_PALETTES" || return 1
+  for name in $(theme_available); do
+    file=$PTYXIS_PALETTES/noctra-$name
+    (
+      # shellcheck source=/dev/null
+      . "$NOCTRA_HOME/themes/$name.sh"
+      theme_ansi
+      # shellcheck disable=SC2086
+      _ptyxis_palette "Noctra $(theme_title "$name")" $ANSI
+    ) >"$file.tmp" || return 1
+    if [ "$(cat "$file.tmp")" = "$(cat "$file.palette" 2>/dev/null)" ]; then rm -f "$file.tmp"; else mv "$file.tmp" "$file.palette" || return 1; fi
+  done
+}
+
+# Before its first start Ptyxis has no profile and would take ours as the default. It gets a plain one first.
+_ptyxis_first() {
+  local id
+  case $(gsettings get "$PTYXIS_LIST" profile-uuids) in *"'"*) return 0 ;; esac
+  id=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+  gsettings set "$PTYXIS_LIST" profile-uuids "['$id']" 2>/dev/null
+  gsettings set "$PTYXIS_LIST" default-profile-uuid "$id" 2>/dev/null
+}
+
+# The colours are variables of the loaded theme.
+gnome_render() { # theme 16 colours
+  local name=$1 palette='' color new key value
+  shift
+  if _gnome_there "$PTYXIS_LIST"; then
+    _ptyxis_palettes || warn "$(t gnome_failed Ptyxis)"
+    _ptyxis_first
+    _gnome_remember "$PTYXIS_LIST" default-profile-uuid "$PTYXIS_ID"
+    new=1
+    ! _gnome_has "$PTYXIS_LIST" profile-uuids "$PTYXIS_ID" || new=0
+    if [ "$new" = 1 ]; then
+      gsettings set "$PTYXIS_PROFILE_PATH" label Noctra 2>/dev/null
+      gsettings set "$PTYXIS_PROFILE_PATH" cell-height-scale 1.1 2>/dev/null
+    fi
+    gsettings set "$PTYXIS_PROFILE_PATH" palette "noctra-$name" 2>/dev/null
+    _gnome_add "$PTYXIS_LIST" profile-uuids "$PTYXIS_ID" || warn "$(t gnome_failed Ptyxis)"
+  fi
+  if _gnome_there "$GNOME_LIST"; then
+    _gnome_remember "$GNOME_LIST" default "$GNOME_ID"
+    for color in "$@"; do palette="$palette, '$color'"; done
+    new=1
+    ! _gnome_has "$GNOME_LIST" list "$GNOME_ID" || new=0
+    # What is no colour is set only once, so that changes by the user stay.
+    [ "$new" = 0 ] || while read -r key value; do
+      gsettings set "$GNOME_PROFILE" "$key" "$value" 2>/dev/null
+    done <<EOF
+visible-name Noctra
+use-system-font false
+font JetBrainsMono Nerd Font 12
+cell-height-scale 1.1
+cursor-shape ibeam
+scrollback-lines 20000
+EOF
+    while read -r key value; do
+      gsettings set "$GNOME_PROFILE" "$key" "$value" 2>/dev/null
+    done <<EOF
+use-theme-colors false
+background-color $BG
+foreground-color $FG
+palette [${palette#, }]
+cursor-colors-set true
+cursor-background-color $ACCENT
+cursor-foreground-color $BG
+highlight-colors-set true
+highlight-background-color $BG_SEL
+highlight-foreground-color $FG
+EOF
+    _gnome_add "$GNOME_LIST" list "$GNOME_ID" || warn "$(t gnome_failed "GNOME Terminal")"
+  fi
+  return 0
+}
+
+gnome_hint() {
+  if _gnome_there "$PTYXIS_LIST" && [ "$(gsettings get "$PTYXIS_LIST" default-profile-uuid)" != "'$PTYXIS_ID'" ]; then
+    info "$(t terminal_profile Ptyxis)"
+  fi
+  if _gnome_there "$GNOME_LIST" && [ "$(gsettings get "$GNOME_LIST" default)" != "'$GNOME_ID'" ]; then
+    info "$(t terminal_profile "GNOME Terminal")"
+  fi
+}
+
+gnome_remove() {
+  if _gnome_there "$PTYXIS_LIST"; then
+    if _gnome_drop "$PTYXIS_LIST" profile-uuids default-profile-uuid "$PTYXIS_ID" "$PTYXIS_PROFILE_PATH"; then
+      rm -f "$PTYXIS_PALETTES"/noctra-*.palette
+    else
+      warn "$(t gnome_left Ptyxis)"
+    fi
+  fi
+  if _gnome_there "$GNOME_LIST"; then
+    _gnome_drop "$GNOME_LIST" list default "$GNOME_ID" "$GNOME_PROFILE" || warn "$(t gnome_left "GNOME Terminal")"
+  fi
+}

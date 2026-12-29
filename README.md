@@ -1,7 +1,7 @@
 # Noctra
 
 Das Terminal für alle, die bauen: Zsh, kitty, tmux, Neovim, ein KI-Agent und über 30 Entwicklerwerkzeuge in einem Guss.
-Nutzt du lieber iTerm2, Ghostty, WezTerm, Alacritty oder Windows Terminal, bekommen sie dasselbe Theme.
+Nutzt du lieber GNOME Terminal, Ptyxis, iTerm2, das Terminal von macOS, Ghostty, WezTerm, Alacritty oder Windows Terminal, bekommen sie dasselbe Theme.
 Ein Skript richtet alles ein. [English version](README.en.md)
 
 ![Menü](docs/images/menu.png)
@@ -13,7 +13,7 @@ git clone https://github.com/alfavers/noctra.git && cd noctra && ./install.sh
 ```
 
 Danach kitty öffnen. Voraussetzung ist Linux oder macOS mit `git` und `curl`. Unter Windows läuft Noctra in WSL 2, die Schritte
-stehen im [Handbuch](docs/manual.de.md#windows-terminal-mit-wsl-2). Auf echtem Windows und mit iTerm2 ist es noch nicht erprobt.
+stehen im [Handbuch](docs/manual.de.md#windows-terminal-mit-wsl-2). Auf echtem Windows und auf dem Mac mit iTerm2 oder Terminal ist es noch nicht erprobt.
 Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Systempakete und die Login-Shell gebraucht, und der Befehl wird vorher angezeigt.
 
 | Option | Wirkung |
@@ -36,6 +36,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra project` oder `p` | Projekt wählen, tmux mit Editor, Shell und Lazygit öffnen |
 | `noctra guide` | Anleitung mit Beispielen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln |
+| `noctra motion off` | Animationen abschalten |
 | `noctra lang` | Sprache wechseln |
 | `noctra stack rust` | Programmiersprache hinzufügen |
 | `noctra commit` | Commit-Nachricht vorschlagen lassen |

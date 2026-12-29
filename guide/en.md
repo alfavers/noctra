@@ -61,6 +61,7 @@ Files the agent reads go to the provider you chose. Files with secrets are block
 ## look · Appearance and language
 
 - `noctra theme` changes the theme with a preview, `noctra lang` the language.
+- `noctra motion off` switches all animations off, `noctra motion on` on again.
 - `noctra stack` sets up programming languages.
 - Your own Zsh settings belong in `~/.config/noctra/local.zsh`.
 

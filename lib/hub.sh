@@ -12,6 +12,7 @@ mix() { # from to position
   printf '%d;%d;%d' $((r1 + (r2 - r1) * $3 / 100)) $((g1 + (g2 - g1) * $3 / 100)) $((b1 + (b2 - b1) * $3 / 100))
 }
 
+LOGO_COLUMNS=68
 logo() {
   local line i=0
   # shellcheck source=/dev/null
@@ -170,6 +171,7 @@ project 󰉋
 ai 󱙺
 guide 󰋖
 theme 󰏘
+motion 󰑮
 lang 󰗊
 stack 󰏗
 keys 󰌌
@@ -187,6 +189,7 @@ hub_card() { # entry
   printf '\n  %s%s%s\n\n' "$C_BOLD$C_ACCENT" "$(t "help_$1")" "$C_RESET"
   case $1 in
     theme) theme_sample "$(conf_get theme night)" ;;
+    motion) printf '  %s\n\n  %s%s%s\n' "$(cmd_motion)" "$C_DIM" "$(t motion_card)" "$C_RESET" ;;
     keys) cmd_keys ;;
     guide) guide_show start ;;
     ai)
@@ -228,19 +231,23 @@ hub_card() { # entry
 
 cmd_hub() {
   local choice status self header
-  header=$(logo && printf '\n\e[2m%s\e[0m' "$(t pick_hint)")
+  header=$(printf '\e[2m%s\e[0m' "$(t pick_hint)")
+  # In a narrower window fzf would cut the logo.
+  [ "$(tput cols 2>/dev/null || echo 80)" -lt "$LOGO_COLUMNS" ] || header=$(logo && printf '\n%s' "$header")
   self=$(printf '%q' "$NOCTRA_HOME/bin/noctra")
   if ! has fzf || [ ! -t 0 ] || [ ! -t 1 ]; then
     usage
     return 0
   fi
+  motion_logo
   while :; do
     choice=$(_hub_items | pick "NOCTRA $NOCTRA_VERSION" "$header" --ansi --gap 1 --gap-line ' ' --no-separator \
-      --preview "$self _card {1}" --preview-window 'right,50%,border-left,<44(hidden)') || return 0
+      --preview "$self _card {1}" --preview-window 'right,46%,border-left,<46(hidden)') || return 0
     clear
     status=0
     case $choice in
       theme) theme_pick ;;
+      motion) cmd_motion toggle ;;
       lang) lang_pick ;;
       stack) stack_pick ;;
       guide)

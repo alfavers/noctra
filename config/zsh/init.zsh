@@ -6,6 +6,8 @@ export NOCTRA_HOME=${${(%):-%x}:A:h:h:h}
 typeset -g _noctra_cache=${XDG_CACHE_HOME:-$HOME/.cache}/noctra
 typeset -g _noctra_plugins=${XDG_DATA_HOME:-$HOME/.local/share}/noctra-plugins
 typeset -U path fpath
+# Terminal.app shows all colours from macOS 26 on, but does not say so.
+[[ $TERM_PROGRAM == Apple_Terminal && $OSTYPE == darwin* && ${${OSTYPE#darwin}%%.*} -ge 25 ]] && export COLORTERM=truecolor
 # Windows Terminal reads new colours only when it starts.
 [[ -t 1 && -n $WT_SESSION && -z $TMUX && -r $_noctra_cache/theme/colours ]] && print -rn -- "$(<$_noctra_cache/theme/colours)"
 path=($HOME/.local/bin $path)
@@ -115,6 +117,7 @@ _noctra_complete() {
   fi
   case $words[2] in
     theme) items=($NOCTRA_HOME/themes/*.sh(N:t:r)) ;;
+    motion) items=(on off) ;;
     lang) items=($NOCTRA_HOME/locales/*.sh(N:t:r)) ;;
     stack) items=($NOCTRA_HOME/config/mise/stacks/*.toml(N:t:r)) ;;
     restore) items=(${XDG_STATE_HOME:-$HOME/.local/state}/noctra/backups/*(N/:t)) ;;

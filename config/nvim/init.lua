@@ -35,8 +35,14 @@ vim.cmd.colorscheme("noctra")
 
 -- Follow `noctra theme` while the editor is open. A half written file is ignored until the next check.
 local palette = (vim.env.XDG_CACHE_HOME or (vim.env.HOME .. "/.cache")) .. "/noctra/theme/palette.lua"
+local function motion(colors) vim.g.minianimate_disable = colors.motion == false end
+do
+  local ok, colors = pcall(dofile, palette)
+  if ok and type(colors) == "table" then motion(colors) end
+end
 vim.uv.new_fs_poll():start(palette, 1000, vim.schedule_wrap(function()
   local ok, colors = pcall(dofile, palette)
+  if ok and type(colors) == "table" then motion(colors) end
   if ok and type(colors) == "table" and vim.g.colors_name == "noctra" then vim.cmd.colorscheme("noctra") end
 end))
 
@@ -54,7 +60,7 @@ setup("icons")
 MiniIcons.mock_nvim_web_devicons()
 for _, name in ipairs({ "ai", "surround", "pairs", "move", "bracketed", "diff", "git", "tabline", "cursorword", "notify", "extra", "bufremove", "indentscope", "animate" }) do
   local opts = {}
-  if name == "indentscope" then opts = { symbol = "│", options = { try_as_border = true } } end
+  if name == "indentscope" then opts = { symbol = "│", options = { try_as_border = true }, draw = { animation = function() return vim.g.minianimate_disable and 0 or 20 end } } end
   if name == "animate" then opts = { scroll = { enable = false }, resize = { enable = false } } end
   if name == "diff" then opts = { view = { style = "sign", signs = { add = "▎", change = "▎", delete = "▁" } } } end
   setup(name, opts)

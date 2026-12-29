@@ -1,5 +1,6 @@
 # shellcheck shell=bash
 # Other terminals than kitty: iTerm2, Ghostty, WezTerm and Alacritty get the same colours, font and keys.
+# See wsl.sh, gnome.sh and apple.sh for those with settings outside of files.
 #
 # Ctrl+Shift+I sends a private sequence in all of them. tmux and zsh know it and open the AI side panel,
 # see config/tmux/tmux.conf and config/zsh/init.zsh.
@@ -101,6 +102,8 @@ terminal_config() {
     fi
   fi
   if _iterm_there; then info "$(t terminal_iterm)"; fi
+  gnome_hint
+  apple_hint "$(conf_get theme night)"
 }
 
 terminal_remove() {
@@ -114,6 +117,8 @@ terminal_remove() {
   fi
   rm -f "$ITERM_FILE"
   wsl_remove
+  gnome_remove
+  apple_remove
 }
 
 # The colours are variables of the loaded theme.
@@ -285,6 +290,10 @@ terminal_name() {
         echo Alacritty
       elif [ -n "${WT_SESSION:-}" ]; then
         echo "Windows Terminal"
+      elif [ -n "${PTYXIS_VERSION:-}" ]; then
+        echo Ptyxis
+      elif [ -n "${GNOME_TERMINAL_SCREEN:-}" ]; then
+        echo "GNOME Terminal"
       fi
       ;;
   esac
@@ -298,6 +307,8 @@ terminal_ready() { # name
     Ghostty) block_has "$(_ghostty_conf)" ;;
     WezTerm) grep -qF "$(_theme_path wezterm.lua)" "$(_wezterm_conf)" ;;
     "Windows Terminal") wsl_ready ;;
+    Ptyxis) _gnome_has "$PTYXIS_LIST" profile-uuids "$PTYXIS_ID" ;;
+    "GNOME Terminal") _gnome_has "$GNOME_LIST" list "$GNOME_ID" ;;
     Alacritty) grep -qF "$(_theme_path alacritty.toml)" "$(_alacritty_conf)" ;;
   esac
 }

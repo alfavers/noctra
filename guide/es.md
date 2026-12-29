@@ -61,6 +61,7 @@ Los archivos leídos se envían al proveedor elegido. Los archivos con secretos 
 ## look · Aspecto e idioma
 
 - `noctra theme` cambia el tema con vista previa, `noctra lang` el idioma.
+- `noctra motion off` desactiva todas las animaciones, `noctra motion on` las activa de nuevo.
 - `noctra stack` instala lenguajes de programación.
 - Tus ajustes de Zsh van en `~/.config/noctra/local.zsh`.
 

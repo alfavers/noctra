@@ -95,6 +95,7 @@ si confías en el proyecto. `:NoctraTrust` cambia la respuesta a sí, `:NoctraTr
 | `noctra ai`, `ai` | agente de IA, ver más abajo |
 | `noctra commit`, `gcm` | proponer un mensaje de commit para los cambios preparados |
 | `noctra theme` | cambiar de tema con vista previa, o directamente: `noctra theme dawn` |
+| `noctra motion on` / `noctra motion off` | activar o desactivar las animaciones |
 | `noctra lang` | cambiar de idioma |
 | `noctra stack` / `noctra stack rust` | mostrar y añadir lenguajes de programación |
 | `noctra keys` | atajos |
@@ -110,6 +111,11 @@ si confías en el proyecto. `:NoctraTrust` cambia la respuesta a sí, `:NoctraTr
 `noctra stack` muestra y añade entornos. Para usar otra versión en un proyecto, ejecuta allí `mise use node@24`.
 La versión queda anotada en `mise.toml` y se activa al entrar en la carpeta.
 
+## Animaciones
+
+Estela del cursor en kitty, movimiento en Neovim, logo del menú e indicador de la IA: `noctra motion off` lo desactiva todo, `noctra motion on` lo activa de nuevo.
+Si no eliges nada, vale el ajuste de tu sistema para reducir el movimiento. Las ventanas de Neovim abiertas cambian al momento.
+
 ## Terminales
 
 Noctra configura cada uno de estos terminales si lo encuentra durante `noctra install`. ¿Lo instalaste después? `noctra install --config-only`.
@@ -120,11 +126,15 @@ Noctra configura cada uno de estos terminales si lo encuentra durante `noctra in
 | iTerm2 | elegir una vez el perfil **Noctra** en los ajustes, en Profiles; tus perfiles no cambian |
 | Ghostty | recargar la configuración: Ctrl+Mayús+, en Linux, Cmd+Mayús+, en macOS. También tras cambiar de tema |
 | WezTerm, Alacritty | nada que hacer, los cambios de tema actúan al momento |
+| GNOME Terminal | elegir una vez el perfil **Noctra** como predeterminado en los ajustes; los cambios de tema actúan al momento |
+| Ptyxis (Fedora), no como Flatpak | como GNOME Terminal. En Ptyxis la fuente vale para todos los perfiles: elige allí tú mismo *JetBrainsMono Nerd Font* |
+| Terminal de macOS | cargar el archivo de perfil que indica la instalación y elegirlo como predeterminado en los ajustes. Todos los colores desde macOS 26 |
 | Windows Terminal | reiniciarlo y abrir **Noctra (Ubuntu)** en la lista de perfiles, ver más abajo |
 
 Si ya tienes tu propia configuración de WezTerm, o una sección `[general]` en Alacritty, la instalación muestra la línea que debes
 añadir. Convierte antes un `alacritty.yml` antiguo con `alacritty migrate`. En estos terminales, Ctrl+Mayús+I abre la IA como panel lateral en tmux, y si no, en toda la ventana.
-iTerm2 todavía no se ha probado en un Mac.
+GNOME Terminal, Ptyxis y el Terminal de macOS no tienen esta tecla; allí Alt+A o `ai` abre la IA.
+iTerm2 y el Terminal de macOS todavía no se han probado en un Mac.
 
 ### Windows Terminal con WSL 2
 

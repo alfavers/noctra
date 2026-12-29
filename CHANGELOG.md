@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.11.0 – 29.12.2026
+
+- GNOME Terminal und Ptyxis, das Terminal von Fedora: eigenes Profil **Noctra**, das jedem Theme-Wechsel sofort folgt
+- Terminal von macOS: für jedes Theme ein Profil zum Laden. Auf einem Mac noch nicht geprüft
+- Animationen: `noctra motion off` und `on` für Cursor-Spur, Neovim, Menü und KI. Ohne eigene Wahl gilt die Einstellung des Systems
+- Menü: Ein Licht läuft beim Öffnen über das Logo, und es wird in schmalen Fenstern nicht mehr abgeschnitten
+
 ## 1.10.1 – 29.12.2026
 
 - Handbuch auf Deutsch, Englisch, Französisch und Spanisch, neu mit Befehlsübersicht und allen Tasten

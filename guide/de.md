@@ -61,6 +61,7 @@ Gelesene Dateien gehen an den gewählten Anbieter. Dateien mit Geheimnissen sind
 ## look · Aussehen und Sprache
 
 - `noctra theme` wechselt das Theme mit Vorschau, `noctra lang` die Sprache.
+- `noctra motion off` schaltet alle Animationen ab, `noctra motion on` wieder ein.
 - `noctra stack` richtet Programmiersprachen ein.
 - Eigene Zsh-Einstellungen gehören nach `~/.config/noctra/local.zsh`.
 

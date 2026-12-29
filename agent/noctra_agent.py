@@ -131,12 +131,17 @@ class Spinner:
         self.lock = threading.Lock()
 
     def run(self):
-        started = time.monotonic()
+        started, still = time.monotonic(), (THEME_DIR / "still").exists()
         for i in range(10**9):
             if self.done.wait(0.09):
                 break
             seconds = int(time.monotonic() - started)
-            frame = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[i % 10]
+            if still:
+                if i % 11:
+                    continue
+                frame = "●"
+            else:
+                frame = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"[i % 10]
             with self.lock:
                 sys.stderr.write(f"\r  {paint('35', frame)} {paint('2', f'{self.text} {seconds}s')}\x1b[K")
                 sys.stderr.flush()
