@@ -111,6 +111,19 @@ Server für TypeScript, Python, Rust, Go, Java und Dart können Code aus dem Pro
 `noctra stack` zeigt und ergänzt Umgebungen. Für eine andere Version in einem Projekt dort `mise use node@24` ausführen.
 Die Version wird in `mise.toml` festgehalten und beim Betreten des Ordners aktiv.
 
+| Umgebung | Enthält |
+|---|---|
+| `node`, `deno` | JavaScript und TypeScript, mit pnpm und Bun oder Deno |
+| `python`, `ruby`, `php` | Python, Ruby, PHP mit Composer |
+| `go`, `rust`, `zig`, `cpp` | Go, Rust, Zig, CMake und Ninja für C und C++. Den C-Compiler bringt das System mit |
+| `java`, `kotlin`, `dotnet`, `swift` | Java, Kotlin mit Gradle, .NET mit C#, Swift |
+| `flutter` | Flutter und Dart |
+| `infra`, `cloud` | OpenTofu und Helm, kubectl, k9s und lazydocker |
+
+Neovim richtet Sprachserver und Syntaxfarben dazu selbst ein. Frameworks erkennt es an der `package.json`: Vue, Nuxt, Svelte, Astro,
+Angular, Tailwind CSS, Prisma, GraphQL und Biome. Ihr Sprachserver kommt beim ersten Projekt, dem du vertraust. React, Next.js, Django,
+Laravel, Rails und Spring laufen über den Sprachserver ihrer Sprache. Leertaste, dann `cf` formatiert mit dem Prettier des Projekts, sonst mit Biome, Ruff oder dem Sprachserver.
+
 ## Animationen
 
 Cursor-Spur in kitty, Bewegung in Neovim, Logo im Menü und Anzeige der KI: `noctra motion off` schaltet alles ab, `noctra motion on` wieder ein.

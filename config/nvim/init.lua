@@ -125,7 +125,28 @@ vim.api.nvim_create_autocmd("User", { pattern = "MiniStarterOpened", callback = 
 end })
 
 -- Syntax trees. The installer runs :NoctraParsers once, so no editor window has to wait for it.
-local parsers = { "bash", "css", "dart", "dockerfile", "go", "html", "java", "javascript", "json", "lua", "markdown", "markdown_inline", "python", "rust", "sql", "toml", "tsx", "typescript", "yaml" }
+local parsers = { "bash", "css", "diff", "dockerfile", "gitcommit", "git_rebase", "html", "ini", "javascript", "json", "lua", "make", "markdown",
+  "markdown_inline", "python", "regex", "sql", "toml", "tsx", "typescript", "xml", "yaml" }
+-- Every language stack brings its own, so that nobody waits for languages that are not in use.
+for tool, list in pairs({
+  node = { "angular", "astro", "graphql", "jsdoc", "prisma", "scss", "svelte", "vue" },
+  python3 = { "htmldjango", "requirements" }, go = { "go", "gomod", "gosum", "gotmpl" }, rustc = { "rust" }, dart = { "dart" },
+  java = { "java", "properties" }, kotlin = { "kotlin" }, php = { "blade", "php", "phpdoc" }, ruby = { "embedded_template", "ruby" },
+  dotnet = { "c_sharp", "razor" }, cmake = { "c", "cmake", "cpp", "doxygen" }, zig = { "zig" }, swift = { "swift" },
+  tofu = { "hcl", "terraform" }, helm = { "gotmpl", "helm" },
+}) do
+  if vim.fn.executable(tool) == 1 then vim.list_extend(parsers, list) end
+end
+vim.filetype.add({
+  extension = { razor = "razor", cshtml = "razor" },
+  pattern = {
+    [".*%.blade%.php"] = "blade", [".*%.component%.html"] = "htmlangular",
+    [".*/templates/.*%.ya?ml"] = function(path) if vim.fs.root(path, "Chart.yaml") then return "helm" end end,
+    ["docker%-compose%.ya?ml"] = "yaml.docker-compose", ["docker%-compose%..*%.ya?ml"] = "yaml.docker-compose",
+    ["compose%.ya?ml"] = "yaml.docker-compose", ["compose%..*%.ya?ml"] = "yaml.docker-compose",
+  },
+})
+vim.treesitter.language.register("yaml", "yaml.docker-compose")
 vim.api.nvim_create_user_command("NoctraParsers", function()
   require("nvim-treesitter").install(parsers):wait(300000)
 end, {})
@@ -138,9 +159,23 @@ end })
 require("mason").setup({ ui = { border = "rounded" } })
 local servers = { "lua_ls" }
 local function add(tool, list) if vim.fn.executable(tool) == 1 then vim.list_extend(servers, list) end end
-add("node", { "ts_ls", "eslint", "jsonls", "yamlls", "bashls", "html", "cssls", "basedpyright" })
+add("node", { "ts_ls", "eslint", "jsonls", "yamlls", "bashls", "html", "cssls", "basedpyright", "dockerls", "docker_compose_language_service" })
+add("python3", { "ruff" })
 add("go", { "gopls" })
 add("rustc", { "rust_analyzer" })
+add("php", { "phpactor" })
+add("ruby", { "ruby_lsp" })
+add("dotnet", { "csharp_ls" })
+-- There is no download of clangd for Linux on ARM, there it has to come from the system.
+if vim.fn.executable("clangd") == 1 then
+  vim.lsp.enable("clangd")
+elseif not (vim.uv.os_uname().sysname == "Linux" and vim.uv.os_uname().machine == "aarch64") then
+  add("cmake", { "clangd" })
+end
+add("zig", { "zls" })
+add("kotlin", { "kotlin_lsp" })
+add("tofu", { "tofu_ls" })
+add("helm", { "helm_ls" })
 -- These run code of the project as soon as a file is open: its own compiler, plugins or build scripts. Like in other
 -- editors, a project has to be trusted first. The answer is kept, :NoctraTrust changes it.
 local trust_file = vim.fn.stdpath("state") .. "/trust.json"
@@ -155,11 +190,12 @@ local function trust_set(root, value)
   vim.fn.writefile({ vim.json.encode(list) }, trust_file)
 end
 local function project(buf) return vim.uv.fs_realpath(vim.fs.root(buf, ".git") or vim.fs.dirname(vim.api.nvim_buf_get_name(buf))) or "" end
-local asking, waiting = {}, {}
+local function inside(path, folder) return path == folder or vim.startswith(path, (folder:gsub("/$", "")) .. "/") end
+local asking, waiting, later = {}, {}, {}
 local function when_trusted(root, run)
   local answer = trust_list()[root]
   if answer ~= nil then return answer and run() end
-  if #vim.api.nvim_list_uis() == 0 then return end
+  if #vim.api.nvim_list_uis() == 0 or later[root] then return end
   waiting[root] = waiting[root] or {}
   table.insert(waiting[root], run)
   if asking[root] then return end
@@ -167,7 +203,8 @@ local function when_trusted(root, run)
   vim.schedule(function()
     local choice = vim.fn.confirm("Trust this project?\n" .. root .. "\n\nIts language servers can run code from this folder.", "&Yes\n&No", 2)
     asking[root] = nil
-    if choice > 0 then trust_set(root, choice == 1) end
+    -- Without an answer the question comes back with the next start, not with the next file.
+    if choice > 0 then trust_set(root, choice == 1) else later[root] = true end
     for _, go in ipairs(choice == 1 and waiting[root] or {}) do go() end
     waiting[root] = nil
   end)
@@ -177,20 +214,167 @@ vim.api.nvim_create_user_command("NoctraTrust", function(opts)
   trust_set(root, not opts.bang)
   vim.notify((opts.bang and "Not trusted: " or "Trusted: ") .. root .. ". Open the file again.")
 end, { bang = true })
-for _, name in ipairs({ "ts_ls", "eslint", "basedpyright", "rust_analyzer", "gopls", "dartls", "jdtls" }) do
+local frameworks = { "vue_ls", "svelte", "astro", "angularls", "tailwindcss", "prismals", "graphql", "biome" }
+for _, name in ipairs(vim.list_extend({ "ts_ls", "eslint", "basedpyright", "rust_analyzer", "gopls", "dartls", "jdtls", "phpactor", "ruby_lsp",
+  "csharp_ls", "zls", "kotlin_lsp", "sourcekit", "denols", "tofu_ls", "clangd" }, frameworks)) do
   local config = vim.lsp.config[name] or {}
   local find, markers = config.root_dir, config.root_markers
+  local framework = vim.list_contains(frameworks, name)
+  local function lookup(buf, found)
+    if type(find) == "function" then return find(buf, found) end
+    found(find or vim.fs.root(buf, markers or { ".git" }))
+  end
   vim.lsp.config(name, { root_dir = function(buf, done)
-    when_trusted(project(buf), function()
-      if type(find) == "function" then return find(buf, done) end
-      done(find or vim.fs.root(buf, markers or { ".git" }))
-    end)
+    local base = project(buf)
+    local function start(root)
+      local real = root and vim.uv.fs_realpath(root)
+      -- Some servers fall back to the current folder, which may be another project.
+      if not real or not inside(base, real) and not inside(real, base) then
+        if framework then return end
+        real = base
+      end
+      -- Servers take programs from their root. It can lie above the project that was asked about.
+      when_trusted(base, function()
+        if inside(real, base) then return done(real) end
+        when_trusted(real, function() done(real) end)
+      end)
+    end
+    -- Looking for a framework only reads files, and without one there is no reason to ask.
+    if framework then return lookup(buf, start) end
+    when_trusted(base, function() lookup(buf, start) end)
   end })
 end
+-- These need no trust, because they never take their program from the project as the default configuration would.
+for name, bin in pairs({ jsonls = "vscode-json-language-server", cssls = "vscode-css-language-server", html = "vscode-html-language-server", yamlls = "yaml-language-server" }) do
+  vim.lsp.config(name, { cmd = { vim.fn.stdpath("data") .. "/mason/bin/" .. bin, "--stdio" } })
+end
 require("mason-lspconfig").setup({ ensure_installed = #vim.api.nvim_list_uis() > 0 and servers or {} })
--- These two come with their language stack.
-if vim.fn.executable("dart") == 1 then vim.lsp.enable("dartls") end
-if vim.fn.executable("jdtls") == 1 then vim.lsp.enable("jdtls") end
+-- These come with their language stack. For C and C++ there is clangd.
+vim.lsp.config("sourcekit", { filetypes = { "swift" } })
+for tool, name in pairs({ dart = "dartls", jdtls = "jdtls", ["sourcekit-lsp"] = "sourcekit", deno = "denols" }) do
+  if vim.fn.executable(tool) == 1 then vim.lsp.enable(name) end
+end
+
+-- Frameworks: found in the package.json of the project. Their servers are installed when the first project needs them.
+local needs = {
+  vue_ls = { "vue", "nuxt" }, svelte = { "svelte" }, astro = { "astro" }, angularls = { "@angular/core" }, tailwindcss = { "tailwindcss" },
+  prismals = { "prisma", "@prisma/client" }, graphql = { "graphql" }, biome = { "@biomejs/biome" },
+}
+-- Vue leaves the TypeScript part of its files to the TypeScript server, which needs a plugin for that.
+local vue = vim.fn.stdpath("data") .. "/mason/packages/vue-language-server/node_modules/@vue/language-server"
+local function vue_types()
+  if not vim.uv.fs_stat(vue) then return end
+  local types = vim.lsp.config.ts_ls.filetypes
+  vim.lsp.config("ts_ls", {
+    filetypes = vim.list_contains(types, "vue") and types or vim.list_extend(vim.deepcopy(types), { "vue" }),
+    init_options = { plugins = { { name = "@vue/typescript-plugin", location = vue, languages = { "vue" } } } },
+  })
+end
+vue_types()
+local function dependencies(file)
+  local found = {}
+  -- In a monorepo the packages below use what the package at the top declares.
+  for _, path in ipairs(vim.fs.find("package.json", { upward = true, path = vim.fs.dirname(file), stop = vim.env.HOME, limit = 5 })) do
+    local ok, data = pcall(function() return vim.json.decode(table.concat(vim.fn.readfile(path), "\n")) end)
+    for _, key in ipairs({ "dependencies", "devDependencies", "peerDependencies" }) do
+      for name in pairs(ok and type(data) == "table" and type(data[key]) == "table" and data[key] or {}) do found[name] = true end
+    end
+  end
+  return found
+end
+local seen = {}
+local function prepare(buf)
+  local file = vim.api.nvim_buf_get_name(buf)
+  local dir = vim.fs.dirname(file)
+  if file == "" or vim.bo[buf].buftype ~= "" or seen[dir] or vim.fn.executable("node") == 0 or #vim.api.nvim_list_uis() == 0 then return end
+  local wanted, deps = {}, dependencies(file)
+  for server, names in pairs(needs) do
+    for _, name in ipairs(names) do
+      if deps[name] and not vim.list_contains(wanted, server) then table.insert(wanted, server) end
+    end
+  end
+  if #wanted == 0 then return end
+  when_trusted(project(buf), function()
+    if seen[dir] then return end
+    seen[dir] = true
+    local registry, packages = require("mason-registry"), require("mason-lspconfig").get_mappings().lspconfig_to_package
+    local tries = 0
+    local function load() registry.refresh(vim.schedule_wrap(function()
+      -- At the very first start the list of all servers is still on its way.
+      if not pcall(registry.get_package, packages[wanted[1]]) then
+        tries = tries + 1
+        return tries < 20 and vim.defer_fn(load, 3000)
+      end
+      for _, server in ipairs(wanted) do
+        local ok, package = pcall(registry.get_package, packages[server])
+        if ok and not package:is_installed() and not package:is_installing() then
+          vim.notify("Installing " .. packages[server])
+          package:install({}, vim.schedule_wrap(function(done)
+            vim.notify(done and (packages[server] .. " is ready") or (packages[server] .. " could not be installed, see :Mason"))
+            if done and server == "vue_ls" then
+              for _, client in ipairs(vim.lsp.get_clients({ name = "ts_ls" })) do client:stop() end
+              vue_types()
+              vim.defer_fn(function() vim.lsp.enable("ts_ls") end, 500)
+            end
+          end))
+        end
+      end
+    end)) end
+    load()
+  end)
+end
+vim.api.nvim_create_autocmd("FileType", {
+  pattern = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue", "svelte", "astro", "html", "htmlangular", "css", "scss", "prisma", "graphql" },
+  callback = function(ev) prepare(ev.buf) end,
+})
+
+-- The tool the project has chosen formats: its own Prettier, then Biome or Ruff, then any other language server.
+local slow = {}
+local function prettier(buf)
+  local file, root = vim.uv.fs_realpath(vim.api.nvim_buf_get_name(buf)), project(buf)
+  if not file or not trust_list()[root] then return end
+  local up = { upward = true, path = vim.fs.dirname(file), stop = vim.env.HOME }
+  local bin = vim.fs.find("node_modules/.bin/prettier", up)[1]
+  -- Only below the trusted folder, and only if the project itself has chosen it and not one of its packages.
+  if not bin or slow[bin] or not inside(vim.uv.fs_realpath(vim.fs.dirname(vim.fs.dirname(vim.fs.dirname(bin)))) or "", root) then return end
+  local function configured(name) return vim.startswith(name, ".prettierrc") or vim.startswith(name, "prettier.config.") end
+  if dependencies(file)["prettier"] or vim.fs.find(configured, up)[1] then return bin, file end
+end
+local function format(buf)
+  local bin, file = prettier(buf)
+  if bin then
+    local before = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n") .. "\n"
+    local ok, result = pcall(function()
+      return vim.system({ bin, "--stdin-filepath", file }, { stdin = before, text = true, cwd = vim.fs.dirname(file) }):wait(3000)
+    end)
+    if ok and result.code == 0 then
+      local after = result.stdout
+      if after == "" then return end
+      local lines = vim.split(after, "\n")
+      -- Only lines that differ, from the end to the start, so that cursors and marks stay where they are.
+      local hunks = vim.text.diff(before, after, { result_type = "indices", linematch = 200 })
+      for i = #hunks, 1, -1 do
+        local from, count, new, added = unpack(hunks[i])
+        local start = count == 0 and from or from - 1
+        vim.api.nvim_buf_set_lines(buf, start, start + count, false, vim.list_slice(lines, new, new + added - 1))
+      end
+      return
+    end
+    if ok and result.code == 124 then slow[bin] = true end
+    -- Another tool takes over only for files Prettier does not know. With a syntax error the file stays as it is.
+    if not ok or not (result.stderr or ""):find("No parser could be inferred", 1, true) then
+      local reason = ok and (result.code == 124 and "no answer, not used until the next start" or vim.split(result.stderr or "", "\n")[1]) or tostring(result)
+      return vim.notify("Prettier: " .. reason, vim.log.levels.WARN)
+    end
+  end
+  local clients = vim.lsp.get_clients({ bufnr = buf, method = "textDocument/formatting" })
+  if #clients == 0 then return end
+  local first
+  for _, client in ipairs(clients) do if client.name == "biome" or client.name == "ruff" then first = client.id end end
+  vim.lsp.buf.format({ bufnr = buf, id = first, timeout_ms = 3000 })
+end
+-- Tailwind and others add rules of their own to CSS.
+for _, kind in ipairs({ "css", "scss", "less" }) do vim.lsp.config("cssls", { settings = { [kind] = { lint = { unknownAtRules = "ignore" } } } }) end
 vim.lsp.config("lua_ls", { settings = { Lua = { workspace = { library = { vim.env.VIMRUNTIME } }, telemetry = { enable = false } } } })
 vim.diagnostic.config({ virtual_text = { prefix = "●" }, severity_sort = true, float = { source = true } })
 
@@ -210,7 +394,7 @@ end, "Explorer")
 map("<Leader>gd", function() MiniDiff.toggle_overlay(0) end, "Diff")
 map("<Leader>gl", "<cmd>Pick git_commits<cr>", "Log")
 map("<Leader>gg", lazygit, "Lazygit")
-map("<Leader>cf", function() vim.lsp.buf.format() end, "Format")
+map("<Leader>cf", function() format(vim.api.nvim_get_current_buf()) end, "Format")
 map("<Leader>ca", vim.lsp.buf.code_action, "Action", { "n", "x" })
 map("<Leader>cr", vim.lsp.buf.rename, "Rename")
 map("gd", vim.lsp.buf.definition, "Definition")
@@ -247,9 +431,7 @@ map("<C-k>", "<C-w>k", "Upper window")
 map("<C-l>", "<C-w>l", "Right window")
 vim.api.nvim_create_autocmd("TextYankPost", { callback = function() (vim.hl.hl_op or vim.hl.on_yank)({ timeout = 150 }) end })
 vim.api.nvim_create_autocmd("BufWritePre", { callback = function(ev)
-  if vim.g.format_on_save and #vim.lsp.get_clients({ bufnr = ev.buf, method = "textDocument/formatting" }) > 0 then
-    vim.lsp.buf.format({ bufnr = ev.buf, timeout_ms = 2000 })
-  end
+  if vim.g.format_on_save then format(ev.buf) end
 end })
 
 -- Your own settings come last and win. For example: vim.g.format_on_save = true

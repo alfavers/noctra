@@ -40,6 +40,21 @@ stack_available() {
   done
 }
 
+# "name version" of every tool, for the menu.
+stack_tools() { # name
+  awk '
+    function show(name, version) { gsub(/"|http:/, "", name); printf "%s%s %s", (n++ ? " · " : ""), name, version }
+    /^\[/ { skip = /\.platforms\]/ }
+    skip { next }
+    /^\[tools\."/ { split($0, part, "\""); section = part[2]; next }
+    /^\[/ { section = ""; next }
+    section != "" && /^version = / { split($0, part, "\""); show(section, part[2]); next }
+    / = \{ version = "/ { split($0, part, "version = \""); split(part[2], v, "\""); sub(/ = .*/, ""); show($0, v[1]); next }
+    / = "/ { name = $0; sub(/ = .*/, "", name); split($0, part, "= \""); sub(/".*/, "", part[2]); show(name, part[2]) }
+    END { print "" }
+  ' "$NOCTRA_HOME/config/mise/stacks/$1.toml"
+}
+
 # Copies the pinned versions of the core tools and the chosen stacks.
 tools_config() {
   local stack
@@ -164,6 +179,8 @@ cmd_stack() {
     conf_set stacks "$list"
   done
   tools_mise && tools_config && tools_install || return 1
+  # The syntax of the new languages. Without it the languages still work.
+  ! has nvim || step_editor || warn "$(t step_failed)"
   ok "$(t stack_done "$list")"
 }
 

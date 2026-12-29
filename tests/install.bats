@@ -174,3 +174,15 @@ seed() {
   [ "$status" -eq 1 ]
   [[ $output == *"✗ lazygit"* && $output == *"✓ git"* && $output == *"~/.zshrc"* ]]
 }
+
+@test "the menu shows a name and a version for every tool of every stack" {
+  for file in "$ROOT"/config/mise/stacks/*.toml; do
+    run noctra _tools "$(basename "$file" .toml)"
+    [[ $output =~ ^[a-z0-9]+\ [0-9][0-9.+]*(\ ·\ [a-z0-9]+\ [0-9][0-9.+]*)*$ ]] || { echo "$file: $output"; return 1; }
+  done
+}
+
+@test "downloads outside of mise have a checksum for every system" {
+  [ "$(grep -c 'url = ' "$ROOT/config/mise/stacks/php.toml")" -eq 5 ]
+  ! grep -h 'url = ' "$ROOT"/config/mise/stacks/*.toml | grep -vE 'checksum = "sha256:[0-9a-f]{64}"'
+}

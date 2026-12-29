@@ -111,6 +111,19 @@ ouverture si vous faites confiance au projet. `:NoctraTrust` change la réponse 
 `noctra stack` affiche et ajoute des environnements. Pour une autre version dans un projet, lancez-y `mise use node@24`.
 La version est inscrite dans `mise.toml` et s’active dès que vous entrez dans le dossier.
 
+| Environnement | Contenu |
+|---|---|
+| `node`, `deno` | JavaScript et TypeScript, avec pnpm et Bun ou avec Deno |
+| `python`, `ruby`, `php` | Python, Ruby, PHP avec Composer |
+| `go`, `rust`, `zig`, `cpp` | Go, Rust, Zig, CMake et Ninja pour C et C++. Le compilateur C vient du système |
+| `java`, `kotlin`, `dotnet`, `swift` | Java, Kotlin avec Gradle, .NET avec C#, Swift |
+| `flutter` | Flutter et Dart |
+| `infra`, `cloud` | OpenTofu et Helm, kubectl, k9s et lazydocker |
+
+Neovim installe lui-même les serveurs de langage et la coloration. Il reconnaît les frameworks dans `package.json` : Vue, Nuxt, Svelte, Astro,
+Angular, Tailwind CSS, Prisma, GraphQL et Biome. Leur serveur arrive avec le premier projet auquel vous faites confiance. React, Next.js, Django,
+Laravel, Rails et Spring utilisent le serveur de leur langage. Espace puis `cf` formate avec le Prettier du projet, sinon avec Biome, Ruff ou le serveur de langage.
+
 ## Animations
 
 Traînée du curseur dans kitty, mouvements dans Neovim, logo du menu et affichage de l’IA : `noctra motion off` désactive tout, `noctra motion on` le réactive.

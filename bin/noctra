@@ -49,6 +49,7 @@ main() {
     _card) hub_card "$1" ;;
     _project) project_preview "$1" ;;
     _sample) theme_sample "$1" ;;
+    _tools) stack_tools "$1" ;;
     _apply) theme_render "$1" && theme_reload ;;
     keys) cmd_keys ;;
     restore) cmd_restore "$@" ;;

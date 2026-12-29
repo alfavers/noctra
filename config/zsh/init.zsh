@@ -40,6 +40,8 @@ if (( $+commands[nvim] )); then
   export VISUAL=${VISUAL:-$EDITOR}
   export MANPAGER=${MANPAGER:-nvim +Man!}
 fi
+# The .NET tools report usage to Microsoft unless told otherwise.
+export DOTNET_CLI_TELEMETRY_OPTOUT=${DOTNET_CLI_TELEMETRY_OPTOUT:-1}
 export LESS=${LESS:--FRX}
 export RIPGREP_CONFIG_PATH=${RIPGREP_CONFIG_PATH:-$NOCTRA_HOME/config/ripgrep/config}
 # Environment variables beat the configuration file, so they are only set without one.

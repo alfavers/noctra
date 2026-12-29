@@ -121,7 +121,7 @@ stack_pick() {
     ! stack_enabled "$stack" || mark='●'
     printf '%s\t%s %s\n' "$stack" "$mark" "$stack"
   done | pick "$(t help_stack)" "$(t pick_multi_hint)" --multi --marker '✓ ' \
-    --preview "sed '/tools/d' $(printf '%q' "$NOCTRA_HOME")/config/mise/stacks/{1}.toml") || return 0
+    --preview "$(printf '%q' "$NOCTRA_HOME/bin/noctra") _tools {1}") || return 0
   # shellcheck disable=SC2086
   cmd_stack $choice
 }
@@ -215,7 +215,7 @@ hub_card() { # entry
         active="$C_DIM○$C_RESET"
         ! stack_enabled "$item" || active="$C_OK●$C_RESET"
         printf '  %s %-9s %s%s%s\n' "$active" "$item" "$C_DIM" \
-          "$(sed '/tools/d;s/^"http:\([^"]*\)".*version = "\([^"]*\)".*/\1 = \2/;s/"//g;s/ = / /' "$NOCTRA_HOME/config/mise/stacks/$item.toml" | paste -sd, - | sed 's/,/ · /g')" "$C_RESET"
+          "$(stack_tools "$item")" "$C_RESET"
       done
       ;;
     project)

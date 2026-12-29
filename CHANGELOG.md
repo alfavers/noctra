@@ -1,5 +1,16 @@
 # Änderungen
 
+## 1.12.0 – 29.12.2026
+
+- Neue Sprachen mit `noctra stack`: PHP mit Composer, Ruby, .NET, Kotlin, Swift, Zig, Deno, C und C++, dazu OpenTofu und Helm
+- Neovim erkennt Vue, Nuxt, Svelte, Astro, Angular, Tailwind CSS, Prisma, GraphQL und Biome am Projekt und holt ihren Sprachserver
+- Neovim: Sprachserver für Docker, Docker Compose und Ruff, Syntaxfarben passend zu deinen Sprachen
+- Neovim formatiert mit dem Prettier des Projekts, sonst mit Biome, Ruff oder dem Sprachserver
+- Die Nutzungsstatistik von .NET ist ausgeschaltet
+- Sicherheit: Ein fremdes Projekt konnte beim Öffnen in Neovim eigene Programme aus `node_modules` starten, auch ohne dein Vertrauen. Behoben, bitte aktualisieren
+- Sicherheit: Vertrauen gilt nur noch für den bestätigten Ordner und nicht mehr für einen darüber
+- Neovim fragt je Projekt nur noch einmal nach dem Vertrauen
+
 ## 1.11.0 – 29.12.2026
 
 - GNOME Terminal und Ptyxis, das Terminal von Fedora: eigenes Profil **Noctra**, das jedem Theme-Wechsel sofort folgt
