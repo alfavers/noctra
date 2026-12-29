@@ -3,7 +3,7 @@
 1. `noctra` öffnet das Menü, `noctra help` zeigt alle Befehle.
 2. `p` wählt ein Projekt und öffnet es in tmux mit den Fenstern *code*, *shell* und *git*.
 3. **Strg+A**, dann **d** verlässt das Projekt. Alles läuft weiter, `p` bringt dich zurück.
-4. **Strg+Umschalt+I** öffnet und schließt die KI an der Seite.
+4. **Strg+Umschalt+I** oder Alt+I öffnet und schließt die KI an der Seite.
 
 Kürzel vergessen? `noctra keys`. Etwas klemmt? `noctra doctor`.
 
@@ -68,7 +68,7 @@ Gelesene Dateien gehen an den gewählten Anbieter. Dateien mit Geheimnissen sind
 
 ## trouble · Wenn etwas nicht geht
 
-- `noctra doctor` prüft alles und nennt die Lösung.
+- `noctra doctor` prüft alles und nennt die Lösung, `noctra doctor --fix` behebt es gleich.
 - Kästchen statt Symbolen? Wähle im Terminal die Schrift *JetBrainsMono Nerd Font*.
 - `noctra install` repariert die Einrichtung und lässt deine Einstellungen unberührt.
 - `noctra restore` spielt eine Sicherung zurück, `noctra uninstall` entfernt Noctra.

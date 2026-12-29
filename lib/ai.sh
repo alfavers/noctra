@@ -105,10 +105,32 @@ ai_side() { # [dir]
   exec "$@"
 }
 
+# The shell on the left, the panel on the right, for terminals that cannot split a tab themselves.
+_side_split() {
+  local file name=${PWD##*/}
+  # A running tmux server has other variables than this shell. A private file hands them over, never the command line.
+  file=$(mktemp "${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/noctra.XXXXXX") || return 1
+  (
+    unset TMUX TMUX_PANE TERM TERM_PROGRAM TERM_PROGRAM_VERSION
+    export -p
+  ) >"$file"
+  # tmux takes the folder from here. Only the panel ends with the shell, other windows of the session stay.
+  # shellcheck disable=SC2016
+  tmux new-session -s "${name//[!A-Za-z0-9_-]/_}-$$" bash -c '. "$1"; rm -f "$1"; export NOCTRA_WELCOME=0; "${SHELL:-sh}"
+    for pane in $(tmux list-panes -s -f "#{@noctra_side}" -F "#{pane_id}"); do tmux kill-pane -t "$pane"; done' side "$file" \; \
+    set-option status off \; set-option destroy-unattached on \; set-option detach-on-destroy on \; \
+    split-window -h -f -l 38% -c '#{session_path}' "$NOCTRA_HOME/bin/noctra" _side \; set-option -p @noctra_side 1 >/dev/null || {
+      rm -f "$file"
+      ai_side
+    }
+}
+
 ai_side_toggle() {
-  local pane panes size=38%
+  local pane panes size=38% columns
   if [ -z "${TMUX:-}" ]; then
-    ai_side
+    columns=$(stty size 2>/dev/null | cut -d' ' -f2) || columns=
+    # In a wide window a split needs tmux. It ends with the shell or the window, the agent has a server of its own.
+    if [ -t 0 ] && [ -t 1 ] && has tmux && [ "${columns:-80}" -ge 110 ]; then _side_split; else ai_side; fi
     return
   fi
   # Inside the panel itself.

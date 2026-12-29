@@ -20,11 +20,68 @@ apple_render() { # theme 16 colours
   fi
 }
 
-apple_remove() {
-  [ "$OS" != macos ] || info "$(t terminal_apple_left)"
+apple_file() { printf '%s' "$THEME_DIR/$(_apple_name "$(conf_get theme night)").terminal"; }
+
+_apple_default() { defaults read com.apple.Terminal "$1 Window Settings" 2>/dev/null; }
+
+apple_active() { case $(_apple_default Default) in 'Noctra '*) return 0 ;; *) return 1 ;; esac; }
+
+apple_activate() {
+  local before startup file
+  file=$(apple_file)
+  [ -f "$file" ] || return 1
+  before=$(_apple_default Default) || before=
+  startup=$(_apple_default Startup) || startup=
+  if ! apple_active; then
+    mkdir -p "$NOCTRA_STATE" && printf '%s\n' "$before" "$startup" >"$NOCTRA_STATE/apple.default" || return 1
+  fi
+  # Opening the file is the only way to load a profile. It opens a window with it.
+  osascript - "$(_apple_name "$(conf_get theme night)")" "$file" >/dev/null 2>&1 <<'EOF'
+on run {wanted, profileFile}
+  tell application "Terminal" to set known to exists settings set wanted
+  if not known then do shell script "open -a Terminal " & quoted form of profileFile
+  tell application "Terminal"
+    repeat 50 times
+      if exists settings set wanted then exit repeat
+      delay 0.1
+    end repeat
+    set default settings to settings set wanted
+    set startup settings to settings set wanted
+  end tell
+end run
+EOF
 }
 
+_apple_back() {
+  local before='' startup='' file=$NOCTRA_STATE/apple.default
+  [ -r "$file" ] && real_home && apple_active || return 0
+  { read -r before && read -r startup; } <"$file" || true
+  [ -n "$before" ] || return 0
+  # From another program macOS would ask for a permission first.
+  if [ "$(terminal_name)" = Terminal.app ] && osascript - "$before" "${startup:-$before}" >/dev/null 2>&1 <<'EOF'
+on run {oldDefault, oldStartup}
+  tell application "Terminal"
+    set default settings to settings set oldDefault
+    set startup settings to settings set oldStartup
+  end tell
+end run
+EOF
+  then
+    rm -f "$file"
+  else
+    warn "$(t terminal_apple_default "$before")"
+  fi
+}
+
+apple_remove() {
+  [ "$OS" = macos ] || return 0
+  _apple_back
+  info "$(t terminal_apple_left)"
+}
+
+# Inside of Terminal.app the installer offers to do it.
 apple_hint() {
+  if [ "$(terminal_name)" = Terminal.app ] && apple_ready && real_home; then return 0; fi
   [ "$OS" = macos ] && [ -f "$THEME_DIR/$(_apple_name "$1").terminal" ] || return 0
   info "$(t terminal_apple "open \"$THEME_DIR/$(_apple_name "$1").terminal\"")"
 }
@@ -38,7 +95,7 @@ apple_ready() {
 # Windows that already use a profile of Noctra follow the theme, all others stay as they are.
 apple_switch() { # theme
   local name file
-  [ "$OS" = macos ] && [ "$(terminal_name)" = Terminal.app ] && has osascript || return 0
+  [ "$OS" = macos ] && [ "$(terminal_name)" = Terminal.app ] && has osascript && real_home || return 0
   name=$(_apple_name "$1")
   file="$THEME_DIR/$name.terminal"
   [ -f "$file" ] || return 0

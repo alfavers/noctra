@@ -7,6 +7,8 @@
 
 ITERM_DIR="$HOME/Library/Application Support/iTerm2"
 ITERM_FILE="$ITERM_DIR/DynamicProfiles/noctra.json"
+ITERM_ID=noctra-7d1f6c0e-52b8-4a53-9c0e-1f0a6a3b9d27
+ITERM_PREFS=com.googlecode.iterm2
 
 # There is something to set up if the program or its configuration exists.
 _terminal_there() { # program folder app
@@ -101,8 +103,7 @@ terminal_config() {
       info "$(t terminal_manual "$file" "local ok, config = pcall(dofile, \"$(_theme_path wezterm.lua)\"); config = ok and config or {}")"
     fi
   fi
-  if _iterm_there; then info "$(t terminal_iterm)"; fi
-  gnome_hint
+  terminal_offer
   apple_hint "$(conf_get theme night)"
 }
 
@@ -115,6 +116,7 @@ terminal_remove() {
   elif grep -qF "$(_theme_path wezterm.lua)" "$file" 2>/dev/null; then
     info "$(t terminal_leftover "$file" "$(_theme_path wezterm.lua)")"
   fi
+  iterm_remove
   rm -f "$ITERM_FILE"
   wsl_remove
   gnome_remove
@@ -237,7 +239,7 @@ _iterm_profile() { # 16 colours
 {
   "Profiles": [{
     "Name": "Noctra",
-    "Guid": "noctra-7d1f6c0e-52b8-4a53-9c0e-1f0a6a3b9d27",
+    "Guid": "$ITERM_ID",
 EOF
   for color in "$@"; do
     _iterm_color "Ansi $i Color" "$color"
@@ -303,7 +305,8 @@ terminal_name() {
 terminal_ready() { # name
   case $1 in
     kitty) block_has "$CONFIG_ROOT/kitty/kitty.conf" ;;
-    iTerm2) [ "${ITERM_PROFILE:-}" = Noctra ] || { [ -n "${TMUX:-}" ] && [ -f "$ITERM_FILE" ]; } ;;
+    iTerm2) [ -f "$ITERM_FILE" ] ;;
+    Terminal.app) [ -f "$(apple_file)" ] ;;
     Ghostty) block_has "$(_ghostty_conf)" ;;
     WezTerm) grep -qF "$(_theme_path wezterm.lua)" "$(_wezterm_conf)" ;;
     "Windows Terminal") wsl_ready ;;
@@ -311,4 +314,113 @@ terminal_ready() { # name
     "GNOME Terminal") _gnome_has "$GNOME_LIST" list "$GNOME_ID" ;;
     Alacritty) grep -qF "$(_theme_path alacritty.toml)" "$(_alacritty_conf)" ;;
   esac
+}
+
+# The settings services of GNOME and macOS belong to the session and not to $HOME. With another home folder, as in
+# tests, they would change the settings of the real user, so nothing happens then.
+real_home() {
+  local home
+  [ -z "${NOCTRA_SETTINGS_TEST:-}" ] || return 0
+  if [ "$OS" = macos ]; then
+    home=$(dscl . -read "/Users/$(id -un)" NFSHomeDirectory 2>/dev/null | sed 's/^NFSHomeDirectory: *//') || return 1
+  else
+    home=$(getent passwd "$(id -u)" | cut -d: -f6) || return 1
+  fi
+  [ -n "$home" ] && [ "$HOME" -ef "$home" ]
+}
+
+# iTerm2 reads its default profile when it starts and writes it only when the user chooses another one.
+_iterm_default() { defaults read "$ITERM_PREFS" 'Default Bookmark Guid' 2>/dev/null; }
+
+_iterm_activate() {
+  local before
+  [ -f "$ITERM_FILE" ] || return 1
+  # Settings kept in a folder of the user replace these at every start.
+  [ "$(defaults read "$ITERM_PREFS" LoadPrefsFromCustomFolder 2>/dev/null)" != 1 ] || return 1
+  before=$(_iterm_default) || before=
+  if [ "$before" != "$ITERM_ID" ]; then
+    mkdir -p "$NOCTRA_STATE" && printf '%s\n' "$before" >"$NOCTRA_STATE/iterm.default" || return 1
+  fi
+  defaults write "$ITERM_PREFS" 'Default Bookmark Guid' -string "$ITERM_ID" || return 1
+  # The open tab changes at once.
+  if [ "${TERM_PROGRAM:-}" = iTerm.app ] && [ -t 1 ]; then printf '\033]1337;SetProfile=Noctra\007'; fi
+}
+
+iterm_remove() {
+  local before='' file=$NOCTRA_STATE/iterm.default
+  [ "$OS" = macos ] && real_home && [ "$(_iterm_default)" = "$ITERM_ID" ] || return 0
+  [ ! -r "$file" ] || read -r before <"$file" || true
+  if [ -n "$before" ]; then
+    defaults write "$ITERM_PREFS" 'Default Bookmark Guid' -string "$before"
+  else
+    defaults delete "$ITERM_PREFS" 'Default Bookmark Guid'
+  fi || true
+  rm -f "$file"
+}
+
+# The terminals whose default profile Noctra can change, one per line.
+_terminal_switchable() {
+  if _gnome_there "$PTYXIS_LIST"; then echo Ptyxis; fi
+  if _gnome_there "$GNOME_LIST"; then echo "GNOME Terminal"; fi
+  if [ "$OS" = macos ] && has defaults && real_home; then
+    if _iterm_there; then echo iTerm2; fi
+    # Only from inside: controlling another program needs a permission of macOS.
+    if [ "$(terminal_name)" = Terminal.app ] && has osascript && apple_ready; then echo Terminal.app; fi
+  fi
+}
+
+# True if new tabs of this terminal look like Noctra.
+terminal_active() { # name
+  case $1 in
+    iTerm2) [ "$(_iterm_default)" = "$ITERM_ID" ] ;;
+    Terminal.app) apple_active ;;
+    *) gnome_active "$1" ;;
+  esac
+}
+
+# Makes Noctra the default. What was set before is kept for the uninstall.
+terminal_activate() { # name
+  local failed=0
+  case $1 in
+    iTerm2) _iterm_activate || failed=1 ;;
+    Terminal.app) apple_activate || failed=1 ;;
+    *) gnome_activate "$1" || failed=1 ;;
+  esac
+  if [ "$1" = Ptyxis ] && ! _ptyxis_font_ready; then
+    warn "$(t terminal_font "$1")"
+    return 1
+  fi
+  if [ "$failed" = 1 ] || ! terminal_active "$1"; then
+    warn "$(t terminal_failed "$1")"
+    return 1
+  fi
+  conf_set "$(_terminal_key "$1")" on
+  if [ "$1" = iTerm2 ]; then ok "$(t terminal_restart "$1")"; else ok "$(t terminal_active "$1")"; fi
+}
+
+_terminal_key() {
+  case $1 in
+    Ptyxis) echo default_ptyxis ;;
+    "GNOME Terminal") echo default_gnome ;;
+    iTerm2) echo default_iterm ;;
+    Terminal.app) echo default_apple ;;
+  esac
+}
+
+# The installer asks once. An update never changes the choice, it only says how to do it.
+terminal_offer() {
+  local name key names
+  names=$(_terminal_switchable)
+  for key in Ptyxis GNOME iTerm2 Terminal.app; do
+    name=$(printf '%s\n' "$names" | grep "^$key") || continue
+    if ! terminal_ready "$name" || terminal_active "$name" || [ -n "$(conf_get "$(_terminal_key "$name")")" ]; then continue; fi
+    if [ "$NOCTRA_YES" = 1 ] || [ ! -t 0 ]; then
+      info "$(t terminal_profile "$name")"
+    elif confirm "$(t terminal_ask "$name")"; then
+      terminal_activate "$name" || true
+    else
+      conf_set "$(_terminal_key "$name")" off
+      info "$(t terminal_profile "$name")"
+    fi
+  done
 }

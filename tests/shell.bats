@@ -1,5 +1,7 @@
 load helper
 
+teardown() { TMUX_TMPDIR=$HOME tmux -L light kill-server 2>/dev/null || true; }
+
 @test "zsh starts silently without any tool installed" {
   noctra install --config-only
   PATH=/usr/bin:/bin run zsh -d -ic exit </dev/null
@@ -174,4 +176,60 @@ EOF
   [ "$status" -eq 0 ] && [[ $output == '## AI agent'* && $output != *Lazygit* ]]
   run noctra help nonsense
   [ "$status" -eq 2 ] && [[ $output == *trouble* ]]
+}
+
+@test "the light over the logo leaves the screen as it was, also while typing" {
+  has() { command -v "$1" >/dev/null; }
+  has tmux || skip "needs tmux"
+  noctra install --config-only --lang en --theme night
+  export LC_ALL=C.UTF-8 TMUX_TMPDIR=$HOME
+  screen() { tmux -L light capture-pane -p "$@"; }
+  open_shell() {
+    tmux -L light -f /dev/null new-session -d -x 120 -y 32 "env -u TMUX -u NOCTRA_WELCOME -u SSH_CONNECTION -u NVIM SHLVL=1 TERM=xterm-256color zsh -d -i" 3>&-
+    for _ in $(seq 60); do
+      [[ $(screen) != *lg*noctra*menu* ]] || return 0
+      sleep 0.05
+    done
+    return 1
+  }
+  # What the own configuration prints comes first, so that it cannot shift the logo.
+  echo 'print one; print two' >"$HOME/.config/noctra/local.zsh"
+  noctra motion off
+  open_shell && sleep 0.5
+  expected=$(screen -e)
+  tmux -L light kill-server
+  noctra motion on
+  open_shell
+  seen=0
+  for _ in $(seq 20); do
+    [ "$(screen -e | head -9)" = "$(head -9 <<<"$expected")" ] || seen=1
+    # The letters never change, only their colours.
+    [[ $(screen) == *'██║ ╚████║╚██████╔╝'* ]]
+    sleep 0.02
+  done
+  [ "$seen" = 1 ]
+  sleep 1.2
+  [ "$(screen -e | head -9)" = "$(head -9 <<<"$expected")" ]
+  tmux -L light kill-server
+  open_shell && sleep 0.15
+  tmux -L light send-keys 'echo typed-$((40 + 2))' Enter
+  sleep 0.6
+  [ "$(screen -e | head -9)" = "$(head -9 <<<"$expected")" ]
+  [ "$(screen | grep -c '^typed-42$')" = 1 ]
+  tmux -L light kill-server
+  # Keys that move the prompt: nothing of the logo may appear in a wrong place.
+  for key in C-l C-c Enter paste; do
+    open_shell && sleep 0.2
+    if [ "$key" = paste ]; then
+      printf 'echo a\necho b\necho c\n' | tmux -L light load-buffer - && tmux -L light paste-buffer -p
+    else
+      tmux -L light send-keys "$key"
+    fi
+    sleep 1
+    wanted=6
+    [ "$key" != C-l ] || wanted=0
+    [ "$(screen | grep -c '[█╚]')" = "$wanted" ]
+    [ "$wanted" = 0 ] || [ "$(screen | sed -n 4,9p)" = "$(sed 's/^/  /' "$ROOT/config/logo.txt")" ]
+    tmux -L light kill-server
+  done
 }

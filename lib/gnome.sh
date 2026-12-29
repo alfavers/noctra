@@ -12,15 +12,8 @@ PTYXIS_ID=6e6f637472614a0080007465726d696e
 PTYXIS_PROFILE_PATH=org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/$PTYXIS_ID/
 PTYXIS_PALETTES=$NOCTRA_DATA/org.gnome.Ptyxis/palettes
 
-# The service belongs to the session and not to $HOME. With another home folder, as in tests, it would change the
-# settings of the real user, so nothing happens then.
 _gnome_there() { # schema
-  local home
-  [ "$OS" = linux ] && has gsettings || return 1
-  if [ -z "${NOCTRA_GSETTINGS_TEST:-}" ]; then
-    home=$(getent passwd "$(id -u)" | cut -d: -f6) || return 1
-    [ -n "$home" ] && [ "$HOME" -ef "$home" ] || return 1
-  fi
+  [ "$OS" = linux ] && has gsettings && real_home || return 1
   gsettings list-keys "$1" >/dev/null 2>&1
 }
 
@@ -165,17 +158,70 @@ EOF
   return 0
 }
 
-gnome_hint() {
-  if _gnome_there "$PTYXIS_LIST" && [ "$(gsettings get "$PTYXIS_LIST" default-profile-uuid)" != "'$PTYXIS_ID'" ]; then
-    info "$(t terminal_profile Ptyxis)"
+PTYXIS_FONT='JetBrainsMono Nerd Font 12'
+
+# Without a font with symbols the prompt shows boxes or tiny signs.
+_ptyxis_font_ready() {
+  local font
+  if [ "$(gsettings get "$PTYXIS_LIST" use-system-font)" = true ]; then
+    font=$(gsettings get org.gnome.desktop.interface monospace-font-name 2>/dev/null) || font=
+  else
+    font=$(gsettings get "$PTYXIS_LIST" font-name)
   fi
-  if _gnome_there "$GNOME_LIST" && [ "$(gsettings get "$GNOME_LIST" default)" != "'$GNOME_ID'" ]; then
-    info "$(t terminal_profile "GNOME Terminal")"
+  case $font in *'Nerd Font'* | *' NF'*) return 0 ;; *) return 1 ;; esac
+}
+
+# True if new tabs of this terminal look like Noctra.
+gnome_active() { # name
+  case $1 in
+    Ptyxis) [ "$(gsettings get "$PTYXIS_LIST" default-profile-uuid)" = "'$PTYXIS_ID'" ] && _ptyxis_font_ready ;;
+    "GNOME Terminal") [ "$(gsettings get "$GNOME_LIST" default)" = "'$GNOME_ID'" ] ;;
+  esac
+}
+
+# Makes the profile the default. What was set before is kept for the uninstall.
+gnome_activate() { # name
+  case $1 in
+    Ptyxis)
+      _gnome_has "$PTYXIS_LIST" profile-uuids "$PTYXIS_ID" || return 1
+      _gnome_remember "$PTYXIS_LIST" default-profile-uuid "$PTYXIS_ID"
+      gsettings set "$PTYXIS_LIST" default-profile-uuid "$PTYXIS_ID" 2>/dev/null
+      if ! _ptyxis_font_ready && [ -f "$(font_dir)/.version" ]; then
+        # Our own font is no choice of the user, so a second run keeps what is remembered.
+        if [ ! -e "$NOCTRA_STATE/$PTYXIS_LIST.font" ] || [ "$(gsettings get "$PTYXIS_LIST" font-name)" != "'$PTYXIS_FONT'" ]; then
+          mkdir -p "$NOCTRA_STATE" && {
+            gsettings get "$PTYXIS_LIST" use-system-font
+            gsettings get "$PTYXIS_LIST" font-name | sed "s/^'//;s/'\$//"
+          } >"$NOCTRA_STATE/$PTYXIS_LIST.font"
+        fi
+        gsettings set "$PTYXIS_LIST" font-name "$PTYXIS_FONT" 2>/dev/null
+        gsettings set "$PTYXIS_LIST" use-system-font false 2>/dev/null
+      fi
+      ;;
+    "GNOME Terminal")
+      _gnome_has "$GNOME_LIST" list "$GNOME_ID" || return 1
+      _gnome_remember "$GNOME_LIST" default "$GNOME_ID"
+      gsettings set "$GNOME_LIST" default "$GNOME_ID" 2>/dev/null
+      ;;
+  esac
+  gnome_active "$1"
+}
+
+_ptyxis_font_back() {
+  local file=$NOCTRA_STATE/$PTYXIS_LIST.font system font
+  [ -r "$file" ] || return 0
+  # Another font chosen in the meantime stays.
+  if [ "$(gsettings get "$PTYXIS_LIST" font-name)" = "'$PTYXIS_FONT'" ]; then
+    { read -r system && read -r font; } <"$file" || return 0
+    gsettings set "$PTYXIS_LIST" font-name "$font" 2>/dev/null
+    case $system in true | false) gsettings set "$PTYXIS_LIST" use-system-font "$system" 2>/dev/null ;; esac
   fi
+  rm -f "$file"
 }
 
 gnome_remove() {
   if _gnome_there "$PTYXIS_LIST"; then
+    _ptyxis_font_back
     if _gnome_drop "$PTYXIS_LIST" profile-uuids default-profile-uuid "$PTYXIS_ID" "$PTYXIS_PROFILE_PATH"; then
       rm -f "$PTYXIS_PALETTES"/noctra-*.palette
     else

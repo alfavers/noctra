@@ -120,6 +120,7 @@ _noctra_complete() {
   case $words[2] in
     theme) items=($NOCTRA_HOME/themes/*.sh(N:t:r)) ;;
     motion) items=(on off) ;;
+    doctor) items=(--fix) ;;
     run) (( CURRENT == 3 )) && items=(${(f)"$(noctra _tasks 2>/dev/null)"}) ;;
     new) (( CURRENT == 3 )) && items=(${(f)"$(noctra _templates)"}) ;;
     lang) items=($NOCTRA_HOME/locales/*.sh(N:t:r)) ;;
@@ -169,10 +170,10 @@ _noctra_ai_command() {
 zle -N _noctra_ai_command
 bindkey '^[a' _noctra_ai_command
 
-# Ctrl+Shift+I from terminals without a panel of their own. Inside tmux the key never arrives here.
+# Ctrl+Shift+I from terminals without a panel of their own, and Alt+I from all others. Inside tmux the keys never arrive here.
 _noctra_ai_side() { zle -I; noctra ai side </dev/tty; zle reset-prompt }
 zle -N _noctra_ai_side
-bindkey '^[[5790;90~' _noctra_ai_side
+bindkey '^[[5790;90~' _noctra_ai_side '^[i' _noctra_ai_side
 
 # ── Shortcuts ────────────────────────────────────────────────────────
 if (( $+commands[eza] )); then

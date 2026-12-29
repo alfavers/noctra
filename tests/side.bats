@@ -26,7 +26,7 @@ STUB
 teardown() {
   [ -n "${TMUX_TMPDIR:-}" ] && [ "$TMUX_TMPDIR" = "$HOME" ] || return 0
   local server
-  for server in term outer noctra-ai; do tmux -L "$server" kill-server 2>/dev/null || true; done
+  for server in term outer noctra-ai default; do tmux -L "$server" kill-server 2>/dev/null || true; done
   cd / && rm -rf "$HOME"
 }
 
@@ -174,6 +174,27 @@ sessions() { [ "$(side list-sessions 2>/dev/null | wc -l | tr -d ' ')" = "$1" ];
   [[ $output == *"agent "* ]]
 }
 
+@test "in a wide window without tmux the panel opens beside the shell, and nothing of it stays" {
+  printf '#!/bin/sh\necho left side $FOO; exec cat\n' >"$HOME/shell" && chmod +x "$HOME/shell"
+  mkdir -p "$HOME/two.x y/a#{pid};"
+  # The first server stands for the terminal, the second one is the usual server of the user.
+  tmux -L term -f /dev/null new-session -d -x 160 -y 30 -c "$HOME/two.x y" \
+    "cd 'a#{pid};'; env -u TMUX -u TMUX_PANE TMPDIR='$HOME' XDG_RUNTIME_DIR='$HOME' FOO='b\"ar' SHELL='$HOME/shell' noctra ai side; echo back; cat"
+  wait_for shows "agent "
+  # The variables of this shell arrive, although a server of tmux may have others.
+  wait_for eval "tmux -L term capture-pane -p | grep -qF 'left side b\"ar'"
+  [ "$(tmux list-panes -a | wc -l)" -eq 2 ]
+  [ "$(tmux display-message -p '#{pane_width}')" = 60 ]
+  # Alt+I closes the panel, the shell stays.
+  tmux -L term send-keys M-i
+  wait_for eval '[ "$(tmux list-panes -a | wc -l)" -eq 1 ]'
+  tmux -L term send-keys C-d
+  wait_for eval 'tmux -L term capture-pane -p | grep -q back'
+  ! tmux list-sessions 2>/dev/null
+  ! ls "$HOME"/noctra.* 2>/dev/null
+  sessions 1
+}
+
 @test "the kitten for kitty opens, closes and hands over to tmux" {
   command -v python3 >/dev/null || skip "python3 is missing"
   mkdir -p "$HOME/kittens/tui"
@@ -214,4 +235,5 @@ PY
   grep -qxF "map kitty_mod+i kitten \"$ROOT/config/kitty/side.py\"" "$HOME/.cache/noctra/theme/kitty.conf"
   # The key has to be the same everywhere.
   for file in tmux/tmux.conf tmux/side.conf kitty/side.py; do grep -qF '[5790;90~"' "$ROOT/config/$file"; done
+  for file in tmux/tmux.conf tmux/side.conf; do grep -q '^bind -n M-i ' "$ROOT/config/$file"; done
 }

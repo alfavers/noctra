@@ -39,7 +39,7 @@ Git shortcuts: `g` Git, `gs` status, `ga` stage, `gd` diff, `gds` staged diff, `
 | Ctrl+Shift+T | new tab in the same folder |
 | Ctrl+Shift+Enter | split the window |
 | Ctrl+Shift+Minus / Ctrl+Shift+\ | split one above the other / side by side |
-| Ctrl+Shift+I | AI side panel on and off |
+| Ctrl+Shift+I or Alt+I | AI side panel on and off |
 | Alt+arrow keys | switch between windows |
 | Ctrl+Shift+Z | enlarge the window and back |
 | Ctrl+Plus / Ctrl+Minus | font size, Ctrl+0 resets it |
@@ -101,7 +101,7 @@ opening whether you trust the project. `:NoctraTrust` changes the answer to yes,
 | `noctra lang` | change the language |
 | `noctra stack` / `noctra stack rust` | show and add programming languages |
 | `noctra keys` | shortcuts |
-| `noctra doctor` | check the installation |
+| `noctra doctor` / `noctra doctor --fix` | check the installation / repair what it finds |
 | `noctra bench` | measure the start time of the shell |
 | `noctra install` | complete or repair the setup, options with `--help` |
 | `noctra update` | fetch and install the new version |
@@ -139,7 +139,8 @@ Laravel, Rails and Spring use the language server of their language. Space, then
 
 ## Animations
 
-Cursor trail in kitty, movement in Neovim, logo in the menu and the display of the AI: `noctra motion off` switches everything off, `noctra motion on` on again.
+In every terminal: a light over the logo in a new tab and in the menu, movement in Neovim and the display of the AI. Only kitty has the cursor trail.
+`noctra motion off` switches everything off, `noctra motion on` on again.
 Without your own choice, the setting of your system for reduced motion counts. Open Neovim windows follow at once.
 
 ## Terminals
@@ -149,17 +150,17 @@ Noctra sets up each of these terminals it finds during `noctra install`. Install
 | Terminal | After the setup |
 |---|---|
 | kitty | nothing to do |
-| iTerm2 | select the profile **Noctra** once in the settings under Profiles, your own profiles stay unchanged |
+| iTerm2 | the setup offers **Noctra** as the default, later `noctra doctor --fix` does it. Then restart iTerm2. Your profiles stay as they are |
 | Ghostty | reload the configuration: Ctrl+Shift+, on Linux, Cmd+Shift+, on macOS. The same applies after changing the theme |
 | WezTerm, Alacritty | nothing to do, theme changes work at once |
-| GNOME Terminal | choose the profile **Noctra** as the default once in the settings, theme changes work at once |
-| Ptyxis (Fedora), not as Flatpak | like GNOME Terminal. In Ptyxis the font counts for all profiles, choose *JetBrainsMono Nerd Font* there yourself |
-| macOS Terminal | load the profile file named by the setup and choose it as the default in the settings. Full colours need macOS 26 |
+| GNOME Terminal | the setup offers to make **Noctra** the default, later `noctra doctor --fix` does it. Theme changes work at once |
+| Ptyxis (Fedora), not as Flatpak | like GNOME Terminal, and Noctra also changes the font. In Ptyxis it counts for all profiles |
+| macOS Terminal | like iTerm2, but without a restart, if you run the setup in this terminal. From macOS 26 on, older ones do not show all colours |
 | Windows Terminal | restart it and open **Noctra (Ubuntu)** in the list of profiles, see below |
 
 If you already have your own configuration for WezTerm, or your own `[general]` section in Alacritty, the setup shows the line you
-need to add. Convert an old `alacritty.yml` with `alacritty migrate` first. In these terminals Ctrl+Shift+I opens the AI as a side panel inside tmux, otherwise in the whole window.
-GNOME Terminal, Ptyxis and the macOS Terminal do not have this key, there Alt+A or `ai` opens the AI.
+need to add. Convert an old `alacritty.yml` with `alacritty migrate` first. In these terminals Ctrl+Shift+I opens the AI as a side panel, in narrow windows below 110 columns in the whole window.
+In GNOME Terminal, Ptyxis and Windows Terminal use Alt+I, in the Terminal of macOS `noctra ai side`. Outside of tmux, Noctra opens a tmux session for it, which ends with the shell.
 iTerm2 and the macOS Terminal have not been tested on a Mac yet.
 
 ### Windows Terminal with WSL 2
@@ -175,7 +176,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 The first line only downloads the script, so you can read it first. `Bypass` applies to this one call only. If you are already inside WSL, the normal installation there is enough.
 
 - **Font:** If it is missing after restarting Windows Terminal, sign out of Windows and in again.
-- **AI side panel:** in tmux Ctrl+A, then a. An extension cannot assign Ctrl+Shift+I in Windows Terminal.
+- **AI side panel:** Alt+I, in tmux also Ctrl+A, then a.
 - **Clipboard:** `y` in Neovim copies to Windows, Ctrl+Shift+V pastes from Windows.
 - **API keys:** Windows encrypts them for your Windows user. They are stored in `~/.config/noctra/keys`.
 - **Auto mode:** Commands still ask in WSL, the sandbox is not released there yet.
@@ -187,7 +188,7 @@ This way has not been tested on a real Windows computer yet.
 `noctra ai setup` sets up the provider, `noctra ai` starts the conversation, `noctra ai "question"` runs a single task.
 Answers appear paragraph by paragraph as they are written. Ctrl+C stops the agent. `noctra ai forget` deletes the stored keys.
 
-**Side panel:** Ctrl+Shift+I opens and closes it in kitty and tmux, in tmux also Ctrl+A and then a. `noctra ai side`
+**Side panel:** Ctrl+Shift+I or Alt+I opens and closes it, in tmux also Ctrl+A and then a. `noctra ai side`
 does the same. The agent keeps working while the panel is closed, only `/exit` ends it. Every project has its own conversation.
 
 | In the conversation | Effect |

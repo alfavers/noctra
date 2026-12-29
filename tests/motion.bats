@@ -23,7 +23,7 @@ load helper
   mkdir "$HOME/fake"
   printf '#!/bin/sh\n[ "$3" != enable-animations ] || echo false\n' >"$HOME/fake/gsettings"
   chmod +x "$HOME/fake/gsettings"
-  export NOCTRA_GSETTINGS_TEST=1 PATH=$HOME/fake:$PATH
+  export NOCTRA_SETTINGS_TEST=1 PATH=$HOME/fake:$PATH
   [ "$(LC_ALL=en_US.UTF-8 noctra motion)" = 'Animations are off' ]
   noctra motion on
   [ "$(LC_ALL=en_US.UTF-8 noctra motion)" = 'Animations are on' ]

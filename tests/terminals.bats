@@ -73,10 +73,12 @@ EOF
   install_config
   TERM_PROGRAM=ghostty run noctra doctor
   [[ $output == *"✓ Terminal Ghostty"* ]]
-  TERM_PROGRAM=iTerm.app ITERM_PROFILE=Default run noctra doctor
-  [[ $output == *"✗ Terminal iTerm2"* ]]
-  TERM_PROGRAM=iTerm.app ITERM_PROFILE=Noctra run noctra doctor
+  # Whether it is the default is a check of its own, see desktop.bats.
+  TERM_PROGRAM=iTerm.app run noctra doctor
   [[ $output == *"✓ Terminal iTerm2"* ]]
+  rm "$ITERM/DynamicProfiles/noctra.json"
+  TERM_PROGRAM=iTerm.app run noctra doctor
+  [[ $output == *"✗ Terminal iTerm2"* ]]
 }
 
 @test "an Alacritty configuration never becomes invalid or ignored" {

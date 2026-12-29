@@ -39,7 +39,7 @@ Raccourcis Git : `g` Git, `gs` état, `ga` indexer, `gd` diff, `gds` diff index�
 | Ctrl+Maj+T | nouvel onglet dans le même dossier |
 | Ctrl+Maj+Entrée | diviser la fenêtre |
 | Ctrl+Maj+Moins / Ctrl+Maj+\ | diviser l’un sous l’autre / côte à côte |
-| Ctrl+Maj+I | ouvrir et fermer le panneau de l’IA |
+| Ctrl+Maj+I ou Alt+I | ouvrir et fermer le panneau de l’IA |
 | Alt+flèches | changer de fenêtre |
 | Ctrl+Maj+Z | agrandir la fenêtre et revenir |
 | Ctrl+Plus / Ctrl+Moins | taille de la police, Ctrl+0 la rétablit |
@@ -101,7 +101,7 @@ ouverture si vous faites confiance au projet. `:NoctraTrust` change la réponse 
 | `noctra lang` | changer de langue |
 | `noctra stack` / `noctra stack rust` | afficher et ajouter des langages de programmation |
 | `noctra keys` | raccourcis |
-| `noctra doctor` | vérifier l’installation |
+| `noctra doctor` / `noctra doctor --fix` | vérifier l’installation / corriger les problèmes trouvés |
 | `noctra bench` | mesurer le temps de démarrage du shell |
 | `noctra install` | compléter ou réparer l’installation, options avec `--help` |
 | `noctra update` | récupérer et installer la nouvelle version |
@@ -139,7 +139,8 @@ Laravel, Rails et Spring utilisent le serveur de leur langage. Espace puis `cf` 
 
 ## Animations
 
-Traînée du curseur dans kitty, mouvements dans Neovim, logo du menu et affichage de l’IA : `noctra motion off` désactive tout, `noctra motion on` le réactive.
+Dans tous les terminaux : une lumière sur le logo à l’ouverture et dans le menu, le mouvement dans Neovim et l’affichage de l’IA. Seul kitty a la traînée du curseur.
+`noctra motion off` désactive tout, `noctra motion on` le réactive.
 Sans choix de votre part, le réglage de votre système pour réduire les animations s’applique. Les fenêtres Neovim ouvertes suivent aussitôt.
 
 ## Terminaux
@@ -149,17 +150,17 @@ Noctra configure chacun de ces terminaux s’il le trouve pendant `noctra instal
 | Terminal | Après l’installation |
 |---|---|
 | kitty | rien à faire |
-| iTerm2 | choisir une fois le profil **Noctra** dans les réglages, sous Profiles ; vos profils restent inchangés |
+| iTerm2 | l’installation propose **Noctra** par défaut, plus tard `noctra doctor --fix` le fait. Redémarrez ensuite iTerm2. Vos profils restent inchangés |
 | Ghostty | recharger la configuration : Ctrl+Maj+, sous Linux, Cmd+Maj+, sous macOS. De même après un changement de thème |
 | WezTerm, Alacritty | rien à faire, les changements de thème agissent aussitôt |
-| GNOME Terminal | choisir une fois le profil **Noctra** par défaut dans les réglages, les changements de thème agissent aussitôt |
-| Ptyxis (Fedora), pas en Flatpak | comme GNOME Terminal. Dans Ptyxis, la police vaut pour tous les profils : choisissez-y vous-même *JetBrainsMono Nerd Font* |
-| Terminal de macOS | charger le fichier de profil indiqué par l’installation et le choisir par défaut dans les réglages. Toutes les couleurs à partir de macOS 26 |
+| GNOME Terminal | l’installation propose de choisir **Noctra** par défaut, plus tard `noctra doctor --fix` le fait. Les changements de thème agissent aussitôt |
+| Ptyxis (Fedora), pas en Flatpak | comme GNOME Terminal, et Noctra change aussi la police. Dans Ptyxis, elle vaut pour tous les profils |
+| Terminal de macOS | comme iTerm2, mais sans redémarrage, si vous lancez l’installation dans ce terminal. À partir de macOS 26, les versions plus anciennes n’affichent pas toutes les couleurs |
 | Windows Terminal | le redémarrer et ouvrir **Noctra (Ubuntu)** dans la liste des profils, voir plus bas |
 
 Si vous avez déjà votre propre configuration WezTerm, ou une section `[general]` dans Alacritty, l’installation affiche la ligne à
-ajouter. Convertissez d’abord un ancien `alacritty.yml` avec `alacritty migrate`. Dans ces terminaux, Ctrl+Maj+I ouvre l’IA en panneau latéral dans tmux, sinon dans toute la fenêtre.
-GNOME Terminal, Ptyxis et le Terminal de macOS n’ont pas cette touche ; Alt+A ou `ai` y ouvre l’IA.
+ajouter. Convertissez d’abord un ancien `alacritty.yml` avec `alacritty migrate`. Dans ces terminaux, Ctrl+Maj+I ouvre l’IA en panneau latéral, et dans les fenêtres de moins de 110 colonnes, dans toute la fenêtre.
+Dans GNOME Terminal, Ptyxis et Windows Terminal, utilisez Alt+I, dans le Terminal de macOS `noctra ai side`. Hors de tmux, Noctra ouvre pour cela une session tmux qui se termine avec le shell.
 iTerm2 et le Terminal de macOS n’ont pas encore été testés sur un Mac.
 
 ### Windows Terminal avec WSL 2
@@ -175,7 +176,7 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 La première ligne ne fait que télécharger le script, vous pouvez le lire avant. `Bypass` ne vaut que pour cet appel. Si vous êtes déjà dans WSL, l’installation normale y suffit.
 
 - **Police :** si elle manque après le redémarrage de Windows Terminal, déconnectez-vous de Windows puis reconnectez-vous.
-- **Panneau de l’IA :** dans tmux Ctrl+A, puis a. Une extension ne peut pas attribuer Ctrl+Maj+I dans Windows Terminal.
+- **Panneau de l’IA :** Alt+I, dans tmux aussi Ctrl+A, puis a.
 - **Presse-papiers :** `y` dans Neovim copie vers Windows, Ctrl+Maj+V colle depuis Windows.
 - **Clés d’API :** Windows les chiffre pour votre utilisateur Windows. Elles se trouvent dans `~/.config/noctra/keys`.
 - **Mode automatique :** dans WSL, les commandes demandent toujours votre accord, le bac à sable n’y est pas encore validé.
@@ -187,7 +188,7 @@ Cette voie n’a pas encore été testée sur un vrai ordinateur Windows.
 `noctra ai setup` configure le fournisseur, `noctra ai` démarre la conversation, `noctra ai "question"` confie une seule tâche.
 Les réponses s’affichent paragraphe par paragraphe. Ctrl+C arrête l’agent. `noctra ai forget` supprime les clés enregistrées.
 
-**Panneau latéral :** Ctrl+Maj+I l’ouvre et le ferme dans kitty et tmux, dans tmux aussi Ctrl+A puis a. `noctra ai side`
+**Panneau latéral :** Ctrl+Maj+I ou Alt+I l’ouvre et le ferme, dans tmux aussi Ctrl+A puis a. `noctra ai side`
 fait la même chose. L’agent continue de travailler quand il est fermé, seul `/exit` y met fin. Chaque projet a sa propre conversation.
 
 | Dans la conversation | Effet |

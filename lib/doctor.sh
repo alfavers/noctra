@@ -2,6 +2,10 @@
 # Diagnosis, start-up time and key overview.
 
 DOCTOR_BAD=0
+# What "noctra doctor --fix" can do about it: all, config or nothing, the terminals to switch over and the login shell.
+DOCTOR_INSTALL=
+DOCTOR_TERMINAL=
+DOCTOR_LOGIN=0
 
 check() { # label hint command...
   local label=$1 hint=$2
@@ -12,6 +16,10 @@ check() { # label hint command...
     err "$label"
     info "→ $hint"
     DOCTOR_BAD=$((DOCTOR_BAD + 1))
+    case $hint in
+      'noctra install --config-only'* | 'noctra theme'*) DOCTOR_INSTALL=${DOCTOR_INSTALL:-config} ;;
+      'noctra install'*) DOCTOR_INSTALL=all ;;
+    esac
   fi
 }
 
@@ -25,8 +33,33 @@ _git_identity() {
 }
 _font_there() { [ -f "$(font_dir)/.version" ]; }
 
-cmd_doctor() {
-  local tool file path i=0 missing=
+# Repairs what Noctra can repair and checks again. Changing the login shell always needs a yes of its own.
+doctor_fix() {
+  local failed=0 name
+  step "$(t doctor_fixing)"
+  case $DOCTOR_INSTALL in
+    all) "$NOCTRA_HOME/bin/noctra" install --yes --no-shell || failed=1 ;;
+    config) "$NOCTRA_HOME/bin/noctra" install --yes --config-only || failed=1 ;;
+  esac
+  if [ "$DOCTOR_LOGIN" = 1 ] && [ -t 0 ]; then system_shell || failed=1; fi
+  while IFS= read -r name; do
+    [ -z "$name" ] || terminal_activate "$name" || failed=1
+  done <<EOF
+$DOCTOR_TERMINAL
+EOF
+  return "$failed"
+}
+
+cmd_doctor() { # [--fix]
+  local tool file path choice i=0 missing='' fix=${1:-}
+  case $fix in
+    '' | --fix | --again) ;;
+    *)
+      err "$(t option_unknown "$fix")"
+      return 2
+      ;;
+  esac
+  DOCTOR_BAD=0 DOCTOR_INSTALL='' DOCTOR_TERMINAL='' DOCTOR_LOGIN=0
   path=$PATH
   if has mise; then
     path=$(cd "$HOME" && mise bin-paths 2>/dev/null | tr '\n' ':' || true)$PATH
@@ -63,18 +96,48 @@ EOF
   tool=$(terminal_name)
   case $tool in
     kitty | iTerm2 | Ghostty | WezTerm | Alacritty | "Windows Terminal" | Ptyxis | "GNOME Terminal") check "$(t doctor_terminal "$tool")" "$(t doctor_terminal_hint)" terminal_ready "$tool" ;;
-    Terminal.app) if apple_ready; then info "Terminal: $tool"; else warn "$(t terminal_apple_old)"; fi ;;
+    Terminal.app) if apple_ready; then check "$(t doctor_terminal "$tool")" "$(t doctor_terminal_hint)" terminal_ready "$tool"; else warn "$(t terminal_apple_old)"; fi ;;
     ?*) info "Terminal: $tool" ;;
   esac
+  while IFS= read -r file; do
+    if [ -z "$file" ] || { [ "$file" != "$tool" ] && terminal_active "$file"; }; then continue; fi
+    choice=$(conf_get "$(_terminal_key "$file")")
+    if [ "$file" = "$tool" ] && { [ -z "$choice" ] || terminal_active "$file"; }; then
+      check "$(t doctor_default "$file")" "noctra doctor --fix" terminal_active "$file"
+    elif [ "$file" = "$tool" ] || [ -z "$choice" ]; then
+      # Another default that the user has chosen is no error.
+      info "$(t terminal_profile "$file")"
+    else
+      continue
+    fi
+    terminal_active "$file" || DOCTOR_TERMINAL="$DOCTOR_TERMINAL$file
+"
+  done <<EOF
+$(_terminal_switchable)
+EOF
   step "$(t doctor_shell)"
   check "$(t doctor_zsh)" "zsh -ic exit" _zsh_starts
-  check "$(t doctor_login)" "noctra install" _login_is_zsh
+  _login_is_zsh || DOCTOR_LOGIN=1
+  check "$(t doctor_login)" "noctra doctor --fix" _login_is_zsh
   check "$(t doctor_utf8)" "locale" _utf8
   echo
-  if [ "$DOCTOR_BAD" -gt 0 ]; then
-    err "$(t doctor_bad "$DOCTOR_BAD")"
-    return 1
+  [ "$DOCTOR_BAD" -eq 0 ] || err "$(t doctor_bad "$DOCTOR_BAD")"
+  if [ "$fix" != --again ] && [ "$DOCTOR_INSTALL$DOCTOR_TERMINAL$DOCTOR_LOGIN" != 0 ]; then
+    if [ "$fix" = --fix ]; then
+      doctor_fix || true
+      cmd_doctor --again
+      return
+    elif [ "$DOCTOR_BAD" -gt 0 ] && [ -t 0 ] && [ -t 1 ]; then
+      if confirm "$(t doctor_ask)"; then
+        doctor_fix || true
+        cmd_doctor --again
+        return
+      fi
+      # A no counts for the terminal as well, it is not asked again.
+      if printf '%s' "$DOCTOR_TERMINAL" | in_list "$tool"; then conf_set "$(_terminal_key "$tool")" off; fi
+    fi
   fi
+  [ "$DOCTOR_BAD" -eq 0 ] || return 1
   ok "$(t doctor_good)"
 }
 

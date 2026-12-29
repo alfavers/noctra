@@ -34,7 +34,7 @@ main() {
     install) cmd_install "$@" ;;
     update) cmd_update "$@" ;;
     uninstall) cmd_uninstall "$@" ;;
-    doctor) cmd_doctor ;;
+    doctor) cmd_doctor "$@" ;;
     theme) cmd_theme "$@" ;;
     motion) cmd_motion "$@" ;;
     lang) cmd_lang "$@" ;;

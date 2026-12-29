@@ -1,5 +1,14 @@
 # Änderungen
 
+## 1.14.0 – 30.12.2026
+
+- Installation: fragt bei GNOME Terminal, Ptyxis, iTerm2 und dem Terminal von macOS, ob Noctra mit passender Schrift der Standard werden soll
+- Animation in jedem Terminal: Beim Öffnen läuft ein Licht über das Logo, ohne die Eingabe aufzuhalten
+- KI-Seitenleiste in jedem Terminal mit Alt+I, auch ohne tmux. Ptyxis und GNOME Terminal können Strg+Umschalt+I nicht weitergeben
+- `noctra doctor` erkennt, wenn das Terminal noch ein anderes Profil oder eine Schrift ohne Symbole nutzt
+- `noctra doctor --fix` behebt gefundene Fehler. Ohne `--fix` fragt es am Ende nach
+- Die Deinstallation stellt auch den vorherigen Standard und die Schrift wieder her
+
 ## 1.13.0 – 30.12.2026
 
 - `noctra run`, kurz `nr`: startet, testet und baut jedes Projekt mit denselben Befehlen und erkennt Sprache, Framework und Paketmanager

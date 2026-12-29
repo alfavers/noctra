@@ -3,7 +3,7 @@ load helper
 
 # Stand-in for the settings service: one file per schema and key.
 gnome() {
-  export NOCTRA_GSETTINGS_TEST=1 STORE=$HOME/store
+  export NOCTRA_SETTINGS_TEST=1 STORE=$HOME/store
   mkdir -p "$HOME/fake" "$STORE"
   cat >"$HOME/fake/gsettings" <<'X'
 #!/usr/bin/env python3
@@ -17,7 +17,7 @@ if action == "get":
     print(file.read_text() if file.exists() else default.get(tuple(rest), "''"))
 elif action == "set" and "READONLY" not in os.environ:
     value = rest[2]
-    name(*rest[:2]).write_text(value if value[:1] in "['" else repr(value))
+    name(*rest[:2]).write_text(value if value[:1] in "['" or value in ("true", "false") else repr(value))
 elif action == "reset":
     name(*rest).unlink(missing_ok=True)
 elif action == "reset-recursively":
@@ -28,6 +28,13 @@ X
   PATH=$HOME/fake:$PATH
 }
 
+# Runs functions of Noctra on the system given in SYSTEM.
+lib() {
+  # shellcheck disable=SC2016
+  bash -euo pipefail -c 'NOCTRA_HOME=$1; . "$1/lib/env.sh"; for l in "$1"/lib/*.sh; do case $l in */env.sh) ;; *) . "$l" ;; esac; done
+    OS=${SYSTEM:-$OS}; ITERM_DIR=$HOME/iterm; ITERM_FILE=$ITERM_DIR/DynamicProfiles/noctra.json; i18n_load en; eval "$2"' - "$ROOT" "$1"
+}
+
 linux() { [ "$(uname -s)" = Linux ] || skip "Linux only"; }
 install_config() { noctra install --config-only --yes --lang en --theme "${1:-night}"; }
 
@@ -35,7 +42,7 @@ install_config() { noctra install --config-only --yes --lang en --theme "${1:-ni
   linux
   gnome
   run install_config
-  [[ $output == *'Ptyxis: choose the profile Noctra'* && $output == *'GNOME Terminal: choose the profile Noctra'* ]]
+  [[ $output == *'Ptyxis: new tabs still use'* && $output == *'GNOME Terminal: new tabs still use'* ]]
   [[ $(gsettings get org.gnome.Ptyxis profile-uuids) == "['first', 'mine', '6e6f"* ]]
   [[ $(gsettings get org.gnome.Terminal.ProfilesList list) == "['b1dcc9dd', '6e6f"* ]]
   [ "$(gsettings get org.gnome.Ptyxis default-profile-uuid)" = "'mine'" ]
@@ -74,6 +81,34 @@ install_config() { noctra install --config-only --yes --lang en --theme "${1:-ni
   [ -s "$HOME/.cache/noctra/theme/starship.toml" ]
 }
 
+@test "doctor --fix makes Noctra the default with its font, and uninstall takes both back" {
+  linux
+  gnome
+  export PTYXIS_VERSION=50 STORE
+  unset TMUX KITTY_WINDOW_ID TERM_PROGRAM
+  install_config
+  mkdir -p "$HOME/.local/share/fonts/noctra" && touch "$HOME/.local/share/fonts/noctra/.version"
+  gsettings set org.gnome.Ptyxis use-system-font true
+  gsettings set org.gnome.Ptyxis font-name 'Mine 9'
+  run noctra doctor
+  [ "$status" -eq 1 ] && [[ $output == *'→ noctra doctor --fix'* ]]
+  # An update must not switch anything on its own.
+  [ "$(gsettings get org.gnome.Ptyxis default-profile-uuid)" = "'mine'" ]
+  # Only this part: the complete repair would install tools and change the login shell of the computer.
+  lib 'terminal_activate Ptyxis; DOCTOR_TERMINAL=Ptyxis; doctor_fix'
+  [[ $(gsettings get org.gnome.Ptyxis default-profile-uuid) == *6e6f6374* ]]
+  [ "$(gsettings get org.gnome.Ptyxis font-name)" = "'JetBrainsMono Nerd Font 12'" ]
+  # A second run must not take the new font for the one of the user.
+  gsettings set org.gnome.Ptyxis use-system-font true
+  lib 'terminal_activate Ptyxis'
+  run noctra doctor
+  [[ $output == *'✓ Ptyxis opens new tabs with Noctra'* ]]
+  noctra uninstall
+  [ "$(gsettings get org.gnome.Ptyxis default-profile-uuid)" = "'mine'" ]
+  [ "$(gsettings get org.gnome.Ptyxis font-name)" = "'Mine 9'" ]
+  [[ $(gsettings get org.gnome.Ptyxis use-system-font) == *true* ]]
+}
+
 @test "without a session, uninstall says that the profile is still there" {
   linux
   gnome
@@ -106,7 +141,7 @@ install_config() { noctra install --config-only --yes --lang en --theme "${1:-ni
 
 @test "another home folder never touches the settings of the real user" {
   gnome
-  unset NOCTRA_GSETTINGS_TEST
+  unset NOCTRA_SETTINGS_TEST
   install_config
   noctra uninstall
   [ -z "$(ls "$STORE")" ] && [ ! -e "$HOME/.local/share/org.gnome.Ptyxis" ]
@@ -128,4 +163,60 @@ assert black["$objects"][root["$class"].data]["$classname"] == "NSColor"
 root = font["$objects"][1]
 assert font["$objects"][root["NSName"].data] == "JetBrainsMonoNF-Regular" and font["$objects"][root["$class"].data]["$classname"] == "NSFont"
 X
+}
+
+# Stand-ins for the settings of macOS. The script for Terminal.app is not run, only its result.
+mac() {
+  export NOCTRA_SETTINGS_TEST=1 SYSTEM=macos STORE=$HOME/store
+  mkdir -p "$HOME/fake" "$STORE" "$HOME/iterm/DynamicProfiles" "$HOME/.cache/noctra/theme"
+  cat >"$HOME/fake/defaults" <<'X'
+#!/bin/sh
+file="$STORE/$2.$3"
+case $1 in
+  read) cat "$file" 2>/dev/null ;;
+  write) printf '%s\n' "$5" >"$file" ;;
+  delete) rm "$file" ;;
+esac
+X
+  cat >"$HOME/fake/osascript" <<'X'
+#!/bin/sh
+cat >/dev/null
+[ -z "${DENIED:-}" ] || exit 1
+echo "$2" >"$STORE/com.apple.Terminal.Default Window Settings"
+case $2 in Noctra*) echo "$2" ;; *) echo "$3" ;; esac >"$STORE/com.apple.Terminal.Startup Window Settings"
+X
+  printf '#!/bin/sh\n[ "$1" = -r ] && echo 25.1.0 || echo Darwin\n' >"$HOME/fake/uname"
+  chmod +x "$HOME/fake/"*
+  PATH=$HOME/fake:$PATH
+  touch "$HOME/iterm/DynamicProfiles/noctra.json" "$HOME/.cache/noctra/theme/Noctra Night.terminal"
+}
+
+@test "iTerm2: Noctra becomes the default, and the profile of the user comes back" {
+  mac
+  file="$STORE/com.googlecode.iterm2.Default Bookmark Guid"
+  echo mine >"$file"
+  [[ $(lib 'NOCTRA_YES=1 terminal_offer') == *'iTerm2: new tabs still use'* ]]
+  [ "$(cat "$file")" = mine ]
+  [[ $(lib 'terminal_activate iTerm2') == *'after a restart'* ]]
+  [[ $(cat "$file") == noctra-* ]]
+  lib 'terminal_activate iTerm2; iterm_remove'
+  [ "$(cat "$file")" = mine ]
+  # Settings in a folder of the user win at every start, so it must not claim success.
+  echo 1 >"$STORE/com.googlecode.iterm2.LoadPrefsFromCustomFolder"
+  run lib 'terminal_activate iTerm2'
+  [ "$status" -ne 0 ] && [[ $output == *'did not work'* ]]
+}
+
+@test "Terminal.app: Noctra becomes the default, and both choices of the user come back" {
+  mac
+  export TERM_PROGRAM=Apple_Terminal
+  echo Basic >"$STORE/com.apple.Terminal.Default Window Settings"
+  echo Pro >"$STORE/com.apple.Terminal.Startup Window Settings"
+  DENIED=1 run lib 'terminal_activate Terminal.app'
+  [ "$status" -ne 0 ] && [[ $output == *'did not work'* ]]
+  [[ $(lib 'terminal_activate Terminal.app') == *'now uses Noctra'* ]]
+  [ "$(cat "$STORE/com.apple.Terminal.Default Window Settings")" = 'Noctra Night' ]
+  lib 'terminal_activate Terminal.app; apple_remove'
+  [ "$(cat "$STORE/com.apple.Terminal.Default Window Settings")" = Basic ]
+  [ "$(cat "$STORE/com.apple.Terminal.Startup Window Settings")" = Pro ]
 }

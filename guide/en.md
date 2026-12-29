@@ -3,7 +3,7 @@
 1. `noctra` opens the menu, `noctra help` lists all commands.
 2. `p` picks a project and opens it in tmux with the windows *code*, *shell* and *git*.
 3. **Ctrl+A**, then **d** leaves the project. Everything keeps running, `p` takes you back.
-4. **Ctrl+Shift+I** opens and closes the AI at the side.
+4. **Ctrl+Shift+I** or Alt+I opens and closes the AI at the side.
 
 Forgot a shortcut? `noctra keys`. Something is stuck? `noctra doctor`.
 
@@ -68,7 +68,7 @@ Files the agent reads go to the provider you chose. Files with secrets are block
 
 ## trouble · When something does not work
 
-- `noctra doctor` checks everything and names the solution.
+- `noctra doctor` checks everything and names the solution, `noctra doctor --fix` repairs it at once.
 - Boxes instead of symbols? Choose the font *JetBrainsMono Nerd Font* in your terminal.
 - `noctra install` repairs the setup and leaves your settings alone.
 - `noctra restore` brings back a backup, `noctra uninstall` removes Noctra.

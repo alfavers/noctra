@@ -43,7 +43,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra stack rust` | Programmiersprache hinzufügen |
 | `noctra commit` | Commit-Nachricht vorschlagen lassen |
 | `noctra keys` | Tastenkürzel |
-| `noctra doctor` | Installation prüfen |
+| `noctra doctor --fix` | Installation prüfen und Fehler beheben |
 | `noctra bench` | Startzeit messen |
 | `noctra install` | Einrichtung ergänzen oder reparieren |
 | `noctra update` | aktualisieren |
@@ -66,7 +66,7 @@ und `MISTRAL_API_KEY`, nie im Klartext in einer Datei von Noctra. In WSL verschl
 
 ![Agent](docs/images/agent.png)
 
-- Strg+Umschalt+I öffnet ihn als Seitenleiste. Er arbeitet weiter, wenn sie zu ist.
+- Strg+Umschalt+I oder Alt+I öffnet ihn als Seitenleiste. Er arbeitet weiter, wenn sie zu ist.
 - Er hat ein Gedächtnis und fasst lange Gespräche zusammen.
 - Jedes Gespräch bleibt gespeichert. `/sessions` zeigt alle zum Öffnen, Umbenennen und Löschen.
 - Im Auto-Modus (`/auto`) arbeitet er selbstständig. Seine Befehle laufen dann in einer Sandbox ohne Netz (nur Linux).
