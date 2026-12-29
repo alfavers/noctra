@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.14.2 – 30.12.2026
+
+- Die Tests des Projekts löschten auf dem Rechner, auf dem sie liefen, den gespeicherten Claude-Schlüssel. Sie erreichen den Schlüsselbund jetzt nicht mehr. Betroffen war nur, wer die Tests selbst ausgeführt hat
+
 ## 1.14.1 – 30.12.2026
 
 - Alt+I und Strg+Umschalt+I öffnen die KI-Seitenleiste jetzt auch außerhalb von tmux, vorher schloss sie sich sofort

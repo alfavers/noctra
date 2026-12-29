@@ -8,6 +8,7 @@ setup() {
   HOME=$(cd "$(mktemp -d /tmp/sd.XXXXXX)" && pwd -P)
   export HOME ROOT TMUX_TMPDIR=$HOME LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 TERM=xterm-256color SHELL=/bin/sh
   unset XDG_CONFIG_HOME XDG_STATE_HOME XDG_CACHE_HOME XDG_DATA_HOME ZDOTDIR LC_MESSAGES TMUX TMUX_PANE
+  export DBUS_SESSION_BUS_ADDRESS=disabled: # never the keyring of the real user
   mkdir -p "$HOME/.local/bin" "$HOME/.config/noctra" "$HOME/one/.git" "$HOME/one/sub" "$HOME/two.x y/.git"
   ln -s "$ROOT/bin/noctra" "$HOME/.local/bin/noctra"
   export PATH=$HOME/.local/bin:$PATH

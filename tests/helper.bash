@@ -5,6 +5,7 @@ setup() {
   HOME=$(cd "$BATS_TEST_TMPDIR" && pwd -P)/home
   mkdir -p "$HOME"
   export HOME ROOT LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 NOCTRA_YES=1
+  export DBUS_SESSION_BUS_ADDRESS=disabled: # never the keyring or the settings of the real user
   unset NOCTRA_SETTINGS_TEST XDG_CONFIG_HOME XDG_STATE_HOME XDG_CACHE_HOME XDG_DATA_HOME ZDOTDIR LC_MESSAGES
   cd "$HOME" || return 1
 }

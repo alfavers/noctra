@@ -679,6 +679,8 @@ def key_store(provider):
 
 def key_forget(provider):
     WindowsKeys.file(provider).unlink(missing_ok=True)
+    if WindowsKeys.program():
+        return
     if platform.system() == "Darwin":
         command = ["security", "delete-generic-password", "-s", "noctra", "-a", provider]
     else:

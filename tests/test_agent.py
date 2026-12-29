@@ -97,6 +97,17 @@ SCRIPTS = {"claude": ("/v1/messages", "x-api-key", claude), "openai": ("/v1/resp
            "mistral": ("/v1/chat/completions", "authorization", mistral)}
 
 
+# Never the keyring of the person who runs the tests: these two stand in for the programs that open it.
+KEYRING = tempfile.TemporaryDirectory()
+unittest.addModuleCleanup(KEYRING.cleanup)
+for name in ("secret-tool", "security"):
+    program = Path(KEYRING.name) / name
+    program.write_text(f'#!/bin/sh\necho "{name} $*" >>"{KEYRING.name}/calls"\nexit 1\n')
+    program.chmod(0o700)
+os.environ["PATH"] = f"{KEYRING.name}{os.pathsep}{os.environ['PATH']}"
+os.environ["DBUS_SESSION_BUS_ADDRESS"] = "disabled:"
+
+
 class Server:
     def __init__(self, reply):
         self.requests = []
@@ -457,6 +468,7 @@ print(bytes.fromhex(text).decode() if "PtrToString" in script else text.encode()
             # Not tested on Windows yet, so commands keep asking.
             self.assertFalse(agent.box_works(self.root))
             agent.key_forget("claude")
+            self.assertFalse((Path(KEYRING.name) / "calls").exists())
             self.assertEqual((file.exists(), agent.key_load("claude")), (False, ""))
             program.write_text("#!/bin/sh\nexit 1\n")
             with self.assertRaises(agent.AgentError):
