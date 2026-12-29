@@ -12,6 +12,7 @@ Kürzel vergessen? `noctra keys`. Etwas klemmt? `noctra doctor`.
 - **Tab** ergänzt mit Suche und Vorschau, **→** übernimmt den grauen Vorschlag.
 - **Strg+R** durchsucht den Verlauf, **Strg+T** fügt eine Datei ein.
 - `z name` springt zu einem häufig besuchten Ordner, `y` öffnet den Dateimanager.
+- `nr` startet, testet und baut dein Projekt, `noctra new` legt ein neues an.
 - `ll`, `la` und `lt` listen Dateien, `b datei` zeigt sie farbig, `md datei` setzt Markdown.
 - **Alt+A** macht aus „große Dateien finden“ einen Befehl, ohne ihn auszuführen.
 

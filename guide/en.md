@@ -12,6 +12,7 @@ Forgot a shortcut? `noctra keys`. Something is stuck? `noctra doctor`.
 - **Tab** completes with search and preview, **→** accepts the grey suggestion.
 - **Ctrl+R** searches the history, **Ctrl+T** inserts a file.
 - `z name` jumps to a folder you visit often, `y` opens the file manager.
+- `nr` starts, tests and builds your project, `noctra new` creates a new one.
 - `ll`, `la` and `lt` list files, `b file` shows them in colour, `md file` renders Markdown.
 - **Alt+A** turns "find large files" into a command without running it.
 

@@ -168,6 +168,8 @@ _hub_items() {
     printf '%s\t\e[35m%s\e[0m  %s\n' "$cmd" "$icon" "$(t "menu_$cmd")"
   done <<EOF
 project 󰉋
+run 󰐊
+new 󰝒
 ai 󱙺
 guide 󰋖
 theme 󰏘
@@ -191,6 +193,15 @@ hub_card() { # entry
     theme) theme_sample "$(conf_get theme night)" ;;
     motion) printf '  %s\n\n  %s%s%s\n' "$(cmd_motion)" "$C_DIM" "$(t motion_card)" "$C_RESET" ;;
     keys) cmd_keys ;;
+    run)
+      if item=$(run_root); then
+        printf '  %s%s%s\n\n' "$C_DIM" "$(printf '%s' "$item" | tr -d '[:cntrl:]')" "$C_RESET"
+        run_tasks "$item" | head -n 14 | awk -F '\t' '{ printf "  %-12s \033[2m%s\033[0m\n", $1, $2 }'
+      else
+        printf '  %s%s%s\n' "$C_DIM" "$(t run_none)" "$C_RESET"
+      fi
+      ;;
+    new) printf '%s\n' "$NEW_TEMPLATES" | head -n 24 | awk '{ $1 = $2 = ""; sub(/^ +/, ""); printf (NR % 2 ? "  %-26s" : "%s\n"), $0 }' ;;
     guide) guide_show start ;;
     ai)
       active=$(ai_provider)
@@ -263,7 +274,12 @@ cmd_hub() {
         return
         ;;
       # A child process, so that a failing command does not end the menu.
-      *) "$NOCTRA_HOME/bin/noctra" "$choice" || status=$? ;;
+      # Ctrl+C stops the command only.
+      *)
+        trap : INT
+        "$NOCTRA_HOME/bin/noctra" "$choice" || status=$?
+        trap - INT
+        ;;
     esac
     [ "$status" -eq 0 ] || warn "$(t step_failed)"
     printf '\n  %s%s%s' "$C_DIM" "$(t press_key)" "$C_RESET"

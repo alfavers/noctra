@@ -20,6 +20,26 @@ i18n_detect() {
   printf '%s' "$lang"
 }
 
+# The language of the desktop, for systems whose shell has none: often on macOS, and with Ubuntu in WSL.
+# Asking takes a moment, so the installer does it once and keeps the answer.
+i18n_system() {
+  local lang list=
+  [ -z "$(conf_get lang)" ] || return 0
+  case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in '' | C | C.* | POSIX) ;; *) return 0 ;; esac
+  if [ "$OS" = macos ]; then
+    list=$(defaults read -g AppleLanguages 2>/dev/null | sed -n 's/^[^a-z]*\([a-z][a-z]*\).*/\1/p') || list=
+  elif is_wsl; then
+    list=$(_powershell '(Get-UICulture).TwoLetterISOLanguageName' 2>/dev/null) || list=
+  fi
+  # The user may have named several, the first one with a translation wins.
+  for lang in $list; do
+    if i18n_available | in_list "$lang"; then
+      printf '%s' "$lang"
+      return 0
+    fi
+  done
+}
+
 i18n_load() {
   NOCTRA_LANG=${1:-$(i18n_detect)}
   # shellcheck source=/dev/null

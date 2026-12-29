@@ -92,6 +92,8 @@ ouverture si vous faites confiance au projet. `:NoctraTrust` change la réponse 
 | `noctra help` / `noctra help sujet` | afficher toutes les commandes / le guide d’un sujet, par exemple `ai` ou `git` |
 | `noctra guide` | guide avec choix du sujet |
 | `noctra project`, `p` | choisir un projet et l’ouvrir dans tmux |
+| `noctra run`, `nr` | afficher et lancer les tâches du projet : `nr test`, `nr build`, `nr start` |
+| `noctra new` / `noctra new next shop` | nouveau projet à partir d’un modèle |
 | `noctra ai`, `ai` | agent IA, voir plus bas |
 | `noctra commit`, `gcm` | proposer un message de commit pour les modifications indexées |
 | `noctra theme` | changer de thème avec aperçu en direct, ou directement : `noctra theme dawn` |
@@ -105,6 +107,17 @@ ouverture si vous faites confiance au projet. `:NoctraTrust` change la réponse 
 | `noctra update` | récupérer et installer la nouvelle version |
 | `noctra restore` | lister et restaurer les sauvegardes |
 | `noctra uninstall` | retirer Noctra de votre configuration |
+
+## Lancer et créer des projets
+
+`noctra run`, en bref `nr`, montre tout ce que le projet sait faire et lance votre choix. Avec un nom, c’est direct : selon le projet,
+`nr test` lance par exemple `pnpm run test`, `cargo test` ou `php artisan test`. Ajoutez simplement les autres arguments : `nr test --watch`.
+Noctra reconnaît le gestionnaire de paquets au fichier de verrouillage. Les tâches de `package.json`, `composer.json`, `justfile` et `Makefile` sont incluses.
+La liste ne fait que lire des fichiers ; le code du projet ne s’exécute que lorsque vous choisissez une tâche.
+
+`noctra new` crée un projet avec le modèle officiel du framework, avec Git et la version du langage dans `mise.toml`. Si le langage
+manque, Noctra propose de l’installer. Le projet arrive dans votre premier dossier de projets, en général `~/Projects`. Les modèles viennent d’Internet.
+Lancez un nouveau projet Next.js avec `nr dev`, car `nr start` y attend d’abord `nr build`.
 
 ## Langages de programmation
 

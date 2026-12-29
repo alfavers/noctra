@@ -12,6 +12,7 @@
 - **Tab** completa con búsqueda y vista previa, **→** acepta la sugerencia gris.
 - **Ctrl+R** busca en el historial, **Ctrl+T** inserta un archivo.
 - `z nombre` salta a una carpeta frecuente, `y` abre el gestor de archivos.
+- `nr` inicia, prueba y compila tu proyecto, `noctra new` crea uno nuevo.
 - `ll`, `la` y `lt` listan archivos, `b archivo` los muestra en color, `md archivo` da formato a Markdown.
 - **Alt+A** convierte «buscar archivos grandes» en un comando, sin ejecutarlo.
 

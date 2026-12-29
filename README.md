@@ -34,6 +34,8 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 |---|---|
 | `noctra ai` | KI-Agent im aktuellen Projekt |
 | `noctra project` oder `p` | Projekt wählen, tmux mit Editor, Shell und Lazygit öffnen |
+| `noctra run test` oder `nr test` | Projekt starten, testen oder bauen, egal in welcher Sprache |
+| `noctra new next shop` | neues Projekt aus einer von über 20 Vorlagen |
 | `noctra guide` | Anleitung mit Beispielen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln |
 | `noctra motion off` | Animationen abschalten |

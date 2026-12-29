@@ -120,6 +120,8 @@ _noctra_complete() {
   case $words[2] in
     theme) items=($NOCTRA_HOME/themes/*.sh(N:t:r)) ;;
     motion) items=(on off) ;;
+    run) (( CURRENT == 3 )) && items=(${(f)"$(noctra _tasks 2>/dev/null)"}) ;;
+    new) (( CURRENT == 3 )) && items=(${(f)"$(noctra _templates)"}) ;;
     lang) items=($NOCTRA_HOME/locales/*.sh(N:t:r)) ;;
     stack) items=($NOCTRA_HOME/config/mise/stacks/*.toml(N:t:r)) ;;
     restore) items=(${XDG_STATE_HOME:-$HOME/.local/state}/noctra/backups/*(N/:t)) ;;
@@ -182,7 +184,7 @@ fi
 alias ..='cd ..' ...='cd ../..'
 alias g=git gs='git st' ga='git add' gc='git commit' gd='git diff' gds='git diff --staged'
 alias gl='git lg' gp='git push' gpl='git pull' gsw='git switch' gcm='noctra commit'
-alias lg=lazygit v=nvim j=just p='noctra project' ai='noctra ai' b='bat --paging=never'
+alias lg=lazygit v=nvim j=just p='noctra project' nr='noctra run' ai='noctra ai' b='bat --paging=never'
 
 # An alias of the same name would break the definition of a function.
 unalias mkcd btop md y 2>/dev/null

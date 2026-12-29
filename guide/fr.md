@@ -12,6 +12,7 @@ Un raccourci oublié ? `noctra keys`. Un problème ? `noctra doctor`.
 - **Tab** complète avec recherche et aperçu, **→** accepte la suggestion grise.
 - **Ctrl+R** cherche dans l’historique, **Ctrl+T** insère un fichier.
 - `z nom` saute vers un dossier fréquent, `y` ouvre le gestionnaire de fichiers.
+- `nr` lance, teste et compile votre projet, `noctra new` en crée un nouveau.
 - `ll`, `la` et `lt` listent les fichiers, `b fichier` les affiche en couleur, `md fichier` met en forme le Markdown.
 - **Alt+A** transforme « trouver les gros fichiers » en commande, sans l’exécuter.
 

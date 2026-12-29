@@ -40,6 +40,12 @@ stack_available() {
   done
 }
 
+# The tools of all environments, for a shell that was opened before they were installed.
+tools_env() {
+  local vars
+  if has mise && vars=$(cd "$HOME" && mise env -s bash 2>/dev/null); then eval "$vars"; fi
+}
+
 # "name version" of every tool, for the menu.
 stack_tools() { # name
   awk '

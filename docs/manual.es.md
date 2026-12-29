@@ -92,6 +92,8 @@ si confías en el proyecto. `:NoctraTrust` cambia la respuesta a sí, `:NoctraTr
 | `noctra help` / `noctra help tema` | mostrar todos los comandos / la guía de un tema, por ejemplo `ai` o `git` |
 | `noctra guide` | guía con selección de temas |
 | `noctra project`, `p` | elegir un proyecto y abrirlo en tmux |
+| `noctra run`, `nr` | mostrar y ejecutar las tareas del proyecto: `nr test`, `nr build`, `nr start` |
+| `noctra new` / `noctra new next shop` | proyecto nuevo con una plantilla |
 | `noctra ai`, `ai` | agente de IA, ver más abajo |
 | `noctra commit`, `gcm` | proponer un mensaje de commit para los cambios preparados |
 | `noctra theme` | cambiar de tema con vista previa, o directamente: `noctra theme dawn` |
@@ -105,6 +107,17 @@ si confías en el proyecto. `:NoctraTrust` cambia la respuesta a sí, `:NoctraTr
 | `noctra update` | descargar e instalar la nueva versión |
 | `noctra restore` | listar y recuperar copias de seguridad |
 | `noctra uninstall` | quitarlo de tu configuración |
+
+## Iniciar y crear proyectos
+
+`noctra run`, o `nr`, muestra todo lo que sabe hacer el proyecto y ejecuta lo que elijas. Con un nombre va directo: según el proyecto,
+`nr test` ejecuta por ejemplo `pnpm run test`, `cargo test` o `php artisan test`. Añade sin más los demás argumentos: `nr test --watch`.
+Noctra reconoce el gestor de paquetes por el archivo de bloqueo. Incluye las tareas de `package.json`, `composer.json`, `justfile` y `Makefile`.
+La lista solo lee archivos; el código del proyecto se ejecuta cuando eliges una tarea.
+
+`noctra new` crea un proyecto con la plantilla oficial del framework, con Git y la versión del lenguaje en `mise.toml`. Si falta el
+lenguaje, Noctra ofrece instalarlo. El proyecto va a tu primera carpeta de proyectos, normalmente `~/Projects`. Las plantillas vienen de Internet.
+Inicia un proyecto nuevo de Next.js con `nr dev`, porque `nr start` espera antes `nr build`.
 
 ## Lenguajes de programación
 

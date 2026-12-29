@@ -64,3 +64,25 @@ placeholders() {
   for word in $commands; do grep -q "noctra $word" "$ROOT/README.md" || { echo "README: $word"; return 1; }; done
   for link in $(grep -ohE '\]\([^)#:]+' "$ROOT"/README*.md | cut -c3-); do [ -e "$ROOT/$link" ] || { echo "$link"; return 1; }; done
 }
+
+@test "the installer takes the language of the desktop if the shell has none" {
+  mkdir "$HOME/fake"
+  printf '#!/bin/sh\ncase "$*" in *UICulture*) printf "de\\r\\n" ;; esac\n' >"$HOME/fake/powershell.exe"
+  printf '#!/bin/sh\necho /\n' >"$HOME/fake/wslpath"
+  chmod +x "$HOME"/fake/*
+  export PATH=$HOME/fake:$PATH WSL_DISTRO_NAME=Ubuntu
+  LC_ALL=fr_FR.UTF-8 noctra install --config-only --yes
+  ! grep -q ^lang= "$HOME/.config/noctra/settings.conf"
+  LC_ALL=C.UTF-8 noctra install --config-only --yes
+  grep -qx lang=de "$HOME/.config/noctra/settings.conf"
+  LC_ALL=C.UTF-8 run noctra help
+  [[ $output == *Aufruf* ]]
+}
+
+@test "the list of languages of macOS is understood" {
+  mkdir "$HOME/fake"
+  printf '#!/bin/sh\nprintf "(\\n    \\"tr-TR\\",\\n    \\"es-MX\\",\\n    \\"en-US\\"\\n)\\n"\n' >"$HOME/fake/defaults"
+  chmod +x "$HOME/fake/defaults"
+  # shellcheck disable=SC2016
+  PATH=$HOME/fake:$PATH LC_ALL=C bash -euc '. "$1/lib/env.sh"; NOCTRA_HOME=$1 OS=macos; . "$1/lib/i18n.sh"; [ "$(i18n_system)" = es ]' - "$ROOT"
+}

@@ -92,6 +92,8 @@ opening whether you trust the project. `:NoctraTrust` changes the answer to yes,
 | `noctra help` / `noctra help topic` | list all commands / guide on one topic, for example `ai` or `git` |
 | `noctra guide` | guide with a list of topics |
 | `noctra project`, `p` | pick a project and open it in tmux |
+| `noctra run`, `nr` | show and run the tasks of the project: `nr test`, `nr build`, `nr start` |
+| `noctra new` / `noctra new next shop` | new project from a template |
 | `noctra ai`, `ai` | AI agent, see below |
 | `noctra commit`, `gcm` | let the AI suggest a commit message for staged changes |
 | `noctra theme` | change the theme with a live preview, or directly: `noctra theme dawn` |
@@ -105,6 +107,17 @@ opening whether you trust the project. `:NoctraTrust` changes the answer to yes,
 | `noctra update` | fetch and install the new version |
 | `noctra restore` | list and restore backups |
 | `noctra uninstall` | remove it from your configuration |
+
+## Running and creating projects
+
+`noctra run`, short `nr`, shows everything the project can do and runs what you choose. With a name it starts at once: depending on the
+project, `nr test` runs for example `pnpm run test`, `cargo test` or `php artisan test`. Just add further arguments: `nr test --watch`.
+Noctra finds the right package manager by the lock file. Tasks from `package.json`, `composer.json`, `justfile` and `Makefile` are included.
+The list only reads files, code of the project runs once you choose a task.
+
+`noctra new` creates a project with the official template of the framework, plus Git and the version of the language in `mise.toml`. If the
+language is missing, Noctra offers to set it up. The project goes into your first project folder, usually `~/Projects`. The templates come from the internet.
+Start a fresh Next.js project with `nr dev`, because `nr start` expects `nr build` first there.
 
 ## Programming languages
 

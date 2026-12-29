@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.13.0 – 30.12.2026
+
+- `noctra run`, kurz `nr`: startet, testet und baut jedes Projekt mit denselben Befehlen und erkennt Sprache, Framework und Paketmanager
+- `noctra new`: neues Projekt aus über 20 Vorlagen, wo es sie gibt den offiziellen, mit Git und fester Version der Sprache
+- Neue Installation: Meldet die Shell keine Sprache, gilt die von macOS oder Windows
+- Die Umgebung `python` enthält jetzt uv
+
 ## 1.12.0 – 29.12.2026
 
 - Neue Sprachen mit `noctra stack`: PHP mit Composer, Ruby, .NET, Kotlin, Swift, Zig, Deno, C und C++, dazu OpenTofu und Helm

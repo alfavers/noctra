@@ -76,7 +76,7 @@ step_editor() {
 }
 
 cmd_install() {
-  local lang='' theme='' stacks='' name='' stack only=0 tools desktop shell=1
+  local lang='' found='' theme='' stacks='' name='' stack only=0 tools desktop shell=1
   # Remembered, so that an update does not bring back what was left out.
   tools=$(conf_get tools 1)
   desktop=$(conf_get desktop 1)
@@ -125,7 +125,12 @@ cmd_install() {
   for stack in $(printf '%s' "$stacks" | tr ',' ' '); do
     stack_check "$stack" || return 2
   done
-  [ -z "$lang" ] || cmd_lang "$lang" || return 2
+  if [ -n "$lang" ]; then
+    cmd_lang "$lang" || return 2
+  else
+    found=$(i18n_system)
+    [ -z "$found" ] || i18n_load "$found"
+  fi
 
   banner
   printf '\n  %s\n' "$(t install_intro)"
@@ -133,6 +138,7 @@ cmd_install() {
     info "$(t aborted)"
     return 1
   }
+  [ -z "$found" ] || conf_set lang "$found"
 
   [ -z "$theme" ] || conf_set theme "$theme"
   [ -z "$name" ] || conf_set name "$(printf '%s' "$name" | tr -d '[:cntrl:]')"

@@ -92,6 +92,8 @@ Server für TypeScript, Python, Rust, Go, Java und Dart können Code aus dem Pro
 | `noctra help` / `noctra help Thema` | alle Befehle zeigen / Anleitung zu einem Thema, zum Beispiel `ai` oder `git` |
 | `noctra guide` | Anleitung mit Themenauswahl |
 | `noctra project`, `p` | Projekt wählen und in tmux öffnen |
+| `noctra run`, `nr` | Aufgaben des Projekts zeigen und ausführen: `nr test`, `nr build`, `nr start` |
+| `noctra new` / `noctra new next shop` | neues Projekt aus einer Vorlage |
 | `noctra ai`, `ai` | KI-Agent, siehe unten |
 | `noctra commit`, `gcm` | Commit-Nachricht für vorgemerkte Änderungen vorschlagen lassen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln, oder direkt: `noctra theme dawn` |
@@ -105,6 +107,17 @@ Server für TypeScript, Python, Rust, Go, Java und Dart können Code aus dem Pro
 | `noctra update` | neue Version holen und installieren |
 | `noctra restore` | Sicherungen auflisten und zurückspielen |
 | `noctra uninstall` | aus deiner Konfiguration entfernen |
+
+## Projekte starten und anlegen
+
+`noctra run`, kurz `nr`, zeigt alles, was das Projekt kann, und führt deine Wahl aus. Mit Namen geht es direkt: `nr test` startet je nach
+Projekt zum Beispiel `pnpm run test`, `cargo test` oder `php artisan test`. Was dahinter steht, hängst du einfach an: `nr test --watch`.
+Den richtigen Paketmanager erkennt Noctra an der Lock-Datei. Aufgaben aus `package.json`, `composer.json`, `justfile` und `Makefile` sind dabei.
+Die Liste liest nur Dateien, Code des Projekts läuft erst, wenn du eine Aufgabe wählst.
+
+`noctra new` legt ein Projekt mit der offiziellen Vorlage des Frameworks an, dazu Git und die Version der Sprache in `mise.toml`. Fehlt die
+Sprache, bietet Noctra an, sie einzurichten. Es landet im ersten Projektordner, meist `~/Projects`. Die Vorlagen kommen aus dem Internet.
+Ein frisches Next.js-Projekt startest du mit `nr dev`, denn `nr start` erwartet dort zuerst `nr build`.
 
 ## Programmiersprachen
 
