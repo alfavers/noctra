@@ -1,0 +1,208 @@
+# Manuel – Noctra
+
+[Deutsch](manual.de.md) · [English](manual.en.md) · Français · [Español](manual.es.md)
+
+## Le premier jour
+
+1. Ouvrez kitty. L’écran d’accueil montre les principaux raccourcis.
+2. Tapez `noctra` et parcourez le menu. Il contient aussi un court **guide**.
+3. Tapez `p` et choisissez un projet. Les plus récents sont en haut, ● signifie : déjà ouvert. tmux s’ouvre avec les fenêtres *code*, *shell* et *git*.
+4. Quittez le projet avec **Ctrl+A**, puis **d**. Tout continue de tourner, `p` vous y ramène.
+
+## Shell
+
+| Saisie | Effet |
+|---|---|
+| Tab | complétion avec recherche et aperçu |
+| → | accepter la suggestion grise |
+| ↑ | dernière commande qui commence comme votre saisie |
+| Ctrl+R | chercher dans tout l’historique |
+| Ctrl+T / Alt+C | insérer un fichier / changer de dossier |
+| Ctrl+X, Ctrl+E | modifier la commande dans l’éditeur |
+| Alt+A | transformer une description en commande (IA) |
+| `z nom` | sauter vers un dossier fréquent |
+| `y` | gestionnaire de fichiers ; le shell suit à la fermeture |
+| `ll`, `la`, `lt` | liste, avec les fichiers cachés, en arborescence |
+| `b fichier` / `md fichier` | afficher un fichier en couleur / du Markdown mis en forme |
+| `v fichier` / `btop` | éditeur / moniteur système |
+| `mkcd dossier` / `..` / `...` | créer un dossier et y entrer / remonter d’un niveau / de deux |
+
+Raccourcis Git : `g` Git, `gs` état, `ga` indexer, `gd` diff, `gds` diff indexé, `gc` commit, `gcm` commit avec proposition de l’IA,
+`gl` historique, `gp` push, `gpl` pull, `gsw` changer de branche, `lg` Lazygit. `git dft` affiche un diff selon la syntaxe.
+
+`noctra` suivi de Tab affiche toutes les commandes. Tab complète aussi les thèmes, langues, stacks et sauvegardes.
+
+## kitty
+
+| Touches | Effet |
+|---|---|
+| Ctrl+Maj+T | nouvel onglet dans le même dossier |
+| Ctrl+Maj+Entrée | diviser la fenêtre |
+| Ctrl+Maj+Moins / Ctrl+Maj+\ | diviser l’un sous l’autre / côte à côte |
+| Ctrl+Maj+I | ouvrir et fermer le panneau de l’IA |
+| Alt+flèches | changer de fenêtre |
+| Ctrl+Maj+Z | agrandir la fenêtre et revenir |
+| Ctrl+Plus / Ctrl+Moins | taille de la police, Ctrl+0 la rétablit |
+
+## tmux
+
+Chaque raccourci commence par **Ctrl+A**.
+
+| Ensuite | Effet |
+|---|---|
+| `c` / `1`–`9` | nouvelle fenêtre / choisir une fenêtre |
+| <code>&#124;</code> / `-` | diviser côte à côte / l’un sous l’autre |
+| `h` `j` `k` `l` | changer de panneau, en majuscule : changer la taille |
+| `p` / `g` / `t` | projet / Lazygit / shell en superposition |
+| `a` | ouvrir et fermer le panneau de l’IA |
+| `[`, puis `v` et `y` | remonter, sélectionner, copier |
+| `r` | recharger la configuration |
+
+## Neovim
+
+La barre d’espace ouvre après un instant un aperçu de toutes les commandes.
+
+| Touches | Effet |
+|---|---|
+| Espace, Espace | chercher un fichier |
+| Espace, `f` `g` | chercher du texte dans le projet |
+| Espace, `f` `b` / `f` `r` | fichiers ouverts / récents |
+| Espace, `f` `s` / `f` `d` | symboles du fichier / erreurs et avertissements |
+| Espace, `e` | arborescence |
+| `gd` / `K` | aller à la définition / documentation |
+| Espace, `c` `a` / `c` `r` / `c` `f` | action / renommer / mettre en forme |
+| Espace, `c` `d` / `g` `l` | message à cet endroit / commits |
+| Espace, `g` `g` / `g` `d` / `g` `h` | Lazygit / afficher les modifications / historique de l’endroit |
+| Espace, `/` / `x` / `?` | commenter la ligne / fermer le tampon / chercher dans toutes les touches |
+| Espace, `w` / `q` | enregistrer / fermer |
+| Ctrl+H / J / K / L | changer de fenêtre |
+| Ctrl+\ | terminal ouvert ou fermé ; deux fois Échap pour remonter et copier |
+
+Vos propres réglages vont dans `~/.config/noctra/nvim.lua`, par exemple `vim.g.format_on_save = true`.
+
+Les serveurs de langage s’installent en arrière-plan au premier démarrage. `:Mason` montre l’avancement.
+Ceux de TypeScript, Python, Rust, Go, Java et Dart peuvent exécuter du code du projet. L’éditeur demande donc à la première
+ouverture si vous faites confiance au projet. `:NoctraTrust` change la réponse en oui, `:NoctraTrust!` en non.
+
+## Commandes
+
+| Commande | Rôle |
+|---|---|
+| `noctra` | ouvrir le menu |
+| `noctra help` / `noctra help sujet` | afficher toutes les commandes / le guide d’un sujet, par exemple `ai` ou `git` |
+| `noctra guide` | guide avec choix du sujet |
+| `noctra project`, `p` | choisir un projet et l’ouvrir dans tmux |
+| `noctra ai`, `ai` | agent IA, voir plus bas |
+| `noctra commit`, `gcm` | proposer un message de commit pour les modifications indexées |
+| `noctra theme` | changer de thème avec aperçu en direct, ou directement : `noctra theme dawn` |
+| `noctra lang` | changer de langue |
+| `noctra stack` / `noctra stack rust` | afficher et ajouter des langages de programmation |
+| `noctra keys` | raccourcis |
+| `noctra doctor` | vérifier l’installation |
+| `noctra bench` | mesurer le temps de démarrage du shell |
+| `noctra install` | compléter ou réparer l’installation, options avec `--help` |
+| `noctra update` | récupérer et installer la nouvelle version |
+| `noctra restore` | lister et restaurer les sauvegardes |
+| `noctra uninstall` | retirer Noctra de votre configuration |
+
+## Langages de programmation
+
+`noctra stack` affiche et ajoute des environnements. Pour une autre version dans un projet, lancez-y `mise use node@24`.
+La version est inscrite dans `mise.toml` et s’active dès que vous entrez dans le dossier.
+
+## Terminaux
+
+Noctra configure chacun de ces terminaux s’il le trouve pendant `noctra install`. Installé plus tard ? `noctra install --config-only`.
+
+| Terminal | Après l’installation |
+|---|---|
+| kitty | rien à faire |
+| iTerm2 | choisir une fois le profil **Noctra** dans les réglages, sous Profiles ; vos profils restent inchangés |
+| Ghostty | recharger la configuration : Ctrl+Maj+, sous Linux, Cmd+Maj+, sous macOS. De même après un changement de thème |
+| WezTerm, Alacritty | rien à faire, les changements de thème agissent aussitôt |
+| Windows Terminal | le redémarrer et ouvrir **Noctra (Ubuntu)** dans la liste des profils, voir plus bas |
+
+Si vous avez déjà votre propre configuration WezTerm, ou une section `[general]` dans Alacritty, l’installation affiche la ligne à
+ajouter. Convertissez d’abord un ancien `alacritty.yml` avec `alacritty migrate`. Dans ces terminaux, Ctrl+Maj+I ouvre l’IA en panneau latéral dans tmux, sinon dans toute la fenêtre.
+iTerm2 n’a pas encore été testé sur un Mac.
+
+### Windows Terminal avec WSL 2
+
+Noctra fonctionne dans WSL. S’il manque, ouvrez PowerShell en tant qu’administrateur, lancez `wsl --install -d Ubuntu` et redémarrez Windows.
+Ensuite dans PowerShell, sans droits d’administrateur :
+
+```powershell
+irm https://raw.githubusercontent.com/alfavers/noctra/main/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+La première ligne ne fait que télécharger le script, vous pouvez le lire avant. `Bypass` ne vaut que pour cet appel. Si vous êtes déjà dans WSL, l’installation normale y suffit.
+
+- **Police :** si elle manque après le redémarrage de Windows Terminal, déconnectez-vous de Windows puis reconnectez-vous.
+- **Panneau de l’IA :** dans tmux Ctrl+A, puis a. Une extension ne peut pas attribuer Ctrl+Maj+I dans Windows Terminal.
+- **Presse-papiers :** `y` dans Neovim copie vers Windows, Ctrl+Maj+V colle depuis Windows.
+- **Clés d’API :** Windows les chiffre pour votre utilisateur Windows. Elles se trouvent dans `~/.config/noctra/keys`.
+- **Mode automatique :** dans WSL, les commandes demandent toujours votre accord, le bac à sable n’y est pas encore validé.
+
+Cette voie n’a pas encore été testée sur un vrai ordinateur Windows.
+
+## IA
+
+`noctra ai setup` configure le fournisseur, `noctra ai` démarre la conversation, `noctra ai "question"` confie une seule tâche.
+Les réponses s’affichent paragraphe par paragraphe. Ctrl+C arrête l’agent. `noctra ai forget` supprime les clés enregistrées.
+
+**Panneau latéral :** Ctrl+Maj+I l’ouvre et le ferme dans kitty et tmux, dans tmux aussi Ctrl+A puis a. `noctra ai side`
+fait la même chose. L’agent continue de travailler quand il est fermé, seul `/exit` y met fin. Chaque projet a sa propre conversation.
+
+| Dans la conversation | Effet |
+|---|---|
+| `/auto` | activer ou désactiver le mode automatique |
+| `/undo` | annuler les modifications de fichiers de la dernière tâche |
+| `/compact` | résumer la conversation ; ajoutez au besoin ce qui compte |
+| `/sessions` | afficher toutes les conversations du projet avec numéro, date et modèle |
+| `/resume [n°]` | reprendre la dernière conversation ou celle choisie, avec le même fournisseur et le même modèle |
+| `/rename [n°] nom` | renommer cette conversation ou celle choisie |
+| `/delete n°` | supprimer définitivement une conversation, après confirmation |
+| `/memory` | afficher les notes |
+| `/remember texte` | retenir pour ce projet, avec `user:` devant pour tous les projets |
+| `/forget 2` | supprimer la note 2 |
+| `/new`, `/help`, `/exit` | nouvelle conversation, aide, quitter |
+
+**Mode automatique :** l’agent enregistre les modifications sans demander. Les commandes tournent dans un bac à sable sans réseau, sur
+une vue copiée du projet, puis les fichiers modifiés sont repris. `/undo` les annule aussi. Votre accord reste nécessaire
+
+- pour les fichiers qui lancent des programmes d’eux-mêmes, par exemple `mise.toml`, les hooks Git ou les dotfiles,
+- pour plus de 2000 fichiers modifiés ou 100 Mo à la fois,
+- si une commande échoue dans le bac à sable ou a besoin de plus, par exemple `npm install` ou `git commit`. Rien n’en est alors
+  repris, et vous décidez si elle peut s’exécuter normalement.
+
+Le bac à sable exige Linux et Bubblewrap 0.11 ou plus récent. Sans lui, y compris sous macOS, chaque commande demande votre accord. Le code écrit par
+l’agent s’exécute avec vos droits dès que vous ou l’un de vos programmes le lance, par exemple un éditeur ou un service qui
+surveille les fichiers. Examinez d’abord les modifications avec `gd`.
+
+**Mémoire :** l’agent propose ce qu’il aimerait retenir et ne l’enregistre qu’avec votre accord. Les notes sont des
+fichiers lisibles dans `~/.config/noctra/memory`. Les mots de passe et les clés n’y ont pas leur place.
+
+**Les longues conversations** sont résumées automatiquement. Après chaque réponse, vous voyez le remplissage du contexte. Toutes les conversations
+sont enregistrées sans chiffrement dans `~/.local/state/noctra/ai`.
+
+## Personnaliser
+
+| Quoi | Où |
+|---|---|
+| Alias, variables, vos propres fonctions | `~/.config/noctra/local.zsh` |
+| Autres dossiers de projets | `projects=/home/moi/Projects:/srv/code` dans `~/.config/noctra/settings.conf` |
+| kitty, tmux, Git | dans le fichier concerné, sous le bloc de Noctra |
+| yazi | `~/.config/noctra/yazi/yazi.toml` ; les extensions de `ya pkg` sont conservées |
+| Désactiver l’écran d’accueil | `export NOCTRA_WELCOME=0` dans `~/.zshenv` |
+
+Vos propres configurations de Neovim, yazi, btop et Lazygit ont priorité sur celles de Noctra.
+
+## En cas de problème
+
+| Problème | Solution |
+|---|---|
+| Erreur peu claire | `noctra doctor` indique la cause et la commande |
+| Des carrés à la place des symboles | choisir la police *JetBrainsMono Nerd Font* dans le terminal ; dans kitty, elle est déjà réglée |
+| Récupérer un ancien fichier | `noctra restore` |
+| Le shell démarre lentement | `noctra bench`, puis vérifier `local.zsh` |

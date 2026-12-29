@@ -41,3 +41,26 @@ placeholders() {
   run noctra lang ../../etc
   [ "$status" -eq 2 ]
 }
+
+@test "the manual and the guide have the same structure in every language" {
+  for file in "$ROOT"/locales/*.sh; do
+    lang=$(basename "$file" .sh)
+    for text in docs/manual guide/; do
+      case $text in docs/*) sep=. ;; *) sep= ;; esac
+      diff <(grep -oE '^(#+|\||-|[0-9]\.|```)' "$ROOT/$text${sep}en.md") <(grep -oE '^(#+|\||-|[0-9]\.|```)' "$ROOT/$text$sep$lang.md")
+    done
+  done
+}
+
+@test "the manuals name every command and the READMEs link to files that exist" {
+  # shellcheck source=/dev/null
+  commands=$(sed -n "s/^NOCTRA_COMMANDS='\(.*\)'/\1/p" "$ROOT/lib/env.sh")
+  slash=$(sed -n 's/^COMMANDS = (\(.*\))/\1/p' "$ROOT/agent/noctra_agent.py" | tr -d '",')
+  [ -n "$commands" ] && [ -n "$slash" ]
+  for file in "$ROOT"/docs/manual.*.md; do
+    for word in $commands; do grep -q "noctra $word" "$file" || { echo "$file: $word"; return 1; }; done
+    for word in $slash; do grep -qF "\`$word" "$file" || { echo "$file: $word"; return 1; }; done
+  done
+  for word in $commands; do grep -q "noctra $word" "$ROOT/README.md" || { echo "README: $word"; return 1; }; done
+  for link in $(grep -ohE '\]\([^)#:]+' "$ROOT"/README*.md | cut -c3-); do [ -e "$ROOT/$link" ] || { echo "$link"; return 1; }; done
+}

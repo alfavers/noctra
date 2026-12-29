@@ -1,0 +1,208 @@
+# Manual – Noctra
+
+[Deutsch](manual.de.md) · English · [Français](manual.fr.md) · [Español](manual.es.md)
+
+## Your first day
+
+1. Open kitty. The welcome screen shows the most important shortcuts.
+2. Type `noctra` and look at the menu. It also has a short **guide**.
+3. Type `p` and pick a project. Recent ones are at the top, ● means: already running. tmux opens with the windows *code*, *shell* and *git*.
+4. Leave the project with **Ctrl+A**, then **d**. Everything keeps running, `p` takes you back.
+
+## Shell
+
+| Input | Effect |
+|---|---|
+| Tab | completion with search and preview |
+| → | accept the grey suggestion |
+| ↑ | last command that starts like what you typed |
+| Ctrl+R | search the whole history |
+| Ctrl+T / Alt+C | insert a file / change to a folder |
+| Ctrl+X, Ctrl+E | edit the command in the editor |
+| Alt+A | turn a description into a command (AI) |
+| `z name` | jump to a folder you visit often |
+| `y` | file manager; the shell follows when you quit |
+| `ll`, `la`, `lt` | list, with hidden files, as a tree |
+| `b file` / `md file` | show a file in colour / rendered Markdown |
+| `v file` / `btop` | editor / system monitor |
+| `mkcd folder` / `..` / `...` | create a folder and enter it / one level up / two |
+
+Git shortcuts: `g` Git, `gs` status, `ga` stage, `gd` diff, `gds` staged diff, `gc` commit, `gcm` commit with an AI suggestion,
+`gl` history, `gp` push, `gpl` pull, `gsw` switch branch, `lg` Lazygit. `git dft` shows a diff by syntax.
+
+`noctra` and Tab shows all commands. Tab also completes themes, languages, stacks and backups.
+
+## kitty
+
+| Keys | Effect |
+|---|---|
+| Ctrl+Shift+T | new tab in the same folder |
+| Ctrl+Shift+Enter | split the window |
+| Ctrl+Shift+Minus / Ctrl+Shift+\ | split one above the other / side by side |
+| Ctrl+Shift+I | AI side panel on and off |
+| Alt+arrow keys | switch between windows |
+| Ctrl+Shift+Z | enlarge the window and back |
+| Ctrl+Plus / Ctrl+Minus | font size, Ctrl+0 resets it |
+
+## tmux
+
+Every shortcut starts with **Ctrl+A**.
+
+| Then | Effect |
+|---|---|
+| `c` / `1`–`9` | new window / select a window |
+| <code>&#124;</code> / `-` | split side by side / one above the other |
+| `h` `j` `k` `l` | move between panes, in upper case: resize |
+| `p` / `g` / `t` | project / Lazygit / shell as an overlay |
+| `a` | AI side panel on and off |
+| `[`, then `v` and `y` | scroll, select, copy |
+| `r` | reload the configuration |
+
+## Neovim
+
+The space bar opens an overview of all commands after a short wait.
+
+| Keys | Effect |
+|---|---|
+| Space, Space | find a file |
+| Space, `f` `g` | find text in the project |
+| Space, `f` `b` / `f` `r` | open / recent files |
+| Space, `f` `s` / `f` `d` | symbols of the file / errors and warnings |
+| Space, `e` | file tree |
+| `gd` / `K` | go to definition / documentation |
+| Space, `c` `a` / `c` `r` / `c` `f` | action / rename / format |
+| Space, `c` `d` / `g` `l` | message at this place / commits |
+| Space, `g` `g` / `g` `d` / `g` `h` | Lazygit / show changes / history of this place |
+| Space, `/` / `x` / `?` | comment the line / close the buffer / search all keys |
+| Space, `w` / `q` | save / close |
+| Ctrl+H / J / K / L | switch between windows |
+| Ctrl+\ | terminal on and off; press Esc twice in it to scroll and copy |
+
+Your own settings belong in `~/.config/noctra/nvim.lua`, for example `vim.g.format_on_save = true`.
+
+Language servers install themselves in the background on first start. `:Mason` shows the progress.
+Servers for TypeScript, Python, Rust, Go, Java and Dart can run code from the project. That is why the editor asks on first
+opening whether you trust the project. `:NoctraTrust` changes the answer to yes, `:NoctraTrust!` to no.
+
+## Commands
+
+| Command | Purpose |
+|---|---|
+| `noctra` | open the menu |
+| `noctra help` / `noctra help topic` | list all commands / guide on one topic, for example `ai` or `git` |
+| `noctra guide` | guide with a list of topics |
+| `noctra project`, `p` | pick a project and open it in tmux |
+| `noctra ai`, `ai` | AI agent, see below |
+| `noctra commit`, `gcm` | let the AI suggest a commit message for staged changes |
+| `noctra theme` | change the theme with a live preview, or directly: `noctra theme dawn` |
+| `noctra lang` | change the language |
+| `noctra stack` / `noctra stack rust` | show and add programming languages |
+| `noctra keys` | shortcuts |
+| `noctra doctor` | check the installation |
+| `noctra bench` | measure the start time of the shell |
+| `noctra install` | complete or repair the setup, options with `--help` |
+| `noctra update` | fetch and install the new version |
+| `noctra restore` | list and restore backups |
+| `noctra uninstall` | remove it from your configuration |
+
+## Programming languages
+
+`noctra stack` shows and adds environments. For another version in one project, run `mise use node@24` there.
+The version is recorded in `mise.toml` and becomes active when you enter the folder.
+
+## Terminals
+
+Noctra sets up each of these terminals it finds during `noctra install`. Installed one later? `noctra install --config-only`.
+
+| Terminal | After the setup |
+|---|---|
+| kitty | nothing to do |
+| iTerm2 | select the profile **Noctra** once in the settings under Profiles, your own profiles stay unchanged |
+| Ghostty | reload the configuration: Ctrl+Shift+, on Linux, Cmd+Shift+, on macOS. The same applies after changing the theme |
+| WezTerm, Alacritty | nothing to do, theme changes work at once |
+| Windows Terminal | restart it and open **Noctra (Ubuntu)** in the list of profiles, see below |
+
+If you already have your own configuration for WezTerm, or your own `[general]` section in Alacritty, the setup shows the line you
+need to add. Convert an old `alacritty.yml` with `alacritty migrate` first. In these terminals Ctrl+Shift+I opens the AI as a side panel inside tmux, otherwise in the whole window.
+iTerm2 has not been tested on a Mac yet.
+
+### Windows Terminal with WSL 2
+
+Noctra runs inside WSL. If you do not have it yet, open PowerShell as administrator, run `wsl --install -d Ubuntu` and restart Windows.
+Then in PowerShell, without administrator rights:
+
+```powershell
+irm https://raw.githubusercontent.com/alfavers/noctra/main/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+The first line only downloads the script, so you can read it first. `Bypass` applies to this one call only. If you are already inside WSL, the normal installation there is enough.
+
+- **Font:** If it is missing after restarting Windows Terminal, sign out of Windows and in again.
+- **AI side panel:** in tmux Ctrl+A, then a. An extension cannot assign Ctrl+Shift+I in Windows Terminal.
+- **Clipboard:** `y` in Neovim copies to Windows, Ctrl+Shift+V pastes from Windows.
+- **API keys:** Windows encrypts them for your Windows user. They are stored in `~/.config/noctra/keys`.
+- **Auto mode:** Commands still ask in WSL, the sandbox is not released there yet.
+
+This way has not been tested on a real Windows computer yet.
+
+## AI
+
+`noctra ai setup` sets up the provider, `noctra ai` starts the conversation, `noctra ai "question"` runs a single task.
+Answers appear paragraph by paragraph as they are written. Ctrl+C stops the agent. `noctra ai forget` deletes the stored keys.
+
+**Side panel:** Ctrl+Shift+I opens and closes it in kitty and tmux, in tmux also Ctrl+A and then a. `noctra ai side`
+does the same. The agent keeps working while the panel is closed, only `/exit` ends it. Every project has its own conversation.
+
+| In the conversation | Effect |
+|---|---|
+| `/auto` | auto mode on and off |
+| `/undo` | take back the file changes of the last task |
+| `/compact` | summarize the conversation; you can add what matters |
+| `/sessions` | show all conversations of this project with number, date and model |
+| `/resume [no.]` | continue the last or the chosen conversation, provider and model must be the same |
+| `/rename [no.] name` | rename this or the chosen conversation |
+| `/delete no.` | delete a conversation for good, after a question |
+| `/memory` | show the notes |
+| `/remember text` | remember for this project, with `user:` in front for all projects |
+| `/forget 2` | remove note 2 |
+| `/new`, `/help`, `/exit` | new conversation, help, quit |
+
+**Auto mode:** The agent saves changes without asking. Commands run in a sandbox without network on a copied view of the
+project, then the changed files are taken over. `/undo` takes them back as well. You are still asked
+
+- for files that start programs by themselves, for example `mise.toml`, Git hooks or dotfiles,
+- for more than 2000 changed files or 100 MB at once,
+- if a command fails in the sandbox or needs more, for example `npm install` or `git commit`. Then nothing of it is
+  taken over, and you decide whether it may run normally.
+
+The sandbox needs Linux and Bubblewrap 0.11 or newer. Without it, also on macOS, every command asks. Code the agent has written
+runs with your permissions as soon as you or one of your programs starts it, for example an editor or a service that
+watches files. Look at the changes with `gd` first.
+
+**Memory:** The agent suggests what it would like to remember and saves it only with your consent. The notes are
+readable files in `~/.config/noctra/memory`. Passwords and keys do not belong there.
+
+**Long conversations** are summarized automatically. After every answer you see how full the context is. All conversations
+are stored unencrypted in `~/.local/state/noctra/ai`.
+
+## Customize
+
+| What | Where |
+|---|---|
+| Aliases, variables, your own functions | `~/.config/noctra/local.zsh` |
+| More project folders | `projects=/home/me/Projects:/srv/code` in `~/.config/noctra/settings.conf` |
+| kitty, tmux, Git | in the respective file below the Noctra block |
+| yazi | `~/.config/noctra/yazi/yazi.toml`; plugins from `ya pkg` are kept |
+| Turn off the welcome screen | `export NOCTRA_WELCOME=0` in `~/.zshenv` |
+
+Your own configurations for Neovim, yazi, btop and Lazygit take precedence over those of Noctra.
+
+## If something is stuck
+
+| Problem | Solution |
+|---|---|
+| Unclear error | `noctra doctor` names the cause and the command |
+| Symbols appear as boxes | choose the font *JetBrainsMono Nerd Font* in the terminal; in kitty it is already set |
+| Bring back an old file | `noctra restore` |
+| The shell starts slowly | `noctra bench`, then check `local.zsh` |

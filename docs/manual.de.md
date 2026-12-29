@@ -1,5 +1,7 @@
 # Handbuch – Noctra
 
+Deutsch · [English](manual.en.md) · [Français](manual.fr.md) · [Español](manual.es.md)
+
 ## Der erste Tag
 
 1. kitty öffnen. Die Begrüßung zeigt die wichtigsten Kürzel.
@@ -22,8 +24,10 @@
 | `y` | Dateimanager; die Shell folgt beim Beenden |
 | `ll`, `la`, `lt` | Liste, mit versteckten Dateien, als Baum |
 | `b datei` / `md datei` | Datei farbig / Markdown gesetzt anzeigen |
+| `v datei` / `btop` | Editor / Systemmonitor |
+| `mkcd ordner` / `..` / `...` | Ordner anlegen und betreten / eine Ebene hoch / zwei |
 
-Git-Kürzel: `gs` Status, `ga` Vormerken, `gd` Diff, `gds` vorgemerkter Diff, `gc` Commit, `gcm` Commit mit KI-Vorschlag,
+Git-Kürzel: `g` Git, `gs` Status, `ga` Vormerken, `gd` Diff, `gds` vorgemerkter Diff, `gc` Commit, `gcm` Commit mit KI-Vorschlag,
 `gl` Verlauf, `gp` Push, `gpl` Pull, `gsw` Branch wechseln, `lg` Lazygit. `git dft` zeigt einen Diff nach Syntax.
 
 `noctra` und Tab zeigt alle Befehle. Tab ergänzt auch Themes, Sprachen, Stacks und Sicherungen.
@@ -34,6 +38,8 @@ Git-Kürzel: `gs` Status, `ga` Vormerken, `gd` Diff, `gds` vorgemerkter Diff, `g
 |---|---|
 | Strg+Umschalt+T | neuer Tab im selben Ordner |
 | Strg+Umschalt+Enter | Fenster teilen |
+| Strg+Umschalt+Minus / Strg+Umschalt+\ | untereinander / nebeneinander teilen |
+| Strg+Umschalt+I | KI-Seitenleiste auf und zu |
 | Alt+Pfeiltasten | Fenster wechseln |
 | Strg+Umschalt+Z | Fenster groß und zurück |
 | Strg+Plus / Strg+Minus | Schriftgröße, Strg+0 setzt zurück |
@@ -48,6 +54,7 @@ Jedes Kürzel beginnt mit **Strg+A**.
 | <code>&#124;</code> / `-` | nebeneinander / untereinander teilen |
 | `h` `j` `k` `l` | Bereich wechseln, groß geschrieben: Größe ändern |
 | `p` / `g` / `t` | Projekt / Lazygit / Shell als Overlay |
+| `a` | KI-Seitenleiste auf und zu |
 | `[`, dann `v` und `y` | blättern, markieren, kopieren |
 | `r` | Konfiguration neu laden |
 
@@ -59,11 +66,16 @@ Die Leertaste öffnet nach kurzer Zeit eine Übersicht aller Befehle.
 |---|---|
 | Leertaste, Leertaste | Datei suchen |
 | Leertaste, `f` `g` | Text im Projekt suchen |
+| Leertaste, `f` `b` / `f` `r` | offene / zuletzt benutzte Dateien |
+| Leertaste, `f` `s` / `f` `d` | Symbole der Datei / Fehler und Warnungen |
 | Leertaste, `e` | Dateibaum |
 | `gd` / `K` | zur Definition / Dokumentation |
 | Leertaste, `c` `a` / `c` `r` / `c` `f` | Aktion / Umbenennen / Formatieren |
+| Leertaste, `c` `d` / `g` `l` | Meldung an dieser Stelle / Commits |
 | Leertaste, `g` `g` / `g` `d` / `g` `h` | Lazygit / Änderungen einblenden / Verlauf der Stelle |
 | Leertaste, `/` / `x` / `?` | Zeile auskommentieren / Puffer schließen / alle Tasten durchsuchen |
+| Leertaste, `w` / `q` | speichern / schließen |
+| Strg+H / J / K / L | Fenster wechseln |
 | Strg+\ | Terminal auf und zu; darin zweimal Esc zum Blättern und Kopieren |
 
 Eigene Einstellungen gehören nach `~/.config/noctra/nvim.lua`, zum Beispiel `vim.g.format_on_save = true`.
@@ -71,6 +83,27 @@ Eigene Einstellungen gehören nach `~/.config/noctra/nvim.lua`, zum Beispiel `vi
 Sprachserver installieren sich beim ersten Start im Hintergrund. `:Mason` zeigt den Stand.
 Server für TypeScript, Python, Rust, Go, Java und Dart können Code aus dem Projekt ausführen. Deshalb fragt der Editor beim ersten
 Öffnen, ob du dem Projekt vertraust. `:NoctraTrust` ändert die Antwort auf ja, `:NoctraTrust!` auf nein.
+
+## Befehle
+
+| Befehl | Zweck |
+|---|---|
+| `noctra` | Menü öffnen |
+| `noctra help` / `noctra help Thema` | alle Befehle zeigen / Anleitung zu einem Thema, zum Beispiel `ai` oder `git` |
+| `noctra guide` | Anleitung mit Themenauswahl |
+| `noctra project`, `p` | Projekt wählen und in tmux öffnen |
+| `noctra ai`, `ai` | KI-Agent, siehe unten |
+| `noctra commit`, `gcm` | Commit-Nachricht für vorgemerkte Änderungen vorschlagen lassen |
+| `noctra theme` | Theme mit Live-Vorschau wechseln, oder direkt: `noctra theme dawn` |
+| `noctra lang` | Sprache wechseln |
+| `noctra stack` / `noctra stack rust` | Programmiersprachen zeigen und hinzufügen |
+| `noctra keys` | Tastenkürzel |
+| `noctra doctor` | Installation prüfen |
+| `noctra bench` | Startzeit der Shell messen |
+| `noctra install` | Einrichtung ergänzen oder reparieren, Optionen mit `--help` |
+| `noctra update` | neue Version holen und installieren |
+| `noctra restore` | Sicherungen auflisten und zurückspielen |
+| `noctra uninstall` | aus deiner Konfiguration entfernen |
 
 ## Programmiersprachen
 
@@ -150,8 +183,8 @@ Dateien beobachtet. Sieh dir die Änderungen vorher mit `gd` an.
 **Gedächtnis:** Der Agent schlägt vor, was er sich merken möchte, und speichert nur nach deiner Zustimmung. Die Einträge sind
 lesbare Dateien in `~/.config/noctra/memory`. Passwörter und Schlüssel gehören nicht hinein.
 
-**Lange Gespräche** fasst der Agent von selbst zusammen. Nach jeder Antwort steht, wie voll der Kontext ist. Das letzte Gespräch
-liegt unverschlüsselt in `~/.local/state/noctra/ai`.
+**Lange Gespräche** fasst der Agent von selbst zusammen. Nach jeder Antwort steht, wie voll der Kontext ist. Alle Gespräche
+liegen unverschlüsselt in `~/.local/state/noctra/ai`.
 
 ## Anpassen
 

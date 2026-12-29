@@ -12,8 +12,9 @@ Ein Skript richtet alles ein. [English version](README.en.md)
 git clone https://github.com/alfavers/noctra.git && cd noctra && ./install.sh
 ```
 
-Danach kitty öffnen. Voraussetzung ist Linux, macOS oder [Windows mit WSL 2](docs/04-handbuch.md#windows-terminal-mit-wsl-2) (noch in Erprobung) mit `git` und `curl`. Alle Werkzeuge landen in deinem
-Home-Verzeichnis. Root wird nur für fehlende Systempakete und die Login-Shell gebraucht, und der Befehl wird vorher angezeigt.
+Danach kitty öffnen. Voraussetzung ist Linux oder macOS mit `git` und `curl`. Unter Windows läuft Noctra in WSL 2, die Schritte
+stehen im [Handbuch](docs/manual.de.md#windows-terminal-mit-wsl-2). Auf echtem Windows und mit iTerm2 ist es noch nicht erprobt.
+Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Systempakete und die Login-Shell gebraucht, und der Befehl wird vorher angezeigt.
 
 | Option | Wirkung |
 |---|---|
@@ -23,6 +24,7 @@ Home-Verzeichnis. Root wird nur für fehlende Systempakete und die Login-Shell g
 | `--stacks node,python,go` | Programmiersprachen: `node`, `python`, `go`, `rust`, `java`, `flutter`, `cloud` |
 | `--name Hadi` | Name in der Begrüßung |
 | `--no-desktop` | ohne kitty und Schrift, etwa für Server |
+| `--config-only` | nur die Konfiguration, ohne Downloads |
 
 ## Bedienung
 
@@ -32,16 +34,20 @@ Home-Verzeichnis. Root wird nur für fehlende Systempakete und die Login-Shell g
 |---|---|
 | `noctra ai` | KI-Agent im aktuellen Projekt |
 | `noctra project` oder `p` | Projekt wählen, tmux mit Editor, Shell und Lazygit öffnen |
+| `noctra guide` | Anleitung mit Beispielen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln |
+| `noctra lang` | Sprache wechseln |
 | `noctra stack rust` | Programmiersprache hinzufügen |
 | `noctra commit` | Commit-Nachricht vorschlagen lassen |
 | `noctra keys` | Tastenkürzel |
 | `noctra doctor` | Installation prüfen |
+| `noctra bench` | Startzeit messen |
+| `noctra install` | Einrichtung ergänzen oder reparieren |
 | `noctra update` | aktualisieren |
 | `noctra restore` | Sicherungen auflisten und zurückspielen |
 | `noctra uninstall` | aus deiner Konfiguration entfernen |
 
-Ausführlich steht alles im [Handbuch](docs/04-handbuch.md).
+Ausführlich steht alles im Handbuch: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md)
 
 ![Editor, Diff, Lazygit und Dateimanager in einem Theme](docs/images/tools.png)
 
@@ -51,13 +57,16 @@ Ausführlich steht alles im [Handbuch](docs/04-handbuch.md).
 
 `noctra ai setup` wählt Anbieter und Modell: **Claude**, **OpenAI**, **Mistral** oder deine vorhandene Anmeldung bei
 **Claude Code**. API-Schlüssel liegen im Schlüsselbund des Systems oder in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`
-und `MISTRAL_API_KEY`, nie in einer Datei von Noctra.
+und `MISTRAL_API_KEY`, nie im Klartext in einer Datei von Noctra. In WSL verschlüsselt sie Windows.
+
+![KI-Seitenleiste neben dem Editor](docs/images/side.png)
 
 ![Agent](docs/images/agent.png)
 
 - Strg+Umschalt+I öffnet ihn als Seitenleiste. Er arbeitet weiter, wenn sie zu ist.
-- Er hat ein Gedächtnis, fasst lange Gespräche zusammen und setzt frühere fort.
-- Im Auto-Modus arbeitet er selbstständig. Seine Befehle laufen dann in einer Sandbox ohne Netz.
+- Er hat ein Gedächtnis und fasst lange Gespräche zusammen.
+- Jedes Gespräch bleibt gespeichert. `/sessions` zeigt alle zum Öffnen, Umbenennen und Löschen.
+- Im Auto-Modus (`/auto`) arbeitet er selbstständig. Seine Befehle laufen dann in einer Sandbox ohne Netz (nur Linux).
 - Der Agent liest nur im Projektordner. Dateien wie `.env` und private Schlüssel sind gesperrt.
 - Jede Änderung siehst du als Diff, jeden Befehl im Klartext. Beides braucht deine Zustimmung, außer im Auto-Modus.
 - Ein bestätigter Befehl läuft mit deinen Rechten und ist nicht auf den Projektordner beschränkt.
@@ -74,7 +83,7 @@ Eigene Zsh-Einstellungen gehören nach `~/.config/noctra/local.zsh`. Hast du ein
 `just check` führt alle Prüfungen aus. `./install.sh --dev` benutzt den Checkout direkt.
 Eine neue Sprache ist eine Datei in `locales/`, ein neues Theme eine Datei in `themes/`; die Tests prüfen beides.
 
-Dokumente: [Handbuch](docs/04-handbuch.md) · [Änderungen](CHANGELOG.md)
+Dokumente: [Handbuch](docs/manual.de.md) · [Änderungen](CHANGELOG.md)
 
 ## Lizenz
 

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.10.1 – 29.12.2026
+
+- Handbuch auf Deutsch, Englisch, Französisch und Spanisch, neu mit Befehlsübersicht und allen Tasten
+- README auf dem Stand von heute, neue Bilder von Menü, Agent und Seitenleiste
+- Tests prüfen, dass alle Sprachen gleich aufgebaut sind und kein Befehl fehlt
+
 ## 1.10.0 – 29.12.2026
 
 - Windows Terminal mit WSL 2: Profil, Farben und Schrift werden aus WSL eingerichtet, `install.ps1` startet alles von Windows aus
