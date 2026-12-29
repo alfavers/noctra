@@ -81,6 +81,13 @@ EOF
   [[ $output == *"✗ Terminal iTerm2"* ]]
 }
 
+@test "a match early in a long Alacritty configuration is found" {
+  { echo '[general]'; for _ in $(seq 20000); do echo '# a comment that fills the pipe'; done; } >"$HOME/long.toml"
+  # shellcheck disable=SC2016
+  bash -euo pipefail -c 'NOCTRA_HOME=$1; . "$1/lib/env.sh"; for l in "$1"/lib/*.sh; do case $l in */env.sh) ;; *) . "$l" ;; esac; done
+    _alacritty_taken "$2"' - "$ROOT" "$HOME/long.toml"
+}
+
 @test "an Alacritty configuration never becomes invalid or ignored" {
   everything_there
   file=$CONF/alacritty/alacritty.toml

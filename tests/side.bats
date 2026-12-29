@@ -195,6 +195,28 @@ sessions() { [ "$(side list-sessions 2>/dev/null | wc -l | tr -d ' ')" = "$1" ];
   sessions 1
 }
 
+@test "both keys open the panel from the command line of zsh" {
+  command -v zsh >/dev/null || skip "zsh is missing"
+  noctra install --config-only --yes >/dev/null
+  echo ai_provider=claude-code >>"$HOME/.config/noctra/settings.conf"
+  for key in $'\ei' $'\e[5790;90~'; do
+    rm -f "$HOME/started"
+    tmux -L term -f /dev/null new-session -d -x 160 -y 30 -c "$HOME/one" "env -u TMUX -u TMUX_PANE SHELL=$(command -v zsh) zsh -d -i"
+    wait_for eval 'tmux -L term capture-pane -p | grep -q "[^ ]"'
+    sleep 1
+    tmux -L term send-keys -l "$key"
+    wait_for shows "agent "
+    # What counts is the screen of the user: panel and typed text.
+    wait_for eval 'tmux -L term capture-pane -p | grep -q "agent "'
+    tmux -L term send-keys -l 'typed text'
+    wait_for eval 'tmux -L term capture-pane -p | grep -q "typed text"'
+    [ "$(tmux list-panes -a | wc -l)" -eq 2 ]
+    tmux -L term kill-server
+    side kill-server
+    wait_for eval '! tmux list-sessions 2>/dev/null'
+  done
+}
+
 @test "the kitten for kitty opens, closes and hands over to tmux" {
   command -v python3 >/dev/null || skip "python3 is missing"
   mkdir -p "$HOME/kittens/tui"

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.14.1 – 30.12.2026
+
+- Alt+I und Strg+Umschalt+I öffnen die KI-Seitenleiste jetzt auch außerhalb von tmux, vorher schloss sie sich sofort
+- `noctra doctor` erkennt, wenn GNOME Terminal oder Ptyxis vor der Installation der Schrift gestartet wurde und deshalb falsche Symbole zeigen kann
+- Alacritty: Eine eigene Konfiguration mit dem Abschnitt `general` wird jetzt immer erkannt, in seltenen Fällen wurde sie übersehen
+
 ## 1.14.0 – 30.12.2026
 
 - Installation: fragt bei GNOME Terminal, Ptyxis, iTerm2 und dem Terminal von macOS, ob Noctra mit passender Schrift der Standard werden soll

@@ -115,6 +115,7 @@ EOF
   done <<EOF
 $(_terminal_switchable)
 EOF
+  ! { gnome_old_fonts "$tool" && terminal_active "$tool"; } || warn "$(t terminal_old_fonts "$tool" "$tool")"
   step "$(t doctor_shell)"
   check "$(t doctor_zsh)" "zsh -ic exit" _zsh_starts
   _login_is_zsh || DOCTOR_LOGIN=1

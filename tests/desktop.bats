@@ -109,6 +109,19 @@ install_config() { noctra install --config-only --yes --lang en --theme "${1:-ni
   [[ $(gsettings get org.gnome.Ptyxis use-system-font) == *true* ]]
 }
 
+@test "a terminal that is older than the font gets a hint to start it again" {
+  linux
+  gnome
+  printf '#!/bin/sh\necho "500 ptyxis"\necho "9999 bash"\n' >"$HOME/fake/ps" && chmod +x "$HOME/fake/ps"
+  mkdir -p "$HOME/.local/share/fonts/noctra" && touch "$HOME/.local/share/fonts/noctra/.version"
+  lib '! gnome_old_fonts Ptyxis'
+  gsettings set org.gnome.Ptyxis font-name 'JetBrainsMono Nerd Font 12'
+  gsettings set org.gnome.Ptyxis use-system-font false
+  lib 'gnome_old_fonts Ptyxis; ! gnome_old_fonts "GNOME Terminal"; ! gnome_old_fonts kitty'
+  touch -t 202001010000 "$HOME/.local/share/fonts/noctra/.version"
+  lib '! gnome_old_fonts Ptyxis'
+}
+
 @test "without a session, uninstall says that the profile is still there" {
   linux
   gnome

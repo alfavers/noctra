@@ -267,3 +267,4 @@ MSG_terminal_failed='%s: Umstellen hat nicht geklappt. Wähle in den Einstellung
 MSG_terminal_restart='%s öffnet nach einem Neustart alle Fenster mit Noctra'
 MSG_terminal_font='%s nutzt Noctra, aber die Schrift mit den Symbolen fehlt. noctra install --desktop installiert sie'
 MSG_terminal_apple_default='Terminal von macOS: Wähle in den Einstellungen wieder das Profil %s als Standard'
+MSG_terminal_old_fonts='%s läuft schon länger, als die Schrift installiert ist. Zeigt es falsche Symbole, schließe alle Fenster von %s und öffne es neu'

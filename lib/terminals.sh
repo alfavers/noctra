@@ -51,8 +51,9 @@ _wezterm_line() { printf 'dofile("%s")' "$(_theme_path wezterm.lua)"; }
 
 # TOML allows a table only once, so own [general] settings or imports and the import of Noctra exclude each other.
 _alacritty_taken() { # file
+  # Without -q: grep would stop at the first match, and the broken pipe would count as "not found".
   [ -f "$1" ] && _block_strip "$1" 2>/dev/null |
-    grep -Eq "^[[:space:]]*(\\[[[:space:]]*[\"']?general[\"']?[[:space:]]*\\]|[\"']?general[\"']?[[:space:]]*[.=]|[\"']?import[\"']?[[:space:]]*=)"
+    grep -E "^[[:space:]]*(\\[[[:space:]]*[\"']?general[\"']?[[:space:]]*\\]|[\"']?general[\"']?[[:space:]]*[.=]|[\"']?import[\"']?[[:space:]]*=)" >/dev/null
 }
 
 # Alacritty ignores the older alacritty.yml as soon as there is a TOML file.
@@ -396,6 +397,7 @@ terminal_activate() { # name
   fi
   conf_set "$(_terminal_key "$1")" on
   if [ "$1" = iTerm2 ]; then ok "$(t terminal_restart "$1")"; else ok "$(t terminal_active "$1")"; fi
+  ! gnome_old_fonts "$1" || warn "$(t terminal_old_fonts "$1" "$1")"
 }
 
 _terminal_key() {

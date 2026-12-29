@@ -171,7 +171,8 @@ zle -N _noctra_ai_command
 bindkey '^[a' _noctra_ai_command
 
 # Ctrl+Shift+I from terminals without a panel of their own, and Alt+I from all others. Inside tmux the keys never arrive here.
-_noctra_ai_side() { zle -I; noctra ai side </dev/tty; zle reset-prompt }
+# zsh gives the command no input. tmux also draws through it and cannot use /dev/tty, so it gets the terminal of the output.
+_noctra_ai_side() { zle -I; noctra ai side <&1; zle reset-prompt }
 zle -N _noctra_ai_side
 bindkey '^[[5790;90~' _noctra_ai_side '^[i' _noctra_ai_side
 

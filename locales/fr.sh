@@ -267,3 +267,4 @@ MSG_terminal_failed='%s : le changement a échoué. Choisissez le profil Noctra 
 MSG_terminal_restart='%s ouvrira toutes les fenêtres avec Noctra après un redémarrage'
 MSG_terminal_font='%s utilise Noctra, mais la police avec les symboles manque. noctra install --desktop l’installe'
 MSG_terminal_apple_default='Terminal de macOS : choisissez à nouveau le profil %s par défaut dans les réglages'
+MSG_terminal_old_fonts='%s a été lancé avant l’installation de la police. S’il affiche de mauvais symboles, fermez toutes les fenêtres de %s et ouvrez-le à nouveau'

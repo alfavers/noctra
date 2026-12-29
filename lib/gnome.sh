@@ -171,6 +171,26 @@ _ptyxis_font_ready() {
   case $font in *'Nerd Font'* | *' NF'*) return 0 ;; *) return 1 ;; esac
 }
 
+# A running terminal does not find a font that was installed after its start and shows other signs instead.
+gnome_old_fonts() { # name
+  local process font now
+  case $1 in
+    Ptyxis)
+      # Only with the font that Noctra installs.
+      case $(gsettings get "$PTYXIS_LIST" use-system-font 2>/dev/null)$(gsettings get "$PTYXIS_LIST" font-name 2>/dev/null) in
+        false*JetBrainsMono*) process=ptyxis ;;
+        *) return 1 ;;
+      esac
+      ;;
+    "GNOME Terminal") process=gnome-terminal- ;;
+    *) return 1 ;;
+  esac
+  [ "$OS" = linux ] && real_home || return 1
+  font=$(stat -c %Y "$(font_dir)/.version" 2>/dev/null) && now=$(date +%s) || return 1
+  ps -u "$(id -u)" -o etimes=,comm= 2>/dev/null |
+    awk -v name="$process" -v age=$((now - font)) '$2 == name && $1 > age { old = 1 } END { exit !old }'
+}
+
 # True if new tabs of this terminal look like Noctra.
 gnome_active() { # name
   case $1 in
