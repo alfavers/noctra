@@ -1,0 +1,4 @@
+--smart-case
+--hidden
+--glob=!.git
+--hyperlink-format=default

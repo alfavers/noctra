@@ -1,0 +1,119 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+palette = "noctra"
+add_newline = true
+command_timeout = 800
+format = """
+[╭─](muted)$os$username$hostname$directory$git_branch$git_state$git_status$fill$nodejs$bun$python$golang$rust$java$dart$docker_context$kubernetes$cmd_duration$jobs$time
+[╰─](muted)$character"""
+
+[fill]
+symbol = "─"
+style = "bg_sel"
+
+[os]
+disabled = false
+format = "[ $symbol ]($style)"
+style = "fg:bg bg:accent"
+[os.symbols]
+Fedora = "󰣛"
+Macos = "󰀵"
+Ubuntu = "󰕈"
+Debian = "󰣚"
+Arch = "󰣇"
+openSUSE = "󰣨"
+Linux = "󰌽"
+
+[username]
+format = "[ $user ]($style)"
+style_user = "fg:fg bg:bg_sel"
+style_root = "bold fg:bg bg:red"
+
+[hostname]
+ssh_only = true
+format = "[@$hostname ]($style)"
+style = "fg:orange bg:bg_sel"
+
+[directory]
+format = "[ $path ]($style)[$read_only]($read_only_style)"
+style = "bold fg:fg bg:bg_sel"
+read_only = "󰌾 "
+read_only_style = "fg:red bg:bg_sel"
+truncation_length = 4
+truncation_symbol = "…/"
+repo_root_format = "[ $before_root_path]($before_repo_root_style)[$repo_root]($repo_root_style)[$path ]($style)[$read_only]($read_only_style)"
+before_repo_root_style = "fg:dim bg:bg_sel"
+repo_root_style = "bold fg:accent bg:bg_sel"
+
+[git_branch]
+symbol = "\ue0a0"
+format = "[ $symbol $branch(:$remote_branch) ]($style)"
+style = "fg:purple bg:bg_alt"
+
+[git_state]
+format = "[$state( $progress_current/$progress_total) ]($style)"
+style = "bold fg:orange bg:bg_alt"
+
+[git_status]
+format = "([$conflicted$ahead_behind$staged$modified$renamed$deleted$untracked$stashed](bg:bg_alt))"
+conflicted = "[ $count ](bold fg:red bg:bg_alt)"
+ahead = "[⇡$count ](fg:cyan bg:bg_alt)"
+behind = "[⇣$count ](fg:orange bg:bg_alt)"
+diverged = "[⇡$ahead_count⇣$behind_count ](fg:red bg:bg_alt)"
+staged = "[+$count ](fg:green bg:bg_alt)"
+modified = "[~$count ](fg:yellow bg:bg_alt)"
+renamed = "[»$count ](fg:blue bg:bg_alt)"
+deleted = "[-$count ](fg:red bg:bg_alt)"
+untracked = "[?$count ](fg:muted bg:bg_alt)"
+stashed = "[≡$count ](fg:muted bg:bg_alt)"
+
+[cmd_duration]
+min_time = 2000
+format = "[ 󱎫 $duration ]($style)"
+style = "yellow"
+
+[jobs]
+symbol = "󰜎 "
+style = "blue"
+
+[time]
+disabled = false
+format = "[ $time ]($style)"
+time_format = "%H:%M"
+style = "muted"
+
+[character]
+success_symbol = "[❯](bold accent)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold green)"
+
+[nodejs]
+format = "[ 󰎙 $version ]($style)"
+style = "green"
+[bun]
+format = "[ 󰳮 $version ]($style)"
+style = "orange"
+[python]
+format = "[ 󰌠 $version( $virtualenv) ]($style)"
+style = "yellow"
+[golang]
+format = "[ 󰟓 $version ]($style)"
+style = "cyan"
+[rust]
+format = "[ 󱘗 $version ]($style)"
+style = "orange"
+[java]
+format = "[ 󰬷 $version ]($style)"
+style = "red"
+[dart]
+format = "[ 󱗆 $version ]($style)"
+style = "blue"
+[docker_context]
+format = "[ 󰡨 $context ]($style)"
+style = "blue"
+only_with_files = true
+[kubernetes]
+format = "[ 󱃾 $context( $namespace) ]($style)"
+style = "purple"
+
+[palettes.noctra]

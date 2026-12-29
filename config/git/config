@@ -1,0 +1,45 @@
+# Included at the top of the user's configuration, so personal values win.
+[init]
+	defaultBranch = main
+[core]
+	# Falls back when delta is not on the PATH, for example in IDE terminals.
+	pager = "if command -v delta >/dev/null 2>&1; then exec delta; else exec less -FRX; fi"
+[interactive]
+	diffFilter = "if command -v delta >/dev/null 2>&1; then exec delta --color-only; else exec cat; fi"
+[delta]
+	navigate = true
+	line-numbers = true
+	hyperlinks = true
+[merge]
+	conflictStyle = diff3
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	mnemonicPrefix = true
+[fetch]
+	prune = true
+[pull]
+	ff = only
+[push]
+	autoSetupRemote = true
+[rebase]
+	autoStash = true
+	autoSquash = true
+	updateRefs = true
+[rerere]
+	enabled = true
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[column]
+	ui = auto
+[commit]
+	verbose = true
+[alias]
+	st = status -sb
+	lg = log --graph --abbrev-commit --decorate --date=relative --format='%C(yellow)%h%C(reset) %C(blue)%ar%C(reset) %s %C(dim)%an%C(reset)%C(auto)%d%C(reset)'
+	last = log -1 --stat
+	undo = reset --soft HEAD~1
+	amend = commit --amend --no-edit
+	dft = -c diff.external=difft diff

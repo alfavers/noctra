@@ -1,0 +1,7 @@
+# shellcheck shell=bash disable=SC2034
+# Noctra Velvet: dark plum, rose accent.
+THEME_KIND=dark
+BG=#170f18 BG_ALT=#221724 BG_SEL=#43294a FG=#f0dfec FG_DIM=#c5adc2 MUTED=#927a92
+RED=#ff7f8f ORANGE=#ffab7a YELLOW=#f3d08a GREEN=#a5d494 CYAN=#86d3d6 BLUE=#93b4ff PURPLE=#cda0ff PINK=#ff94c2
+ACCENT=$PINK
+DIFF_ADD=#1f3320 DIFF_ADD_EMPH=#35593a DIFF_DEL=#421626 DIFF_DEL_EMPH=#7a2742

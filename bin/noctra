@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Noctra command line. Compatible with bash 3.2 (macOS).
+set -euo pipefail
+
+_self=${BASH_SOURCE[0]}
+while [ -L "$_self" ]; do
+  _link=$(readlink "$_self")
+  case $_link in
+    /*) _self=$_link ;;
+    *) _self=$(dirname "$_self")/$_link ;;
+  esac
+done
+NOCTRA_HOME=$(cd "$(dirname "$_self")/.." && pwd -P)
+export NOCTRA_HOME
+
+for _lib in env i18n ui backup block theme terminals fetch system tools install doctor project hub ai commit; do
+  # shellcheck source=/dev/null
+  . "$NOCTRA_HOME/lib/$_lib.sh"
+done
+i18n_load
+
+usage() {
+  local cmd
+  printf '%sNoctra%s %s\n\n%s\n' "$C_BOLD$C_ACCENT" "$C_RESET" "$NOCTRA_VERSION" "$(t usage)"
+  for cmd in $NOCTRA_COMMANDS; do
+    printf '  %s%-10s%s %s\n' "$C_ACCENT" "$cmd" "$C_RESET" "$(t "help_$cmd")"
+  done
+}
+
+main() {
+  local cmd=${1:-hub}
+  [ $# -eq 0 ] || shift
+  case $cmd in
+    install) cmd_install "$@" ;;
+    update) cmd_update "$@" ;;
+    uninstall) cmd_uninstall "$@" ;;
+    doctor) cmd_doctor ;;
+    theme) cmd_theme "$@" ;;
+    lang) cmd_lang "$@" ;;
+    stack) cmd_stack "$@" ;;
+    project) cmd_project "$@" ;;
+    ai) cmd_ai "$@" ;;
+    commit) cmd_commit ;;
+    bench) cmd_bench ;;
+    hub) cmd_hub ;;
+    _side) ai_side "$@" ;;
+    _command) ai_once command ;;
+    _card) hub_card "$1" ;;
+    _project) project_preview "$1" ;;
+    _sample) theme_sample "$1" ;;
+    _apply) theme_render "$1" && theme_reload ;;
+    keys) cmd_keys ;;
+    restore) cmd_restore "$@" ;;
+    version | --version | -v) printf 'noctra %s\n' "$NOCTRA_VERSION" ;;
+    help)
+      if [ $# -gt 0 ]; then guide_show "$1"; else usage; fi
+      ;;
+    --help | -h) usage ;;
+    guide) guide_pick ;;
+    *)
+      err "$(t unknown_command "$cmd")"
+      usage >&2
+      return 2
+      ;;
+  esac
+}
+
+main "$@"

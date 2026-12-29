@@ -1,0 +1,60 @@
+# Änderungen
+
+## 1.9.0 – 29.12.2026
+
+- KI: Jedes Gespräch wird einzeln gespeichert, ein neues überschreibt das alte nicht mehr
+- KI: `/sessions` zeigt alle Gespräche, `/resume 2`, `/rename 2 Name` und `/delete 2` öffnen, benennen um und löschen
+
+## 1.8.0 – 29.12.2026
+
+- Anleitung mit Beispielen im Menü, auch mit `noctra guide` und `noctra help ai`
+- Neovim: Terminal mit Strg+\, Suche in allen Tasten, Zeilen auskommentieren, Puffer schließen
+- Neovim: eigene Einstellungen in `~/.config/noctra/nvim.lua`, auf Wunsch Formatieren beim Speichern
+
+## 1.7.0 – 29.12.2026
+
+- iTerm2, Ghostty, WezTerm und Alacritty bekommen Theme, Schrift und die Taste für die KI-Seitenleiste
+- `noctra doctor` erkennt das Terminal und prüft, ob es das Theme nutzt
+
+## 1.6.0 – 29.12.2026
+
+- KI-Seitenleiste: Strg+Umschalt+I öffnet und schließt sie, der Agent arbeitet im Hintergrund weiter
+- Gedächtnis: Der Agent merkt sich nach deiner Zustimmung Vorlieben und Entscheidungen, je Projekt oder für alle
+- `/compact` fasst lange Gespräche zusammen, bei Bedarf auch automatisch; `/resume` setzt das letzte Gespräch fort
+- Auto-Modus mit `/auto`: Änderungen ohne Rückfrage, Befehle in einer Sandbox, `/undo` nimmt Änderungen zurück
+- Sicherheit: Neovim fragt, bevor Sprachserver Code aus einem Projekt ausführen können
+
+## 1.5.0 – 29.12.2026
+
+- Der KI-Agent zeigt Antworten, während sie entstehen
+
+## 1.4.0 – 29.12.2026
+
+- Neovim-Startbildschirm mit Farbverlauf und direkten Aktionen
+- `noctra doctor` ist kompakt, Fehlendes steht einzeln mit Lösung darunter
+- Theme-Auswahl zeigt die Farben jedes Themes
+
+## 1.3.0 – 29.12.2026
+
+- Tab vervollständigt `noctra` mit allen Befehlen, Themes, Sprachen, Stacks und Sicherungen
+- Sicherheit: Die Vorschau eines fremden Repositorys kann keine Programme mehr daraus starten
+- KI-Agent: umbrochene Zeilen und unsichtbare Zeichen sind in Änderungen klar erkennbar
+- Projektauswahl: zuletzt benutzte zuerst, mit Branch und Markierung für laufende Sitzungen
+
+## 1.2.0 – 29.12.2026
+
+- KI-Agent: Änderungen mit Zeilennummern und farbigem Hintergrund, neuer Kopf, Dauer je Antwort
+- Markdown im KI-Agenten, in `md` und in `gh` nutzt die Farben des Themes
+
+## 1.1.0 – 29.12.2026
+
+- Lazygit, btop und yazi folgen dem gewählten Theme
+- Neue Themes Aurora und Velvet
+- Neovim wechselt das Theme, während es geöffnet ist
+- `noctra doctor` prüft Git-Name und E-Mail
+- Tastenübersicht in zwei Spalten
+- Handbuch
+
+## 1.0.0 – 29.12.2026
+
+- Erste Version: Installer, vier Sprachen, Themes, Zsh, kitty, tmux, Neovim, KI-Agent

@@ -1,0 +1,4 @@
+[tools]
+kubectl = "1.38.0"
+k9s = "0.60.0"
+lazydocker = "0.25.2"

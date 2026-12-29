@@ -1,0 +1,49 @@
+load helper
+
+# WCAG contrast ratio of two #rrggbb colours, times 100.
+contrast() {
+  printf '%d %d %d %d %d %d\n' "0x${1:1:2}" "0x${1:3:2}" "0x${1:5:2}" "0x${2:1:2}" "0x${2:3:2}" "0x${2:5:2}" |
+    awk 'function c(v) { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ^ 2.4 }
+      { a = 0.2126 * c($1) + 0.7152 * c($2) + 0.0722 * c($3)
+        b = 0.2126 * c($4) + 0.7152 * c($5) + 0.0722 * c($6)
+        if (a < b) { t = a; a = b; b = t }
+        printf "%d", (a + 0.05) / (b + 0.05) * 100 }'
+}
+
+@test "every theme is readable" {
+  for file in "$ROOT"/themes/*.sh; do
+    # shellcheck source=/dev/null
+    . "$file"
+    [ "$(contrast "$FG" "$BG")" -ge 700 ]
+    for color in "$FG_DIM" "$RED" "$ORANGE" "$YELLOW" "$GREEN" "$CYAN" "$BLUE" "$PURPLE" "$PINK" "$MUTED"; do
+      value=$(contrast "$color" "$BG")
+      [ "$value" -ge 450 ] || { echo "$file $color $value"; return 1; }
+    done
+  done
+}
+
+@test "every theme generates complete files for all tools" {
+  for file in "$ROOT"/themes/*.sh; do
+    name=$(basename "$file" .sh)
+    noctra theme "$name"
+    for out in kitty.conf tmux.conf starship.toml git.conf lazygit.yml theme.zsh palette.lua noctra.theme glow.json; do
+      [ -s "$HOME/.cache/noctra/theme/$out" ]
+      ! grep -nE '= ""|(color|ground) *$|fg=[,"'\'']' "$HOME/.cache/noctra/theme/$out"
+    done
+    git config -f "$HOME/.cache/noctra/theme/git.conf" delta.syntax-theme
+    python3 -m json.tool "$HOME/.cache/noctra/theme/glow.json" >/dev/null
+    if python3 -c 'import tomllib' 2>/dev/null; then
+      python3 -c 'import sys, tomllib; [tomllib.load(open(f, "rb")) for f in sys.argv[1:]]' \
+        "$HOME/.cache/noctra/theme/starship.toml" "$HOME"/.config/noctra/yazi/{theme,yazi}.toml
+    fi
+    ! grep -vE '^theme\[[a-z_]+\]="#[0-9a-f]{6}"$' "$HOME/.cache/noctra/theme/noctra.theme"
+    zsh -n "$HOME/.cache/noctra/theme/theme.zsh"
+  done
+}
+
+@test "the chosen theme is remembered" {
+  noctra theme ember
+  noctra theme | grep -qx '\* ember'
+  run noctra theme nope
+  [ "$status" -eq 2 ]
+}

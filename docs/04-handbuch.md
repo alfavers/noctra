@@ -1,0 +1,154 @@
+# Handbuch – Noctra
+
+## Der erste Tag
+
+1. kitty öffnen. Die Begrüßung zeigt die wichtigsten Kürzel.
+2. `noctra` eingeben und das Menü ansehen. Dort steht auch eine kurze **Anleitung**.
+3. `p` eingeben und ein Projekt wählen. Zuletzt benutzte stehen oben, ● heißt: läuft bereits. Es öffnet sich tmux mit den Fenstern *code*, *shell* und *git*.
+4. Mit **Strg+A**, dann **d** das Projekt verlassen. Alles läuft weiter, `p` bringt dich zurück.
+
+## Shell
+
+| Eingabe | Wirkung |
+|---|---|
+| Tab | Vervollständigung mit Suche und Vorschau |
+| → | grauen Vorschlag übernehmen |
+| ↑ | letzter Befehl, der so beginnt wie das Getippte |
+| Strg+R | gesamten Verlauf durchsuchen |
+| Strg+T / Alt+C | Datei einfügen / in Ordner wechseln |
+| Strg+X, Strg+E | Befehl im Editor bearbeiten |
+| Alt+A | Beschreibung in einen Befehl umwandeln (KI) |
+| `z name` | zu einem häufig besuchten Ordner springen |
+| `y` | Dateimanager; die Shell folgt beim Beenden |
+| `ll`, `la`, `lt` | Liste, mit versteckten Dateien, als Baum |
+| `b datei` / `md datei` | Datei farbig / Markdown gesetzt anzeigen |
+
+Git-Kürzel: `gs` Status, `ga` Vormerken, `gd` Diff, `gds` vorgemerkter Diff, `gc` Commit, `gcm` Commit mit KI-Vorschlag,
+`gl` Verlauf, `gp` Push, `gpl` Pull, `gsw` Branch wechseln, `lg` Lazygit. `git dft` zeigt einen Diff nach Syntax.
+
+`noctra` und Tab zeigt alle Befehle. Tab ergänzt auch Themes, Sprachen, Stacks und Sicherungen.
+
+## kitty
+
+| Tasten | Wirkung |
+|---|---|
+| Strg+Umschalt+T | neuer Tab im selben Ordner |
+| Strg+Umschalt+Enter | Fenster teilen |
+| Alt+Pfeiltasten | Fenster wechseln |
+| Strg+Umschalt+Z | Fenster groß und zurück |
+| Strg+Plus / Strg+Minus | Schriftgröße, Strg+0 setzt zurück |
+
+## tmux
+
+Jedes Kürzel beginnt mit **Strg+A**.
+
+| Danach | Wirkung |
+|---|---|
+| `c` / `1`–`9` | neues Fenster / Fenster wählen |
+| <code>&#124;</code> / `-` | nebeneinander / untereinander teilen |
+| `h` `j` `k` `l` | Bereich wechseln, groß geschrieben: Größe ändern |
+| `p` / `g` / `t` | Projekt / Lazygit / Shell als Overlay |
+| `[`, dann `v` und `y` | blättern, markieren, kopieren |
+| `r` | Konfiguration neu laden |
+
+## Neovim
+
+Die Leertaste öffnet nach kurzer Zeit eine Übersicht aller Befehle.
+
+| Tasten | Wirkung |
+|---|---|
+| Leertaste, Leertaste | Datei suchen |
+| Leertaste, `f` `g` | Text im Projekt suchen |
+| Leertaste, `e` | Dateibaum |
+| `gd` / `K` | zur Definition / Dokumentation |
+| Leertaste, `c` `a` / `c` `r` / `c` `f` | Aktion / Umbenennen / Formatieren |
+| Leertaste, `g` `g` / `g` `d` / `g` `h` | Lazygit / Änderungen einblenden / Verlauf der Stelle |
+| Leertaste, `/` / `x` / `?` | Zeile auskommentieren / Puffer schließen / alle Tasten durchsuchen |
+| Strg+\ | Terminal auf und zu; darin zweimal Esc zum Blättern und Kopieren |
+
+Eigene Einstellungen gehören nach `~/.config/noctra/nvim.lua`, zum Beispiel `vim.g.format_on_save = true`.
+
+Sprachserver installieren sich beim ersten Start im Hintergrund. `:Mason` zeigt den Stand.
+Server für TypeScript, Python, Rust, Go, Java und Dart können Code aus dem Projekt ausführen. Deshalb fragt der Editor beim ersten
+Öffnen, ob du dem Projekt vertraust. `:NoctraTrust` ändert die Antwort auf ja, `:NoctraTrust!` auf nein.
+
+## Programmiersprachen
+
+`noctra stack` zeigt und ergänzt Umgebungen. Für eine andere Version in einem Projekt dort `mise use node@24` ausführen.
+Die Version wird in `mise.toml` festgehalten und beim Betreten des Ordners aktiv.
+
+## Terminals
+
+Noctra richtet jedes dieser Terminals ein, das es bei `noctra install` findet. Später installiert? `noctra install --config-only`.
+
+| Terminal | Nach der Einrichtung |
+|---|---|
+| kitty | nichts zu tun |
+| iTerm2 | einmal in den Einstellungen unter Profiles das Profil **Noctra** wählen, deine Profile bleiben unverändert |
+| Ghostty | Konfiguration neu laden: Strg+Umschalt+, auf Linux, Cmd+Umschalt+, auf macOS. Das gilt auch nach einem Theme-Wechsel |
+| WezTerm, Alacritty | nichts zu tun, Theme-Wechsel wirken sofort |
+
+Hast du für WezTerm oder in Alacritty den Abschnitt `[general]` schon selbst angelegt, zeigt die Einrichtung die Zeile, die du
+ergänzen musst. Eine alte `alacritty.yml` wandelst du vorher mit `alacritty migrate` um. In diesen Terminals öffnet Strg+Umschalt+I die KI in tmux als Seitenleiste, sonst im ganzen Fenster.
+iTerm2 ist noch nicht auf einem Mac geprüft.
+
+## KI
+
+`noctra ai setup` richtet den Anbieter ein, `noctra ai` startet das Gespräch, `noctra ai "Frage"` stellt eine einzelne Aufgabe.
+Antworten erscheinen absatzweise, während sie entstehen. Strg+C hält den Agenten an. `noctra ai forget` löscht die gespeicherten Schlüssel.
+
+**Seitenleiste:** Strg+Umschalt+I öffnet und schließt sie in kitty und tmux, in tmux auch Strg+A und dann a. `noctra ai side`
+macht dasselbe. Der Agent arbeitet weiter, wenn sie zu ist, erst `/exit` beendet ihn. Jedes Projekt hat sein eigenes Gespräch.
+
+| Im Gespräch | Wirkung |
+|---|---|
+| `/auto` | Auto-Modus an und aus |
+| `/undo` | Dateiänderungen der letzten Aufgabe zurücknehmen |
+| `/compact` | Gespräch zusammenfassen; dahinter kann stehen, was wichtig ist |
+| `/sessions` | alle Gespräche dieses Projekts mit Nummer, Datum und Modell zeigen |
+| `/resume [Nr.]` | letztes oder gewähltes Gespräch fortsetzen, Anbieter und Modell müssen gleich sein |
+| `/rename [Nr.] Name` | dieses oder gewähltes Gespräch umbenennen |
+| `/delete Nr.` | Gespräch nach Rückfrage endgültig löschen |
+| `/memory` | Erinnerungen zeigen |
+| `/remember Text` | für dieses Projekt merken, mit `user:` davor für alle Projekte |
+| `/forget 2` | Erinnerung 2 entfernen |
+| `/new`, `/help`, `/exit` | neues Gespräch, Hilfe, beenden |
+
+**Auto-Modus:** Der Agent speichert Änderungen ohne Rückfrage. Befehle laufen in einer Sandbox ohne Netz auf einer Kopie-Ansicht
+des Projekts, danach werden die geänderten Dateien übernommen. `/undo` nimmt auch sie zurück. Weiter gefragt wirst du
+
+- bei Dateien, die von selbst Programme starten, zum Beispiel `mise.toml`, Git-Hooks oder Dotfiles,
+- bei mehr als 2000 geänderten Dateien oder 100 MB auf einmal,
+- wenn ein Befehl in der Sandbox scheitert oder mehr braucht, zum Beispiel `npm install` oder `git commit`. Dann wird nichts von
+  ihm übernommen, und du entscheidest, ob er normal laufen darf.
+
+Die Sandbox braucht Linux und Bubblewrap ab 0.11. Ohne sie, auch auf macOS, fragt jeder Befehl. Code, den der Agent geschrieben
+hat, läuft mit deinen Rechten, sobald du oder eines deiner Programme ihn startet, zum Beispiel ein Editor oder ein Dienst, der
+Dateien beobachtet. Sieh dir die Änderungen vorher mit `gd` an.
+
+**Gedächtnis:** Der Agent schlägt vor, was er sich merken möchte, und speichert nur nach deiner Zustimmung. Die Einträge sind
+lesbare Dateien in `~/.config/noctra/memory`. Passwörter und Schlüssel gehören nicht hinein.
+
+**Lange Gespräche** fasst der Agent von selbst zusammen. Nach jeder Antwort steht, wie voll der Kontext ist. Das letzte Gespräch
+liegt unverschlüsselt in `~/.local/state/noctra/ai`.
+
+## Anpassen
+
+| Was | Wo |
+|---|---|
+| Aliase, Variablen, eigene Funktionen | `~/.config/noctra/local.zsh` |
+| Weitere Projektordner | `projects=/home/ich/Projects:/srv/code` in `~/.config/noctra/settings.conf` |
+| kitty, tmux, Git | in der jeweiligen Datei unterhalb des Noctra-Blocks |
+| yazi | `~/.config/noctra/yazi/yazi.toml`; Plugins mit `ya pkg` bleiben erhalten |
+| Begrüßung ausschalten | `export NOCTRA_WELCOME=0` in `~/.zshenv` |
+
+Eigene Konfigurationen für Neovim, yazi, btop und Lazygit haben Vorrang vor denen von Noctra.
+
+## Wenn etwas klemmt
+
+| Problem | Lösung |
+|---|---|
+| Unklarer Fehler | `noctra doctor` nennt Ursache und Befehl |
+| Symbole erscheinen als Kästchen | Schrift *JetBrainsMono Nerd Font* im Terminal wählen; in kitty ist sie eingestellt |
+| Alte Datei zurückholen | `noctra restore` |
+| Shell startet langsam | `noctra bench`, danach `local.zsh` prüfen |

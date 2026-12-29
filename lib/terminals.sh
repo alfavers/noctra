@@ -1,0 +1,300 @@
+# shellcheck shell=bash
+# Other terminals than kitty: iTerm2, Ghostty, WezTerm and Alacritty get the same colours, font and keys.
+#
+# Ctrl+Shift+I sends a private sequence in all of them. tmux and zsh know it and open the AI side panel,
+# see config/tmux/tmux.conf and config/zsh/init.zsh.
+
+ITERM_DIR="$HOME/Library/Application Support/iTerm2"
+ITERM_FILE="$ITERM_DIR/DynamicProfiles/noctra.json"
+
+# There is something to set up if the program or its configuration exists.
+_terminal_there() { # program folder app
+  has "$1" || [ -d "$CONFIG_ROOT/$2" ] || { [ "$OS" = macos ] && [ -d "/Applications/$3.app" ]; }
+}
+
+_iterm_there() { [ -d "$ITERM_DIR" ] || { [ "$OS" = macos ] && [ -d /Applications/iTerm.app ]; }; }
+
+_ghostty_conf() {
+  local dir=$CONFIG_ROOT/ghostty
+  # Versions before 1.2.3 do not know the longer name.
+  if [ -f "$dir/config.ghostty" ]; then
+    printf '%s' "$dir/config.ghostty"
+  else
+    printf '%s' "$dir/config"
+  fi
+}
+
+_alacritty_conf() {
+  local file
+  for file in "$CONFIG_ROOT/alacritty.toml" "$HOME/.alacritty.toml"; do
+    if [ ! -f "$CONFIG_ROOT/alacritty/alacritty.toml" ] && [ -f "$file" ]; then
+      printf '%s' "$file"
+      return
+    fi
+  done
+  printf '%s' "$CONFIG_ROOT/alacritty/alacritty.toml"
+}
+
+_wezterm_conf() {
+  if [ ! -f "$CONFIG_ROOT/wezterm/wezterm.lua" ] && [ -f "$HOME/.wezterm.lua" ]; then
+    printf '%s' "$HOME/.wezterm.lua"
+  else
+    printf '%s' "$CONFIG_ROOT/wezterm/wezterm.lua"
+  fi
+}
+# As text between double quotes, the same for TOML and Lua.
+_theme_path() { printf '%s/%s' "$THEME_DIR" "$1" | sed 's/[\\"]/\\&/g'; }
+_wezterm_line() { printf 'dofile("%s")' "$(_theme_path wezterm.lua)"; }
+
+# TOML allows a table only once, so own [general] settings or imports and the import of Noctra exclude each other.
+_alacritty_taken() { # file
+  [ -f "$1" ] && _block_strip "$1" 2>/dev/null |
+    grep -Eq "^[[:space:]]*(\\[[[:space:]]*[\"']?general[\"']?[[:space:]]*\\]|[\"']?general[\"']?[[:space:]]*[.=]|[\"']?import[\"']?[[:space:]]*=)"
+}
+
+# Alacritty ignores the older alacritty.yml as soon as there is a TOML file.
+_alacritty_old() {
+  local file
+  [ ! -f "$(_alacritty_conf)" ] || return 1
+  for file in "$CONFIG_ROOT/alacritty/alacritty.yml" "$CONFIG_ROOT/alacritty.yml" "$HOME/.alacritty.yml"; do
+    [ ! -f "$file" ] || return 0
+  done
+  return 1
+}
+
+# Files with a block of Noctra, one per line.
+terminal_files() {
+  local file
+  if _terminal_there ghostty ghostty Ghostty; then _ghostty_conf && echo; fi
+  if _terminal_there alacritty alacritty Alacritty; then
+    file=$(_alacritty_conf)
+    _alacritty_old || _alacritty_taken "$file" || printf '%s\n' "$file"
+  fi
+}
+
+terminal_config() {
+  local file
+  if _terminal_there ghostty ghostty Ghostty; then
+    # As a theme and not as an included file: that one would win over the lines of the user.
+    block_set "$(_ghostty_conf)" "theme = $THEME_DIR/ghostty.conf" || return 1
+  fi
+  if _terminal_there alacritty alacritty Alacritty; then
+    file=$(_alacritty_conf)
+    if _alacritty_old; then
+      info "$(t terminal_migrate)"
+    elif _alacritty_taken "$file"; then
+      # A block from before would make the file invalid now.
+      block_remove "$file" || return 1
+      info "$(t terminal_import "$file" "\"$(_theme_path alacritty.toml)\"")"
+    else
+      block_set "$file" "general.import = [\"$(_theme_path alacritty.toml)\"]" || return 1
+    fi
+  fi
+  if _terminal_there wezterm wezterm WezTerm; then
+    file=$(_wezterm_conf)
+    if [ ! -e "$file" ] && [ ! -L "$file" ]; then
+      mkdir -p "$(dirname "$file")" && printf 'return %s\n' "$(_wezterm_line)" >"$file" || return 1
+      ok "$file"
+    elif ! grep -qF "$(_theme_path wezterm.lua)" "$file" 2>/dev/null; then
+      # It must survive an uninstall and an empty cache.
+      info "$(t terminal_manual "$file" "local ok, config = pcall(dofile, \"$(_theme_path wezterm.lua)\"); config = ok and config or {}")"
+    fi
+  fi
+  if _iterm_there; then info "$(t terminal_iterm)"; fi
+}
+
+terminal_remove() {
+  local file
+  file=$(_wezterm_conf)
+  if [ -f "$file" ] && [ "$(cat "$file")" = "return $(_wezterm_line)" ]; then
+    rm -f "$file"
+    rmdir "$(dirname "$file")" 2>/dev/null || true
+  elif grep -qF "$(_theme_path wezterm.lua)" "$file" 2>/dev/null; then
+    info "$(t terminal_leftover "$file" "$(_theme_path wezterm.lua)")"
+  fi
+  rm -f "$ITERM_FILE"
+}
+
+# The colours are variables of the loaded theme.
+terminal_render() { # folder black white
+  local out=$1 i=0 color colors
+  colors="$2 $RED $GREEN $YELLOW $BLUE $PURPLE $CYAN $3 $MUTED $RED $GREEN $ORANGE $BLUE $PINK $CYAN $FG"
+  {
+    cat <<EOF
+background = $BG
+foreground = $FG
+cursor-color = $ACCENT
+cursor-text = $BG
+selection-background = $BG_SEL
+selection-foreground = $FG
+unfocused-split-fill = $BG
+split-divider-color = $BG_SEL
+font-size = $([ "$OS" = macos ] && echo 14 || echo 12)
+adjust-cell-height = 12%
+window-padding-x = 14
+window-padding-y = 10
+window-theme = ghostty
+cursor-style = bar
+macos-option-as-alt = left
+mouse-hide-while-typing = true
+keybind = ctrl+shift+i=csi:5790;90~
+EOF
+    # Ghostty adds up fonts, so the first one wins even if it comes from a theme.
+    if ! grep -Eq '^[[:space:]]*font-family[[:space:]]*=' "$(_ghostty_conf)" 2>/dev/null; then
+      echo 'font-family = JetBrainsMono Nerd Font'
+    fi
+    for color in $colors; do
+      printf 'palette = %s=%s\n' "$i" "$color"
+      i=$((i + 1))
+    done
+  } >"$out/ghostty.conf"
+
+  # shellcheck disable=SC2086
+  set -- $colors
+  cat >"$out/alacritty.toml" <<EOF
+[window]
+padding = { x = 14, y = 10 }
+dynamic_padding = true
+option_as_alt = "OnlyLeft"
+
+[font]
+normal = { family = "JetBrainsMono Nerd Font" }
+size = $([ "$OS" = macos ] && echo 14 || echo 12)
+offset = { x = 0, y = 2 }
+
+[cursor]
+style = { shape = "Beam", blinking = "On" }
+
+[colors]
+primary = { background = "$BG", foreground = "$FG" }
+cursor = { text = "$BG", cursor = "$ACCENT" }
+selection = { text = "$FG", background = "$BG_SEL" }
+normal = { black = "$1", red = "$2", green = "$3", yellow = "$4", blue = "$5", magenta = "$6", cyan = "$7", white = "$8" }
+bright = { black = "$9", red = "${10}", green = "${11}", yellow = "${12}", blue = "${13}", magenta = "${14}", cyan = "${15}", white = "${16}" }
+
+[[keyboard.bindings]]
+key = "I"
+mods = "Control|Shift"
+chars = "\\u001b[5790;90~"
+EOF
+
+  cat >"$out/wezterm.lua" <<EOF
+local wezterm = require "wezterm"
+wezterm.add_to_config_reload_watch_list("$(_theme_path wezterm.lua)")
+local config = wezterm.config_builder()
+config.colors = {
+  background = "$BG", foreground = "$FG",
+  cursor_bg = "$ACCENT", cursor_fg = "$BG", cursor_border = "$ACCENT",
+  selection_bg = "$BG_SEL", selection_fg = "$FG", split = "$BG_SEL",
+  ansi = { "$1", "$2", "$3", "$4", "$5", "$6", "$7", "$8" },
+  brights = { "$9", "${10}", "${11}", "${12}", "${13}", "${14}", "${15}", "${16}" },
+  tab_bar = {
+    background = "$BG_ALT",
+    active_tab = { bg_color = "$ACCENT", fg_color = "$BG", intensity = "Bold" },
+    inactive_tab = { bg_color = "$BG_ALT", fg_color = "$FG_DIM" },
+    inactive_tab_hover = { bg_color = "$BG_SEL", fg_color = "$FG" },
+    new_tab = { bg_color = "$BG_ALT", fg_color = "$FG_DIM" },
+  },
+}
+config.font = wezterm.font_with_fallback { "JetBrainsMono Nerd Font" }
+config.font_size = $([ "$OS" = macos ] && echo 14 || echo 12)
+config.line_height = 1.1
+config.window_padding = { left = 14, right = 14, top = 10, bottom = 10 }
+config.use_fancy_tab_bar = false
+config.hide_tab_bar_if_only_one_tab = true
+config.default_cursor_style = "BlinkingBar"
+config.scrollback_lines = 20000
+config.keys = {
+  { key = "I", mods = "CTRL|SHIFT", action = wezterm.action.SendString "\\x1b[5790;90~" },
+}
+return config
+EOF
+
+  if _iterm_there; then
+    mkdir -p "$ITERM_DIR/DynamicProfiles"
+    # iTerm2 reads the folder at once, so the file appears in one step. It ignores hidden files.
+    _iterm_profile "$@" >"$ITERM_DIR/DynamicProfiles/.noctra.json" &&
+      mv "$ITERM_DIR/DynamicProfiles/.noctra.json" "$ITERM_FILE"
+  fi
+}
+
+_iterm_color() { # name colour
+  local r=$((16#${2:1:2})) g=$((16#${2:3:2})) b=$((16#${2:5:2}))
+  LC_ALL=C awk -v name="$1" -v r="$r" -v g="$g" -v b="$b" 'BEGIN {
+    printf "    \"%s\": { \"Color Space\": \"sRGB\", \"Red Component\": %.4f, \"Green Component\": %.4f, \"Blue Component\": %.4f, \"Alpha Component\": 1 },\n", name, r / 255, g / 255, b / 255 }'
+}
+
+_iterm_profile() { # 16 colours
+  local i=0 color
+  cat <<EOF
+{
+  "Profiles": [{
+    "Name": "Noctra",
+    "Guid": "noctra-7d1f6c0e-52b8-4a53-9c0e-1f0a6a3b9d27",
+EOF
+  for color in "$@"; do
+    _iterm_color "Ansi $i Color" "$color"
+    i=$((i + 1))
+  done
+  _iterm_color "Background Color" "$BG"
+  _iterm_color "Foreground Color" "$FG"
+  _iterm_color "Bold Color" "$FG"
+  _iterm_color "Cursor Color" "$ACCENT"
+  _iterm_color "Cursor Text Color" "$BG"
+  _iterm_color "Selection Color" "$BG_SEL"
+  _iterm_color "Selected Text Color" "$FG"
+  _iterm_color "Link Color" "$CYAN"
+  # Shift makes a capital letter, but the older way of iTerm2 to name a key allows both.
+  cat <<'EOF'
+    "Use Separate Colors for Light and Dark Mode": false,
+    "Normal Font": "JetBrainsMonoNF-Regular 14",
+    "Use Non-ASCII Font": false,
+    "ASCII Ligatures": true,
+    "Vertical Spacing": 1.1,
+    "Cursor Type": 1,
+    "Scrollback Lines": 20000,
+    "Option Key Sends": 2,
+    "Keyboard Map": {
+      "0x49-0x60000": { "Action": 10, "Text": "[5790;90~" },
+      "0x69-0x60000": { "Action": 10, "Text": "[5790;90~" }
+    }
+  }]
+}
+EOF
+}
+
+# Name of the terminal around this shell, empty if unknown.
+terminal_name() {
+  local name=${TERM_PROGRAM:-}
+  if [ "$name" = tmux ]; then
+    name=$(tmux show-environment -g TERM_PROGRAM 2>/dev/null) || true
+    name=${name#TERM_PROGRAM=}
+  fi
+  case $name in
+    iTerm.app) echo iTerm2 ;;
+    ghostty) echo Ghostty ;;
+    WezTerm) echo WezTerm ;;
+    Apple_Terminal) echo Terminal.app ;;
+    vscode) echo "VS Code" ;;
+    *)
+      if [ -n "${KITTY_WINDOW_ID:-}" ]; then
+        echo kitty
+      elif [ -n "${ALACRITTY_WINDOW_ID:-}" ]; then
+        echo Alacritty
+      elif [ -n "${WT_SESSION:-}" ]; then
+        echo "Windows Terminal"
+      fi
+      ;;
+  esac
+}
+
+# True if the terminal around this shell has the colours of Noctra.
+terminal_ready() { # name
+  case $1 in
+    kitty) block_has "$CONFIG_ROOT/kitty/kitty.conf" ;;
+    iTerm2) [ "${ITERM_PROFILE:-}" = Noctra ] || { [ -n "${TMUX:-}" ] && [ -f "$ITERM_FILE" ]; } ;;
+    Ghostty) block_has "$(_ghostty_conf)" ;;
+    WezTerm) grep -qF "$(_theme_path wezterm.lua)" "$(_wezterm_conf)" ;;
+    Alacritty) grep -qF "$(_theme_path alacritty.toml)" "$(_alacritty_conf)" ;;
+  esac
+}

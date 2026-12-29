@@ -1,0 +1,72 @@
+## start · Erste Schritte
+
+1. `noctra` öffnet das Menü, `noctra help` zeigt alle Befehle.
+2. `p` wählt ein Projekt und öffnet es in tmux mit den Fenstern *code*, *shell* und *git*.
+3. **Strg+A**, dann **d** verlässt das Projekt. Alles läuft weiter, `p` bringt dich zurück.
+4. **Strg+Umschalt+I** öffnet und schließt die KI an der Seite.
+
+Kürzel vergessen? `noctra keys`. Etwas klemmt? `noctra doctor`.
+
+## shell · Schneller tippen
+
+- **Tab** ergänzt mit Suche und Vorschau, **→** übernimmt den grauen Vorschlag.
+- **Strg+R** durchsucht den Verlauf, **Strg+T** fügt eine Datei ein.
+- `z name` springt zu einem häufig besuchten Ordner, `y` öffnet den Dateimanager.
+- `ll`, `la` und `lt` listen Dateien, `b datei` zeigt sie farbig, `md datei` setzt Markdown.
+- **Alt+A** macht aus „große Dateien finden“ einen Befehl, ohne ihn auszuführen.
+
+## tmux · Projekte und Fenster
+
+Jedes Kürzel beginnt mit **Strg+A**, danach:
+
+- `|` und `-` teilen den Bereich, `h` `j` `k` `l` wechseln ihn
+- `c` öffnet ein Fenster, `1` bis `9` wählen eines
+- `p` Projekt, `g` Lazygit, `t` Shell, `a` KI
+- `[` blättert zurück, `v` markiert, `y` kopiert
+
+Projekte findet Noctra in `~/Projects` und ähnlichen Ordnern.
+
+## git · Git
+
+- `gs` Status, `gd` Änderungen, `ga` vormerken, `gc` Commit
+- `gcm` lässt die KI eine Commit-Nachricht vorschlagen
+- `gl` Verlauf, `gsw` Branch wechseln, `gp` Push, `gpl` Pull
+- `lg` öffnet Lazygit für alles andere
+
+## editor · Neovim
+
+`v datei` öffnet den Editor. Die **Leertaste** zeigt nach kurzem Warten alle Befehle. Die wichtigsten:
+
+- Leertaste Leertaste: Datei suchen, Leertaste `f` `g`: Text suchen
+- Leertaste `e`: Dateibaum, Leertaste `/`: Zeile auskommentieren
+- `gd`: zur Definition, `K`: Dokumentation, Leertaste `c` `r`: umbenennen
+- **Strg+\\**: Terminal auf und zu
+- Leertaste `?`: alle Tasten durchsuchen
+- Leertaste `w`: speichern, Leertaste `q`: schließen
+
+Eigene Einstellungen gehören nach `~/.config/noctra/nvim.lua`.
+
+## ai · KI-Agent
+
+`noctra ai setup` richtet Claude, OpenAI oder Mistral ein. Danach startet `ai` das Gespräch im Projekt.
+
+- Schreib einfach, was du brauchst: „Finde heraus, warum der Test fehlschlägt.“
+- Jede Änderung und jeder Befehl fragt nach. `/auto` lässt den Agenten selbstständig arbeiten, `/undo` nimmt Änderungen zurück.
+- `/remember Text` merkt sich etwas, `/memory` zeigt alles.
+- `/compact` fasst ein langes Gespräch zusammen, `/resume` setzt das letzte fort.
+- Jedes Gespräch wird gespeichert: `/sessions` zeigt alle, `/resume 2` öffnet, `/rename 2 Name` benennt um, `/delete 2` löscht.
+
+Gelesene Dateien gehen an den gewählten Anbieter. Dateien mit Geheimnissen sind gesperrt.
+
+## look · Aussehen und Sprache
+
+- `noctra theme` wechselt das Theme mit Vorschau, `noctra lang` die Sprache.
+- `noctra stack` richtet Programmiersprachen ein.
+- Eigene Zsh-Einstellungen gehören nach `~/.config/noctra/local.zsh`.
+
+## trouble · Wenn etwas nicht geht
+
+- `noctra doctor` prüft alles und nennt die Lösung.
+- Kästchen statt Symbolen? Wähle im Terminal die Schrift *JetBrainsMono Nerd Font*.
+- `noctra install` repariert die Einrichtung und lässt deine Einstellungen unberührt.
+- `noctra restore` spielt eine Sicherung zurück, `noctra uninstall` entfernt Noctra.

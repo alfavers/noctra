@@ -1,0 +1,5 @@
+# name repository commit
+fzf-tab Aloxaf/fzf-tab 24105b15714bfec37989ed5c5b6e60f572253019
+zsh-completions zsh-users/zsh-completions 28c5bdcaf81bb89e56d0df8267d822c3b8aed9e0
+zsh-autosuggestions zsh-users/zsh-autosuggestions 85919cd1ffa7d2d5412f6d3fe437ebdbeeec4fc5
+zsh-syntax-highlighting zsh-users/zsh-syntax-highlighting 018091c7374aaa1ff5dd352e9c180fbe3dcdab28

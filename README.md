@@ -1,0 +1,83 @@
+# Noctra
+
+Das Terminal für alle, die bauen: Zsh, kitty, tmux, Neovim, ein KI-Agent und über 30 Entwicklerwerkzeuge in einem Guss.
+Nutzt du lieber iTerm2, Ghostty, WezTerm oder Alacritty, bekommen sie dasselbe Theme.
+Ein Skript richtet alles ein. [English version](README.en.md)
+
+![Menü](docs/images/menu.png)
+
+## Installation
+
+```sh
+git clone https://github.com/alfavers/noctra.git && cd noctra && ./install.sh
+```
+
+Danach kitty öffnen. Voraussetzung ist Linux oder macOS mit `git` und `curl`. Alle Werkzeuge landen in deinem
+Home-Verzeichnis. Root wird nur für fehlende Systempakete und die Login-Shell gebraucht, und der Befehl wird vorher angezeigt.
+
+| Option | Wirkung |
+|---|---|
+| `--yes` | alle Fragen mit Ja beantworten |
+| `--lang de\|en\|fr\|es` | Sprache |
+| `--theme night\|aurora\|velvet\|ember\|dawn` | Theme |
+| `--stacks node,python,go` | Programmiersprachen: `node`, `python`, `go`, `rust`, `java`, `flutter`, `cloud` |
+| `--name Hadi` | Name in der Begrüßung |
+| `--no-desktop` | ohne kitty und Schrift, etwa für Server |
+
+## Bedienung
+
+`noctra` öffnet das Menü. Alles geht auch direkt:
+
+| Befehl | Zweck |
+|---|---|
+| `noctra ai` | KI-Agent im aktuellen Projekt |
+| `noctra project` oder `p` | Projekt wählen, tmux mit Editor, Shell und Lazygit öffnen |
+| `noctra theme` | Theme mit Live-Vorschau wechseln |
+| `noctra stack rust` | Programmiersprache hinzufügen |
+| `noctra commit` | Commit-Nachricht vorschlagen lassen |
+| `noctra keys` | Tastenkürzel |
+| `noctra doctor` | Installation prüfen |
+| `noctra update` | aktualisieren |
+| `noctra restore` | Sicherungen auflisten und zurückspielen |
+| `noctra uninstall` | aus deiner Konfiguration entfernen |
+
+Ausführlich steht alles im [Handbuch](docs/04-handbuch.md).
+
+![Editor, Diff, Lazygit und Dateimanager in einem Theme](docs/images/tools.png)
+
+![Night, Aurora, Velvet und Dawn](docs/images/themes.png)
+
+## KI-Agent
+
+`noctra ai setup` wählt Anbieter und Modell: **Claude**, **OpenAI**, **Mistral** oder deine vorhandene Anmeldung bei
+**Claude Code**. API-Schlüssel liegen im Schlüsselbund des Systems oder in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`
+und `MISTRAL_API_KEY`, nie in einer Datei von Noctra.
+
+![Agent](docs/images/agent.png)
+
+- Strg+Umschalt+I öffnet ihn als Seitenleiste. Er arbeitet weiter, wenn sie zu ist.
+- Er hat ein Gedächtnis, fasst lange Gespräche zusammen und setzt frühere fort.
+- Im Auto-Modus arbeitet er selbstständig. Seine Befehle laufen dann in einer Sandbox ohne Netz.
+- Der Agent liest nur im Projektordner. Dateien wie `.env` und private Schlüssel sind gesperrt.
+- Jede Änderung siehst du als Diff, jeden Befehl im Klartext. Beides braucht deine Zustimmung, außer im Auto-Modus.
+- Ein bestätigter Befehl läuft mit deinen Rechten und ist nicht auf den Projektordner beschränkt.
+- Gelesene Inhalte gehen an den gewählten Anbieter. Dort gelten dessen Bedingungen und Preise.
+- **Alt+A** macht aus Text in der Eingabezeile einen Befehl, ohne ihn auszuführen.
+
+## Eigene Anpassungen
+
+Noctra schreibt nur einen markierten Block an den Anfang deiner Dateien. Alles darunter gehört dir und hat Vorrang.
+Eigene Zsh-Einstellungen gehören nach `~/.config/noctra/local.zsh`. Hast du ein eigenes `~/.config/nvim`, bleibt es aktiv.
+
+## Entwicklung
+
+`just check` führt alle Prüfungen aus. `./install.sh --dev` benutzt den Checkout direkt.
+Eine neue Sprache ist eine Datei in `locales/`, ein neues Theme eine Datei in `themes/`; die Tests prüfen beides.
+
+Dokumente: [Handbuch](docs/04-handbuch.md) · [Änderungen](CHANGELOG.md)
+
+## Lizenz
+
+Copyright 2026 Hadi Mortazavi. Es gilt die [PolyForm Internal Use License 1.0.0](LICENSE.md): Du darfst Noctra benutzen und für
+dich oder deine Firma anpassen, aber nicht weitergeben, auch nicht verändert. Zusätzlich ist die private Nutzung zu denselben
+Bedingungen erlaubt. Der Quelltext ist einsehbar, Noctra ist aber keine Open-Source-Software.
