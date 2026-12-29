@@ -1,7 +1,7 @@
 # Noctra
 
 Das Terminal für alle, die bauen: Zsh, kitty, tmux, Neovim, ein KI-Agent und über 30 Entwicklerwerkzeuge in einem Guss.
-Nutzt du lieber iTerm2, Ghostty, WezTerm oder Alacritty, bekommen sie dasselbe Theme.
+Nutzt du lieber iTerm2, Ghostty, WezTerm, Alacritty oder Windows Terminal, bekommen sie dasselbe Theme.
 Ein Skript richtet alles ein. [English version](README.en.md)
 
 ![Menü](docs/images/menu.png)
@@ -12,7 +12,7 @@ Ein Skript richtet alles ein. [English version](README.en.md)
 git clone https://github.com/alfavers/noctra.git && cd noctra && ./install.sh
 ```
 
-Danach kitty öffnen. Voraussetzung ist Linux oder macOS mit `git` und `curl`. Alle Werkzeuge landen in deinem
+Danach kitty öffnen. Voraussetzung ist Linux, macOS oder [Windows mit WSL 2](docs/04-handbuch.md#windows-terminal-mit-wsl-2) (noch in Erprobung) mit `git` und `curl`. Alle Werkzeuge landen in deinem
 Home-Verzeichnis. Root wird nur für fehlende Systempakete und die Login-Shell gebraucht, und der Befehl wird vorher angezeigt.
 
 | Option | Wirkung |

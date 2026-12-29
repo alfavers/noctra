@@ -113,6 +113,7 @@ terminal_remove() {
     info "$(t terminal_leftover "$file" "$(_theme_path wezterm.lua)")"
   fi
   rm -f "$ITERM_FILE"
+  wsl_remove
 }
 
 # The colours are variables of the loaded theme.
@@ -210,6 +211,7 @@ config.keys = {
 return config
 EOF
 
+  if is_wsl; then wsl_render "$@"; fi
   if _iterm_there; then
     mkdir -p "$ITERM_DIR/DynamicProfiles"
     # iTerm2 reads the folder at once, so the file appears in one step. It ignores hidden files.
@@ -295,6 +297,7 @@ terminal_ready() { # name
     iTerm2) [ "${ITERM_PROFILE:-}" = Noctra ] || { [ -n "${TMUX:-}" ] && [ -f "$ITERM_FILE" ]; } ;;
     Ghostty) block_has "$(_ghostty_conf)" ;;
     WezTerm) grep -qF "$(_theme_path wezterm.lua)" "$(_wezterm_conf)" ;;
+    "Windows Terminal") wsl_ready ;;
     Alacritty) grep -qF "$(_theme_path alacritty.toml)" "$(_alacritty_conf)" ;;
   esac
 }

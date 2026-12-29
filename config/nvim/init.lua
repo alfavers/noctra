@@ -13,6 +13,24 @@ o.completeopt = { "menuone", "noselect", "fuzzy" }
 o.foldlevel = 99
 o.ruler = false
 vim.schedule(function() o.clipboard = "unnamedplus" end)
+if vim.env.WSL_DISTRO_NAME then
+  -- Copies through the terminal into Windows. Reading back would start a Windows program for every paste, so p uses
+  -- what was copied in the editor, and Ctrl+Shift+V of the terminal pastes from Windows.
+  local osc, last = require("vim.ui.clipboard.osc52"), { { "" }, "v" }
+  local function copy(register)
+    local send = osc.copy(register)
+    return function(lines, kind)
+      last = { lines, kind }
+      send(lines)
+    end
+  end
+  local function paste() return last end
+  vim.g.clipboard = {
+    name = "Windows Terminal",
+    copy = { ["+"] = copy("+"), ["*"] = copy("*") },
+    paste = { ["+"] = paste, ["*"] = paste },
+  }
+end
 vim.cmd.colorscheme("noctra")
 
 -- Follow `noctra theme` while the editor is open. A half written file is ignored until the next check.
@@ -221,7 +239,7 @@ map("<C-h>", "<C-w>h", "Left window")
 map("<C-j>", "<C-w>j", "Lower window")
 map("<C-k>", "<C-w>k", "Upper window")
 map("<C-l>", "<C-w>l", "Right window")
-vim.api.nvim_create_autocmd("TextYankPost", { callback = function() vim.hl.on_yank({ timeout = 150 }) end })
+vim.api.nvim_create_autocmd("TextYankPost", { callback = function() (vim.hl.hl_op or vim.hl.on_yank)({ timeout = 150 }) end })
 vim.api.nvim_create_autocmd("BufWritePre", { callback = function(ev)
   if vim.g.format_on_save and #vim.lsp.get_clients({ bufnr = ev.buf, method = "textDocument/formatting" }) > 0 then
     vim.lsp.buf.format({ bufnr = ev.buf, timeout_ms = 2000 })

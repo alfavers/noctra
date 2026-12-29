@@ -9,6 +9,7 @@ Rules that keep it safe:
 """
 import difflib
 import fnmatch
+import getpass
 import hashlib
 import http.client
 import json
@@ -590,10 +591,60 @@ PROVIDERS = {"claude": Claude, "openai": OpenAI, "mistral": Mistral}
 
 
 # ── API keys: environment or system keyring, never a file ────────────
+class WindowsKeys:
+    """In WSL there is no keyring. Windows encrypts the key for the Windows user (DPAPI) and only it can decrypt it."""
+
+    # Neither a parameter nor the output pipeline may hold the key: companies often log both.
+    ENCRYPT = ("$key = New-Object Security.SecureString; foreach ($char in [Console]::In.ReadLine().ToCharArray()) "
+               "{ $key.AppendChar($char) }; ConvertFrom-SecureString $key")
+    DECRYPT = ("[Console]::Out.Write([Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::"
+               "SecureStringToBSTR((ConvertTo-SecureString ([Console]::In.ReadLine())))))")
+
+    @staticmethod
+    def program():
+        if not os.environ.get("WSL_DISTRO_NAME"):
+            return None
+        return shutil.which("powershell.exe") or shutil.which("/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe")
+
+    @staticmethod
+    def file(provider):
+        return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "noctra" / "keys" / provider
+
+    @classmethod
+    def run(cls, script, text):
+        """The text goes through stdin, so it never shows up in a process list."""
+        script = "$ErrorActionPreference = 'Stop'; " + script
+        try:
+            result = subprocess.run([cls.program(), "-NoProfile", "-NonInteractive", "-Command", script],
+                                    input=text + "\n", capture_output=True, text=True, errors="replace", timeout=60, cwd="/")
+        except (OSError, subprocess.SubprocessError):
+            return ""
+        return result.stdout.strip() if result.returncode == 0 else ""
+
+    @classmethod
+    def load(cls, provider):
+        try:
+            return cls.run(cls.DECRYPT, cls.file(provider).read_text("ascii").strip())
+        except (OSError, ValueError):
+            return ""
+
+    @classmethod
+    def store(cls, provider):
+        key = getpass.getpass("  ").strip()
+        hidden = cls.run(cls.ENCRYPT, key) if key.isascii() and key else ""
+        if not hidden:
+            raise AgentError(t("ai_key_not_saved"))
+        write_private(cls.file(provider), hidden + "\n")
+        if cls.load(provider) != key:
+            raise AgentError(t("ai_key_not_saved"))
+
+
 def key_load(provider):
     key = os.environ.get(KEY_VARS[provider], "").strip()
     if key:
         return key
+    if WindowsKeys.program():
+        return WindowsKeys.load(provider)
     if platform.system() == "Darwin":
         command = ["security", "find-generic-password", "-s", "noctra", "-a", provider, "-w"]
     else:
@@ -606,6 +657,10 @@ def key_load(provider):
 
 def key_store(provider):
     """The keyring tools ask for the key themselves, so it never shows up in a process list."""
+    if WindowsKeys.program():
+        say("  " + t("ai_enter_key", provider))
+        WindowsKeys.store(provider)
+        return
     if platform.system() == "Darwin":
         command = ["security", "add-generic-password", "-U", "-s", "noctra", "-a", provider, "-w"]
     else:
@@ -618,6 +673,7 @@ def key_store(provider):
 
 
 def key_forget(provider):
+    WindowsKeys.file(provider).unlink(missing_ok=True)
     if platform.system() == "Darwin":
         command = ["security", "delete-generic-password", "-s", "noctra", "-a", provider]
     else:

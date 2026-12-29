@@ -12,7 +12,7 @@ One script sets everything up. [Deutsche Version](README.md)
 git clone https://github.com/alfavers/noctra.git && cd noctra && ./install.sh
 ```
 
-Then open kitty. You need Linux or macOS with `git` and `curl`. All tools go into your home directory. Root is only used
+Then open kitty. You need Linux, macOS or Windows with WSL 2 (run `install.ps1`, not tried on real Windows yet) with `git` and `curl`. All tools go into your home directory. Root is only used
 for missing system packages and the login shell, and the command is shown first. See `./install.sh --help` for options.
 
 ## Use

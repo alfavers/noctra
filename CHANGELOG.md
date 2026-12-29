@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.10.0 – 29.12.2026
+
+- Windows Terminal mit WSL 2: Profil, Farben und Schrift werden aus WSL eingerichtet, `install.ps1` startet alles von Windows aus
+- WSL: Neovim kopiert in die Zwischenablage von Windows, Windows verschlüsselt die API-Schlüssel der KI
+- Auf echtem Windows noch nicht geprüft. Der Auto-Modus der KI fragt in WSL deshalb weiter vor jedem Befehl
+- Neovim 0.13: kein Hinweis auf eine veraltete Funktion mehr beim Kopieren
+
 ## 1.9.0 – 29.12.2026
 
 - KI: Jedes Gespräch wird einzeln gespeichert, ein neues überschreibt das alte nicht mehr

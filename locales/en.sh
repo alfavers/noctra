@@ -225,3 +225,5 @@ MSG_ai_sessions_hint='/resume no. opens, /rename no. name renames, /delete no. d
 MSG_ai_session_renamed='Renamed: %s'
 MSG_ai_session_delete='Delete the conversation “%s” for good?'
 MSG_ai_session_deleted='Deleted: %s'
+MSG_wsl_no_windows='Windows cannot be reached from WSL or denies access, so the profile or font for Windows Terminal is missing.'
+MSG_wsl_done='Done. Restart Windows Terminal and open this in the list of profiles: %s. If the font is missing, sign out of Windows and in again.'

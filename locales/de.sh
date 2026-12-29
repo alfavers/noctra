@@ -225,3 +225,5 @@ MSG_ai_sessions_hint='/resume Nr. öffnet, /rename Nr. Name benennt um, /delete 
 MSG_ai_session_renamed='Umbenannt: %s'
 MSG_ai_session_delete='Gespräch „%s“ endgültig löschen?'
 MSG_ai_session_deleted='Gelöscht: %s'
+MSG_wsl_no_windows='Windows ist aus WSL nicht erreichbar oder verweigert den Zugriff. Profil oder Schrift für Windows Terminal fehlen deshalb.'
+MSG_wsl_done='Fertig. Starte Windows Terminal neu und öffne in der Profilliste: %s. Fehlt die Schrift, melde dich einmal bei Windows ab und wieder an.'

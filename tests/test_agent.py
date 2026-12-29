@@ -431,6 +431,38 @@ class Conversation(Base):
             memory.add("new", "user")
         self.assertEqual(file.read_bytes(), b"\xff")
 
+    def test_keys_in_wsl_are_encrypted_by_windows(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        folder = Path(temporary.name)
+        calls = folder / "calls"
+        program = folder / "powershell.exe"
+        program.write_text(f'''#!{sys.executable}
+import sys
+script, text = sys.argv[-1], sys.stdin.readline().strip()
+open({str(calls)!r}, "a").write(repr(sys.argv) + chr(10))
+print(bytes.fromhex(text).decode() if "PtrToString" in script else text.encode().hex(), end="\\r\\n")
+''')
+        program.chmod(0o700)
+        path = f"{folder}{os.pathsep}{os.environ['PATH']}"
+        with mock.patch.dict(os.environ, {"WSL_DISTRO_NAME": "Ubuntu", "PATH": path, "XDG_CONFIG_HOME": temporary.name}), mock.patch.object(agent.getpass, "getpass", return_value="my-key"):
+            os.environ.pop("ANTHROPIC_API_KEY", None)
+            self.assertEqual(agent.key_load("claude"), "")
+            agent.key_store("claude")
+            file = agent.WindowsKeys.file("claude")
+            self.assertEqual(agent.key_load("claude"), "my-key")
+            self.assertEqual(file.stat().st_mode & 0o077, 0)
+            self.assertNotIn("my-key", file.read_text() + calls.read_text())
+            self.assertNotIn('"', agent.WindowsKeys.ENCRYPT + agent.WindowsKeys.DECRYPT)
+            # Not tested on Windows yet, so commands keep asking.
+            self.assertFalse(agent.box_works(self.root))
+            agent.key_forget("claude")
+            self.assertEqual((file.exists(), agent.key_load("claude")), (False, ""))
+            program.write_text("#!/bin/sh\nexit 1\n")
+            with self.assertRaises(agent.AgentError):
+                agent.key_store("claude")
+            self.assertFalse(file.exists())
+
     def test_conversations_can_be_listed_renamed_and_deleted(self):
         provider, session = self.talk("claude"), agent.Session(self.root)
         run = lambda line: agent.command(line, provider, self.space, session)

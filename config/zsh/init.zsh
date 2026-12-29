@@ -6,6 +6,8 @@ export NOCTRA_HOME=${${(%):-%x}:A:h:h:h}
 typeset -g _noctra_cache=${XDG_CACHE_HOME:-$HOME/.cache}/noctra
 typeset -g _noctra_plugins=${XDG_DATA_HOME:-$HOME/.local/share}/noctra-plugins
 typeset -U path fpath
+# Windows Terminal reads new colours only when it starts.
+[[ -t 1 && -n $WT_SESSION && -z $TMUX && -r $_noctra_cache/theme/colours ]] && print -rn -- "$(<$_noctra_cache/theme/colours)"
 path=($HOME/.local/bin $path)
 [[ -d $_noctra_cache/init ]] || mkdir -p $_noctra_cache/init
 

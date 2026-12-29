@@ -87,10 +87,31 @@ Noctra richtet jedes dieser Terminals ein, das es bei `noctra install` findet. S
 | iTerm2 | einmal in den Einstellungen unter Profiles das Profil **Noctra** wählen, deine Profile bleiben unverändert |
 | Ghostty | Konfiguration neu laden: Strg+Umschalt+, auf Linux, Cmd+Umschalt+, auf macOS. Das gilt auch nach einem Theme-Wechsel |
 | WezTerm, Alacritty | nichts zu tun, Theme-Wechsel wirken sofort |
+| Windows Terminal | neu starten und in der Profilliste **Noctra (Ubuntu)** öffnen, siehe unten |
 
 Hast du für WezTerm oder in Alacritty den Abschnitt `[general]` schon selbst angelegt, zeigt die Einrichtung die Zeile, die du
 ergänzen musst. Eine alte `alacritty.yml` wandelst du vorher mit `alacritty migrate` um. In diesen Terminals öffnet Strg+Umschalt+I die KI in tmux als Seitenleiste, sonst im ganzen Fenster.
 iTerm2 ist noch nicht auf einem Mac geprüft.
+
+### Windows Terminal mit WSL 2
+
+Noctra läuft in WSL. Fehlt es noch, öffne PowerShell als Administrator, führe `wsl --install -d Ubuntu` aus und starte Windows neu.
+Danach in PowerShell, ohne Administratorrechte:
+
+```powershell
+irm https://raw.githubusercontent.com/alfavers/noctra/main/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+Die erste Zeile lädt nur das Skript, du kannst es vorher lesen. `Bypass` gilt nur für diesen einen Aufruf. Bist du schon in WSL, reicht dort die normale Installation.
+
+- **Schrift:** Fehlt sie nach dem Neustart von Windows Terminal, melde dich einmal bei Windows ab und wieder an.
+- **KI-Seitenleiste:** in tmux Strg+A, dann a. Strg+Umschalt+I kann eine Erweiterung in Windows Terminal nicht belegen.
+- **Zwischenablage:** `y` in Neovim kopiert nach Windows, Strg+Umschalt+V fügt aus Windows ein.
+- **API-Schlüssel:** Windows verschlüsselt sie für deinen Windows-Benutzer. Sie liegen in `~/.config/noctra/keys`.
+- **Auto-Modus:** Befehle fragen in WSL weiterhin, die Sandbox ist dort noch nicht freigegeben.
+
+Dieser Weg ist noch nicht auf einem echten Windows-Rechner geprüft.
 
 ## KI
 

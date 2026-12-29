@@ -62,7 +62,7 @@ EOF
   check "$(t doctor_font)" "noctra install" _font_there
   tool=$(terminal_name)
   case $tool in
-    kitty | iTerm2 | Ghostty | WezTerm | Alacritty) check "$(t doctor_terminal "$tool")" "$(t doctor_terminal_hint)" terminal_ready "$tool" ;;
+    kitty | iTerm2 | Ghostty | WezTerm | Alacritty | "Windows Terminal") check "$(t doctor_terminal "$tool")" "$(t doctor_terminal_hint)" terminal_ready "$tool" ;;
     ?*) info "Terminal: $tool" ;;
   esac
   step "$(t doctor_shell)"

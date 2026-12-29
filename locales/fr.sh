@@ -225,3 +225,5 @@ MSG_ai_sessions_hint='/resume n° ouvre, /rename n° nom renomme, /delete n° su
 MSG_ai_session_renamed='Renommée : %s'
 MSG_ai_session_delete='Supprimer définitivement la conversation « %s » ?'
 MSG_ai_session_deleted='Supprimée : %s'
+MSG_wsl_no_windows='Windows est inaccessible depuis WSL ou refuse l’accès : le profil ou la police de Windows Terminal manque.'
+MSG_wsl_done='Terminé. Redémarrez Windows Terminal et ouvrez dans la liste des profils : %s. Si la police manque, déconnectez-vous de Windows puis reconnectez-vous.'

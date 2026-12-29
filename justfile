@@ -1,4 +1,4 @@
-sources := "bin/noctra install.sh ci/run.sh lib/*.sh locales/*.sh themes/*.sh"
+sources := "bin/noctra install.sh ci/*.sh lib/*.sh locales/*.sh themes/*.sh"
 
 # Run every check
 check: lint test

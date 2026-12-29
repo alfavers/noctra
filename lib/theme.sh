@@ -298,6 +298,7 @@ EOF
 
 # Running programs pick up the new colours without a restart.
 theme_reload() {
+  wsl_recolor
   if has tmux && tmux info >/dev/null 2>&1; then
     tmux source-file "$THEME_DIR/tmux.conf" || true
   fi

@@ -225,3 +225,5 @@ MSG_ai_sessions_hint='/resume n.º abre, /rename n.º nombre renombra, /delete n
 MSG_ai_session_renamed='Renombrada: %s'
 MSG_ai_session_delete='¿Eliminar definitivamente la conversación «%s»?'
 MSG_ai_session_deleted='Eliminada: %s'
+MSG_wsl_no_windows='No se puede acceder a Windows desde WSL o deniega el acceso: falta el perfil o la fuente de Windows Terminal.'
+MSG_wsl_done='Listo. Reinicia Windows Terminal y abre en la lista de perfiles: %s. Si falta la fuente, cierra la sesión de Windows y vuelve a entrar.'

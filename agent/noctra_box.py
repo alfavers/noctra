@@ -290,7 +290,8 @@ class Box:
         """Raises Unsafe where the sandbox is not possible."""
         home = Path.home().resolve()
         bwrap = shutil.which("bwrap", path=outside_path(self.root))
-        if not bwrap or inside(home, self.root):
+        # From WSL programs reach Windows, and whether the sandbox closes every such way has not been tested there.
+        if not bwrap or inside(home, self.root) or os.environ.get("WSL_DISTRO_NAME"):
             raise Unsafe
         cache = Path(os.environ.get("XDG_CACHE_HOME") or home / ".cache").resolve() / "noctra"
         if inside(cache, self.root):

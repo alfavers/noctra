@@ -150,7 +150,11 @@ cmd_install() {
     try "$(t step_plugins)" tools_plugins
     if [ "$desktop" = 1 ]; then
       try "$(t step_font)" tools_font
-      try "$(t step_kitty)" tools_kitty
+      if is_wsl; then
+        try "Windows Terminal" wsl_font
+      else
+        try "$(t step_kitty)" tools_kitty
+      fi
     fi
   fi
   try "$(t step_theme)" step_theme
@@ -167,7 +171,7 @@ cmd_install() {
     err "$(t install_failed "$FAILED")"
     return 1
   fi
-  ok "$(t install_done)"
+  if is_wsl && wsl_ready; then ok "$(t wsl_done "Noctra ($WSL_DISTRO_NAME)")"; else ok "$(t install_done)"; fi
 }
 
 cmd_update() {
