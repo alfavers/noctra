@@ -76,8 +76,10 @@ X
 
 @test "the font is copied and registered for the user" {
   windows
-  mkdir -p "$HOME/.local/share/fonts/noctra"
-  for style in Regular Bold Italic BoldItalic; do echo $style >"$HOME/.local/share/fonts/noctra/JetBrainsMonoNerdFont-$style.ttf"; done
+  fonts=$HOME/.local/share/fonts/noctra
+  [ "$(uname -s)" != Darwin ] || fonts=$HOME/Library/Fonts/noctra
+  mkdir -p "$fonts"
+  for style in Regular Bold Italic BoldItalic; do echo $style >"$fonts/JetBrainsMonoNerdFont-$style.ttf"; done
   # shellcheck disable=SC2016
   for i in 1 2; do bash -euc 'NOCTRA_HOME=$1; for l in env i18n ui theme terminals wsl tools; do . "$1/lib/$l.sh"; done; i18n_load; wsl_font' - "$ROOT"; done
   [ "$(ls "$DATA/Microsoft/Windows/Fonts" | wc -l)" -eq 4 ]

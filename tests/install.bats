@@ -172,7 +172,66 @@ seed() {
   done
   PATH=$HOME/bin run "$HOME/bin/bash" "$ROOT/bin/noctra" doctor
   [ "$status" -eq 1 ]
-  [[ $output == *"✗ lazygit"* && $output == *"✓ git"* && $output == *"~/.zshrc"* ]]
+  [[ $output == *"✗ lazygit"* && $output == *"✓ git"* && $output == *"~/.zshrc"* && $output == *"✗ btop"* ]]
+  # There is no build of btop for macOS, so it is only a hint there.
+  rm "$HOME/bin/uname"
+  printf '#!/bin/sh\n[ "$1" = -r ] && echo 27.0.0 || echo Darwin\n' >"$HOME/bin/uname"
+  chmod +x "$HOME/bin/uname"
+  PATH=$HOME/bin run "$HOME/bin/bash" "$ROOT/bin/noctra" doctor
+  [[ $output != *"✗ btop"* && $output == *"brew install btop"* && $output == *"✗ lazygit"* ]]
+}
+
+@test "doctor: options that need a terminal are no message, real messages are" {
+  command -v zsh >/dev/null || skip "zsh missing"
+  noctra install --config-only --lang en
+  # Like the start script of fzf, and a session without any terminal like a service.
+  echo 'eval "setopt zle"' >>"$HOME/.zshrc"
+  # A question, something for the terminal itself, and a tmux that starts on its own.
+  printf '%s\n' 'read answer' 'read answer </dev/tty' 'stty -ixon' "printf '\\e[5 q' >/dev/tty" '[[ -n $TMUX ]] || { echo tmux; }' >>"$HOME/.zshrc"
+  run python3 -c 'import os, subprocess, sys; os.setsid() if os.getpid() != os.getsid(0) else 0; sys.exit(subprocess.run(sys.argv[1:], stdin=subprocess.DEVNULL).returncode)' "$ROOT/bin/noctra" doctor
+  [[ $output == *'✓ Zsh starts'* ]]
+  echo 'echo trouble' >>"$HOME/.zshrc"
+  run noctra doctor
+  [[ $output == *'✗ Zsh starts'* ]]
+}
+
+@test "doctor names another shell in tmux, but it is no error" {
+  command -v tmux >/dev/null || skip "tmux missing"
+  noctra install --config-only --lang en
+  tmux -f /dev/null new-session -d 'sleep 60' 3>&-
+  tmux set -g default-shell /bin/sh
+  run noctra doctor
+  bad=$(grep -c '✗' <<<"$output") || true
+  [[ $output == *'tmux starts sh instead of Zsh'*'set -g default-shell '*zsh* ]]
+  # A command of its own wins over the shell.
+  tmux set -g default-command zsh
+  run noctra doctor
+  [[ $output != *'tmux starts'* ]]
+  tmux set -g default-command ''
+  tmux set -g default-shell "$(command -v zsh)"
+  run noctra doctor
+  tmux kill-server
+  [[ $output != *'tmux starts'* ]]
+  [ "$(grep -c '✗' <<<"$output")" = "$bad" ]
+}
+
+@test "every command explains itself, and menu is a word for the menu" {
+  for command in $(. "$ROOT/lib/env.sh"; echo $NOCTRA_COMMANDS); do
+    run noctra "$command" --help
+    [ "$status" -eq 0 ] || { echo "$command: $output"; return 1; }
+    [ -n "$output" ]
+  done
+  run noctra menu </dev/null
+  [[ $output != *menu* ]]
+}
+
+@test "on macOS nothing asks for a build of btop that does not exist" {
+  python3 - "$ROOT/config/mise/core.toml" <<'P'
+import sys
+try: import tomllib
+except ImportError: sys.exit(0)
+assert tomllib.load(open(sys.argv[1], "rb"))["tools"]["btop"]["os"] == ["linux"]
+P
 }
 
 @test "the menu shows a name and a version for every tool of every stack" {

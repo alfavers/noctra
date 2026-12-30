@@ -244,8 +244,16 @@ EOF
       tmux -L light -f /dev/null new-session -d -s "$lang$width" -x "$width" -y 32 \
         "env -u TMUX -u NOCTRA_WELCOME -u SSH_CONNECTION -u NVIM SHLVL=1 TERM=xterm-256color zsh -d -i" 3>&-
     done
-    # The next language must not change the files while these shells start.
-    sleep 2.5
+    # The next language must not change the files while these shells start. A busy computer needs longer.
+    for _ in $(seq 100); do
+      ready=0
+      for width in 64 70 79 88 97 130; do
+        [[ $(tmux -L light capture-pane -p -t "=$lang$width:" | sed -n '10,$p') != *^R*[%❯]* ]] || ready=$((ready + 1))
+      done
+      [ "$ready" -lt 6 ] || break
+      sleep 0.1
+    done
+    sleep 1.5
     for width in 64 70 79 88 97 130; do
       echo "$lang $width"
       run tmux -L light capture-pane -p -t "=$lang$width:"

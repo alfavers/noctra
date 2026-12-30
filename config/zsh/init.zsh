@@ -11,8 +11,24 @@ typeset -g _noctra_plugins=${XDG_DATA_HOME:-$HOME/.local/share}/noctra-plugins
 typeset -U path fpath
 # Terminal.app shows all colours from macOS 26 on, but does not say so.
 [[ $TERM_PROGRAM == Apple_Terminal && $OSTYPE == darwin* && ${${OSTYPE#darwin}%%.*} -ge 25 ]] && export COLORTERM=truecolor
-# Windows Terminal reads new colours only when it starts.
-_noctra_colours() { [[ -t 1 && -n $WT_SESSION && -z $TMUX && -r $_noctra_cache/theme/colours ]] && print -rn -- "$(<$_noctra_cache/theme/colours)" }
+# Windows Terminal reads new colours only when it starts, Ghostty only on request.
+_noctra_colours() {
+  local file own
+  [[ -t 1 && -z $TMUX ]] || return 0
+  [[ -z $WT_SESSION ]] || file=$_noctra_cache/theme/colours
+  # Not in programs that inherit TERM_PROGRAM, and not over colours of the user. The same check is in lib/terminals.sh.
+  if [[ $TERM_PROGRAM.$TERM == ghostty.xterm-ghostty && -z $ZELLIJ ]]; then
+    file=$_noctra_cache/theme/ghostty.osc
+    for own in {${XDG_CONFIG_HOME:-$HOME/.config}/ghostty,$HOME/Library/Application\ Support/com.mitchellh.ghostty}/config{,.ghostty}; do
+      [[ -r $own ]] || continue
+      # The last line may have no end.
+      while read -r own || [[ -n $own ]]; do
+        [[ $own != *$_noctra_cache/theme/ghostty.conf* && $own =~ '^(theme|background|foreground|cursor-color|palette|config-file)[[:space:]]*=' ]] && return 0
+      done <$own
+    done
+  fi
+  [[ -z $file || ! -r $file ]] || print -rn -- "$(<$file)"
+}
 _noctra_colours
 path=($HOME/.local/bin $path)
 [[ -d $_noctra_cache/init ]] || mkdir -p $_noctra_cache/init

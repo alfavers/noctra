@@ -1,5 +1,18 @@
 # Änderungen
 
+## 1.20.1 – 30.12.2026
+
+Der erste Test auf einem echten Mac (macOS 27, Apple Silicon):
+
+- Behoben: Die Installation unter macOS endete mit einem Fehler, weil es btop dort nicht als fertiges Programm gibt. Noctra nennt jetzt `brew install btop`
+- Behoben: Das Profil für iTerm2 startete die Shell aus dem eigenen Standardprofil, zum Beispiel fish, und dessen Starttext. Jetzt startet es immer Zsh mit der Begrüßung
+- Offene Tabs in Ghostty folgen dem Theme bei der nächsten Eingabezeile, außer in tmux oder mit eigenen Farben
+- Behoben: `noctra doctor` meldete ohne Terminal einen Fehler beim Start von Zsh, der in keinem Fenster auftritt
+- `noctra doctor` erkennt ein altes Profil für iTerm2 und nennt es, wenn tmux eine andere Shell als Zsh startet
+- Behoben: Nach der Deinstallation blieb ein leerer Ordner von iTerm2 zurück
+- Ohne ripgrep sagt der KI-Agent, wie man es nachinstalliert
+- `noctra menu` öffnet das Menü, und `--help` erklärt jeden Befehl
+
 ## 1.20.0 – 30.12.2026
 
 - Neue Sprachen: Italienisch, Portugiesisch und Türkisch, für Oberfläche, Handbuch und Anleitung

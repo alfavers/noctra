@@ -13,6 +13,16 @@ esac
 S
   printf '#!/bin/sh\necho "$*" >>"$HOME/fake/calls"\n' >"$HOME/fake/systemctl"
   printf '#!/bin/sh\nexit 1\n' >"$HOME/fake/gsettings"
+  # The same answers from macOS.
+  cat >"$HOME/fake/defaults" <<'S'
+#!/bin/sh
+case $1.$3 in
+  read.AppleInterfaceStyle) [ "$(cat "$HOME/fake/color-scheme")" = 1 ] && echo Dark ;;
+  read.increaseContrast) cat "$HOME/fake/contrast" ;;
+  *) exit 1 ;;
+esac
+S
+  cp "$HOME/fake/systemctl" "$HOME/fake/launchctl"
   chmod +x "$HOME"/fake/*
   export PATH=$HOME/fake:$PATH NOCTRA_SETTINGS_TEST=1
   unset WSL_DISTRO_NAME
@@ -20,10 +30,15 @@ S
   echo "$1" >"$HOME/fake/color-scheme"
 }
 
+mac() {
+  desktop "$1"
+  printf '#!/bin/sh\n[ "$1" = -r ] && echo 25.1.0 || echo Darwin\n' >"$HOME/fake/uname"
+  chmod +x "$HOME/fake/uname"
+}
+
 shown() { sed -n 's/^theme=//p' "$HOME/.config/noctra/settings.conf"; }
 
 @test "auto follows the system, with the themes the user chose" {
-  [ "$(uname)" = Linux ] || skip
   desktop 1
   noctra theme ember
   noctra theme auto
@@ -33,7 +48,8 @@ shown() { sed -n 's/^theme=//p' "$HOME/.config/noctra/settings.conf"; }
   [ "$(shown)" = dawn ]
   grep -q 'kind = "light"' "$HOME/.cache/noctra/theme/palette.lua"
   echo 1 >"$HOME/fake/color-scheme"
-  noctra _look watch
+  # launchd starts Noctra for every change, Linux has a service that waits for them.
+  if [ "$(uname)" = Linux ]; then noctra _look watch; else noctra _look; fi
   [ "$(shown)" = ember ]
   noctra theme auto contrast-light velvet
   [ "$(shown)" = velvet ]
@@ -43,7 +59,6 @@ shown() { sed -n 's/^theme=//p' "$HOME/.config/noctra/settings.conf"; }
 }
 
 @test "the wish for more contrast wins over the chosen themes" {
-  [ "$(uname)" = Linux ] || skip
   desktop 1
   noctra theme auto
   echo 1 >"$HOME/fake/contrast"
@@ -73,6 +88,35 @@ shown() { sed -n 's/^theme=//p' "$HOME/.config/noctra/settings.conf"; }
   noctra theme auto
   noctra uninstall --yes
   [ ! -e "$unit" ]
+}
+
+@test "macOS: launchd watches the settings until a fixed theme is chosen" {
+  mac 1
+  export XDG_CACHE_HOME="$HOME/other & more"
+  noctra theme auto
+  [ "$(shown)" = night ]
+  agent=$HOME/Library/LaunchAgents/io.github.alfavers.noctra.look.plist
+  grep -q "^bootstrap gui/$(id -u) $agent" "$HOME/fake/calls"
+  python3 - "$agent" "$ROOT" "$XDG_CACHE_HOME" "$HOME" <<'P'
+import plistlib, sys
+data, (root, cache, home) = plistlib.load(open(sys.argv[1], "rb")), sys.argv[2:]
+assert data["ProgramArguments"] == ["/bin/bash", root + "/bin/noctra", "_look"], data
+assert data["EnvironmentVariables"]["XDG_CACHE_HOME"] == cache, data
+assert home + "/Library/Preferences/.GlobalPreferences.plist" in data["WatchPaths"], data
+P
+  : >"$HOME/fake/calls"
+  noctra theme aurora
+  [ ! -e "$agent" ]
+  grep -q "^bootout gui/$(id -u) $agent" "$HOME/fake/calls"
+}
+
+@test "macOS: a refused service is not left behind, new shells look themselves" {
+  mac 2
+  printf '#!/bin/sh\nexit 5\n' >"$HOME/fake/launchctl"
+  noctra theme auto
+  [ "$(shown)" = dawn ]
+  [ ! -e "$HOME/Library/LaunchAgents/io.github.alfavers.noctra.look.plist" ]
+  grep -qx _noctra_look=1 "$HOME/.cache/noctra/theme/theme.zsh"
 }
 
 @test "a system that says nothing changes nothing" {
@@ -105,7 +149,6 @@ shown() { sed -n 's/^theme=//p' "$HOME/.config/noctra/settings.conf"; }
 }
 
 @test "changes at the same time end with one complete theme" {
-  [ "$(uname)" = Linux ] || skip
   desktop 1
   noctra theme auto dawn velvet
   for i in 1 2 3 4; do
@@ -125,7 +168,6 @@ shown() { sed -n 's/^theme=//p' "$HOME/.config/noctra/settings.conf"; }
 }
 
 @test "an interrupted change is made up for, a lock left behind does not block" {
-  [ "$(uname)" = Linux ] || skip
   desktop 1
   noctra theme auto dawn velvet
   rm "$HOME/.cache/noctra/theme/name"

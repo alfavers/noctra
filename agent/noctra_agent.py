@@ -853,11 +853,17 @@ class Workspace:
         elif answer not in YES:
             raise Denied
 
+    def ripgrep(self, arguments):
+        try:
+            return subprocess.run(["rg", *arguments], capture_output=True, text=True, errors="replace", cwd=self.root,
+                                  env=clean_env(), timeout=60)
+        except FileNotFoundError:
+            raise ValueError("ripgrep (rg) is not installed, the user can get it with: noctra install --tools") from None
+
     # Each tool returns text for the model.
     def list_files(self, path):
         folder = self.resolve(path)
-        found = subprocess.run(["rg", "--files", "--hidden", "--glob=!.git", "--sort=path", str(folder)],
-                               capture_output=True, text=True, errors="replace", cwd=self.root, env=clean_env())
+        found = self.ripgrep(["--files", "--hidden", "--glob=!.git", "--sort=path", str(folder)])
         names = [os.path.relpath(line, self.root) for line in found.stdout.splitlines()]
         return shorten("\n".join(names) or "(no files)")
 
@@ -877,11 +883,10 @@ class Workspace:
 
     def search(self, pattern, path):
         target = self.resolve(path)
-        command = ["rg", "--line-number", "--no-heading", "--color=never", "--hidden", "--max-columns=300",
+        command = ["--line-number", "--no-heading", "--color=never", "--hidden", "--max-columns=300",
                    "--max-count=50", "--iglob=!.git"]
         command += [f"--iglob=!{p}" for p in SECRET_FILES]
-        found = subprocess.run(command + ["--regexp", pattern, "--", os.path.relpath(target, self.root)],
-                               capture_output=True, text=True, errors="replace", cwd=self.root, env=clean_env(), timeout=60)
+        found = self.ripgrep(command + ["--regexp", pattern, "--", os.path.relpath(target, self.root)])
         if found.returncode > 1:
             raise ValueError(found.stderr.strip()[:500])
         return shorten(found.stdout or "(no matches)")

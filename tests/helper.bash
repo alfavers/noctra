@@ -2,7 +2,7 @@
 # Started from a terminal with Noctra, the tests must not see its settings.
 clean_env() {
   local name
-  for name in $(compgen -e | grep -E '^(_*MISE|NOCTRA|STARSHIP|LG_|FZF_|ATUIN_|BAT_|YAZI_|RIPGREP_|PTYXIS_)'); do unset "$name"; done
+  for name in $(compgen -e | grep -E '^(_*MISE|NOCTRA|STARSHIP|LG_|FZF_|ATUIN_|BAT_|YAZI_|RIPGREP_|PTYXIS_|TERM_PROGRAM|LC_TERMINAL|ITERM_|KITTY_|ALACRITTY_|GNOME_TERMINAL_|WT_|TMUX)'); do unset "$name"; done
 }
 
 # Every test runs in its own empty home directory.
@@ -13,6 +13,7 @@ setup() {
   mkdir -p "$HOME"
   export HOME ROOT LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8 NOCTRA_YES=1
   export DBUS_SESSION_BUS_ADDRESS=disabled: # never the keyring or the settings of the real user
+  export TMUX_TMPDIR=$HOME                  # nor the tmux
   unset NOCTRA_SETTINGS_TEST XDG_CONFIG_HOME XDG_STATE_HOME XDG_CACHE_HOME XDG_DATA_HOME ZDOTDIR LC_MESSAGES
   cd "$HOME" || return 1
 }

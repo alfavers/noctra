@@ -216,7 +216,7 @@ Noctra, `noctra install` sırasında bulduğu bu terminallerin her birini ayarla
 |---|---|
 | kitty | yapılacak bir şey yok |
 | iTerm2 | kurulum **Noctra** profilini varsayılan olarak önerir, sonradan bunu `noctra doctor --fix` yapar. Ardından iTerm2’yi yeniden başlatın. Profilleriniz olduğu gibi kalır |
-| Ghostty | yapılandırmayı yeniden yükleyin: Linux’ta Ctrl+Shift+, tuşları, macOS’ta Cmd+Shift+, tuşları. Aynısı tema değişikliğinden sonra da geçerlidir |
+| Ghostty | açık sekmeler temaya bir sonraki komut satırında uyar; tmux içinde veya kendi renkleriniz varsa uymaz. O durumda yapılandırmayı yeniden yükleyin: Linux’ta Ctrl+Shift+, tuşları, macOS’ta Cmd+Shift+, tuşları |
 | WezTerm, Alacritty | yapılacak bir şey yok, tema değişiklikleri hemen etkili olur |
 | GNOME Terminal | kurulum **Noctra** profilini varsayılan yapmayı önerir, sonradan bunu `noctra doctor --fix` yapar. Tema değişiklikleri hemen etkili olur |
 | Ptyxis (Fedora), Flatpak sürümü hariç | GNOME Terminal gibi, Noctra ayrıca fontu da değiştirir. Font, Ptyxis’te tüm profiller için geçerlidir |
@@ -229,7 +229,7 @@ Noctra, `noctra install` sırasında bulduğu bu terminallerin her birini ayarla
 WezTerm için kendi yapılandırmanız veya Alacritty’de kendi `[general]` bölümünüz zaten varsa kurulum, eklemeniz gereken satırı
 gösterir. Eski bir `alacritty.yml` dosyasını önce `alacritty migrate` ile dönüştürün. Bu terminallerde Ctrl+Shift+I AI’yı yan panel olarak, 110 sütundan dar pencerelerde ise tüm pencerede açar.
 Foot ikisini de tanır; diğer Linux terminallerinde ve Windows Terminal’de Alt+I, macOS Terminal’de `noctra ai side` kullanın. tmux dışında Noctra bunun için shell ile birlikte sona eren bir tmux oturumu açar.
-iTerm2 ve macOS Terminal henüz bir Mac üzerinde test edilmedi.
+Mac üzerinde iTerm2, Ghostty, WezTerm, kitty ve Terminal, macOS 27 ve Apple Silicon ile test edildi.
 
 ### WSL 2 ile Windows Terminal
 

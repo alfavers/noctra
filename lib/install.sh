@@ -76,7 +76,8 @@ step_config() { rm -rf "$NOCTRA_CACHE/init" && config_links && config_blocks; }
 
 # Loads the editor plugins now instead of at the first start.
 step_editor() {
-  (cd "$HOME" && NVIM_APPNAME=noctra-nvim mise exec -- nvim --headless +NoctraParsers +qa) && ok Neovim
+  # A tool that could not be installed is not tried again here: the editor works without it.
+  (cd "$HOME" && MISE_EXEC_AUTO_INSTALL=false NVIM_APPNAME=noctra-nvim mise exec -- nvim --headless +NoctraParsers +qa) && ok Neovim
 }
 
 cmd_install() {

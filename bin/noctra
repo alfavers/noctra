@@ -30,6 +30,18 @@ usage() {
 main() {
   local cmd=${1:-hub}
   [ $# -eq 0 ] || shift
+  case $cmd:${1:-} in
+    # These have a help of their own.
+    install:* | ssh:* | container:* | sync:*) ;;
+    *:-h | *:--help)
+      # shellcheck disable=SC2086
+      if printf '%s\n' $NOCTRA_COMMANDS | in_list "$cmd"; then
+        printf '%snoctra %s%s  %s\n' "$C_ACCENT" "$cmd" "$C_RESET" "$(t "help_$cmd")"
+        [ "$cmd" != ai ] || guide_show ai
+        return 0
+      fi
+      ;;
+  esac
   case $cmd in
     install) cmd_install "$@" ;;
     update) cmd_update "$@" ;;
@@ -48,7 +60,7 @@ main() {
     ai) cmd_ai "$@" ;;
     commit) cmd_commit ;;
     bench) cmd_bench ;;
-    hub) cmd_hub ;;
+    hub | menu) cmd_hub ;;
     _side) ai_side "$@" ;;
     _command) ai_once command ;;
     _card) hub_card "$1" ;;

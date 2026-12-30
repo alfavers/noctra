@@ -266,6 +266,7 @@ MSG_terminal_active='%s artık Noctra kullanıyor. Yeni bir sekme açın, açık
 MSG_doctor_default='%s yeni sekmeleri Noctra ve uygun fontla açıyor'
 MSG_doctor_ask='Şimdi onarılsın mı? Noctra yukarıdaki komutları çalıştırır'
 MSG_doctor_fixing='Onarılıyor'
+MSG_doctor_tmux='tmux, Zsh yerine %s başlatıyor, bu yüzden Noctra orada yok. Değiştirmek için %s dosyasına: %s'
 MSG_terminal_failed='%s: geçiş yapılamadı. Ayarlarda Noctra profilini varsayılan olarak seçin'
 MSG_terminal_restart='%s yeniden başlatıldıktan sonra tüm pencereleri Noctra ile açar'
 MSG_terminal_font='%s Noctra kullanıyor, ancak simgeleri içeren font eksik. noctra install --desktop bu fontu kurar'

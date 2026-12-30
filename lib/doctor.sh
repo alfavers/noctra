@@ -25,7 +25,24 @@ check() { # label hint command...
 
 _login_is_zsh() { [ "$(basename "$(login_shell)")" = zsh ]; }
 _utf8() { [ "$(locale charmap 2>/dev/null)" = UTF-8 ]; }
-_zsh_starts() { [ -z "$(zsh -ic exit 2>&1 </dev/null)" ]; }
+# With a terminal of its own: without one, zsh complains about options like zle that are fine in every window. Questions
+# get Ctrl+D as their answer, what goes to the terminal itself is no message, and nobody wants a new tmux from this.
+_zsh_starts() {
+  local file status=1
+  file=$(mktemp) || return 1
+  # shellcheck disable=SC2016
+  TMUX=${TMUX:-none} zsh -fc 'zmodload zsh/zpty || exit 1
+    zpty -b Z "zsh -ic exit >${(q)1} 2>&1"
+    repeat 300; do
+      zpty -n -w Z "${(#):-4}" 2>/dev/null
+      while zpty -r Z line; do :; done 2>/dev/null
+      zpty -t Z 2>/dev/null || exit 0
+      sleep 0.05
+    done
+    zpty -d Z; exit 1' - "$file" && [ ! -s "$file" ] && status=0
+  rm -f "$file"
+  return "$status"
+}
 # An identity per folder (includeIf) or for the whole computer counts as well.
 _git_identity() {
   { git config --includes user.name && git config --includes user.email; } ||
@@ -80,7 +97,10 @@ cmd_doctor() { # [--fix]
     fi
   done
   echo
-  for tool in $missing; do check "$tool" "noctra install" has "$tool"; done
+  for tool in $missing; do
+    # Noctra cannot install it there, and everything else works without it.
+    if [ "$OS-$tool" = macos-btop ]; then info "btop: brew install btop"; else check "$tool" "noctra install" has "$tool"; fi
+  done
   check "mise config" "mise ls" mise ls
   step "$(t doctor_config)"
   while IFS= read -r file; do
@@ -123,6 +143,14 @@ EOF
   _login_is_zsh || DOCTOR_LOGIN=1
   check "$(t doctor_login)" "noctra doctor --fix" _login_is_zsh
   check "$(t doctor_utf8)" "locale" _utf8
+  # The choice of the user, so it is only named.
+  tool=$(tmux show-options -gv default-shell 2>/dev/null) || tool=
+  # With a command of its own, tmux does not use this shell.
+  [ -z "$(tmux show-options -gv default-command 2>/dev/null)" ] || tool=
+  case $tool in
+    '' | */zsh) ;;
+    *) info "$(t doctor_tmux "${tool##*/}" "$(_tmux_conf)" "set -g default-shell $(command -v zsh)")" ;;
+  esac
   echo
   [ "$DOCTOR_BAD" -eq 0 ] || err "$(t doctor_bad "$DOCTOR_BAD")"
   if [ "$fix" != --again ] && [ "$DOCTOR_INSTALL$DOCTOR_TERMINAL$DOCTOR_LOGIN" != 0 ]; then

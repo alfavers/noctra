@@ -123,6 +123,8 @@ terminal_remove() {
   fi
   iterm_remove
   rm -f "$ITERM_FILE"
+  # Left empty, the folder would count as an installed iTerm2.
+  rmdir "${ITERM_FILE%/*}" "$ITERM_DIR" 2>/dev/null || true
   wsl_remove
   gnome_remove
   linux_remove
@@ -162,6 +164,8 @@ EOF
       i=$((i + 1))
     done
   } >"$out/ghostty.conf"
+  # shellcheck disable=SC2086
+  _colour_sequence $colors >"$out/ghostty.osc"
 
   # shellcheck disable=SC2086
   set -- $colors
@@ -233,12 +237,47 @@ EOF
   fi
 }
 
+_colour_sequence() { # 16 colours
+  local color i=0
+  for color in "$@"; do
+    # shellcheck disable=SC1003
+    printf '\033]4;%s;%s\033\\' "$i" "$color"
+    i=$((i + 1))
+  done
+  # shellcheck disable=SC1003
+  printf '\033]10;%s\033\\\033]11;%s\033\\\033]12;%s\033\\' "$FG" "$BG" "$ACCENT"
+}
+
+# Colours of the user win in Ghostty, so they must not be painted over. Other files it includes may hold some as well.
+# The same check is in config/zsh/init.zsh.
+_ghostty_own() {
+  local dir
+  for dir in "$CONFIG_ROOT/ghostty" "$HOME/Library/Application Support/com.mitchellh.ghostty"; do
+    cat "$dir/config" "$dir/config.ghostty" 2>/dev/null || true
+  done | grep -E '^[[:space:]]*(theme|background|foreground|cursor-color|palette|config-file)[[:space:]]*=' |
+    grep -vF "$THEME_DIR/ghostty.conf" >/dev/null
+}
+
+# Windows Terminal and Ghostty do not notice a new theme: recolours the running tab. The other tabs follow in zsh.
+terminal_recolor() {
+  local file=
+  [ -t 1 ] && [ -z "${TMUX:-}" ] || return 0
+  [ -z "${WT_SESSION:-}" ] || file=$THEME_DIR/colours
+  # Programs started from Ghostty inherit TERM_PROGRAM, for example another terminal or the one in Neovim.
+  if [ "${TERM_PROGRAM:-}.${TERM:-}" = ghostty.xterm-ghostty ] && [ -z "${ZELLIJ:-}" ] && ! _ghostty_own; then
+    file=$THEME_DIR/ghostty.osc
+  fi
+  [ -z "$file" ] || [ ! -f "$file" ] || cat "$file"
+}
+
 _iterm_color() { # name colour
   local r=$((16#${2:1:2})) g=$((16#${2:3:2})) b=$((16#${2:5:2}))
   LC_ALL=C awk -v name="$1" -v r="$r" -v g="$g" -v b="$b" 'BEGIN {
     printf "    \"%s\": { \"Color Space\": \"sRGB\", \"Red Component\": %.4f, \"Green Component\": %.4f, \"Blue Component\": %.4f, \"Alpha Component\": 1 },\n", name, r / 255, g / 255, b / 255 }'
 }
 
+# What is missing here comes from the default profile of the user, also a shell that knows nothing of Noctra and a text
+# typed at the start. That one often opens tmux and hides the greeting.
 _iterm_profile() { # 16 colours
   local i=0 color
   cat <<EOF
@@ -246,6 +285,9 @@ _iterm_profile() { # 16 colours
   "Profiles": [{
     "Name": "Noctra",
     "Guid": "$ITERM_ID",
+    "Custom Command": "Custom Shell",
+    "Command": "/bin/zsh",
+    "Initial Text": "",
 EOF
   for color in "$@"; do
     _iterm_color "Ansi $i Color" "$color"
@@ -319,7 +361,8 @@ terminal_name() {
 terminal_ready() { # name
   case $1 in
     kitty) block_has "$CONFIG_ROOT/kitty/kitty.conf" ;;
-    iTerm2) [ -f "$ITERM_FILE" ] ;;
+    # Profiles from before 1.20.1 took the shell and the start text of the user.
+    iTerm2) grep -qF '"Command": "/bin/zsh"' "$ITERM_FILE" 2>/dev/null && grep -qF '"Initial Text": ""' "$ITERM_FILE" ;;
     Terminal.app) [ -f "$(apple_file)" ] ;;
     Ghostty) block_has "$(_ghostty_conf)" ;;
     WezTerm) grep -qF "$(_theme_path wezterm.lua)" "$(_wezterm_conf)" ;;

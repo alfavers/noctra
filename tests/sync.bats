@@ -267,8 +267,12 @@ break" "$HOME/a/odd/#hash" "$HOME/a/-n"
 
 @test "sync: a fixed theme on one computer ends the automatic one on the other" {
   two_computers
-  # Both follow the system, and each shows something else.
-  for computer in a b; do echo theme_auto=on >>"$HOME/$computer/.config/noctra/settings.conf"; done
+  # Both follow the system, and each shows something else. macOS always gives an answer: a is dark there, b is light.
+  mkdir "$HOME/fake"
+  printf '#!/bin/sh\ncase $HOME/$3 in */a/AppleInterfaceStyle) echo Dark ;; *) exit 1 ;; esac\n' >"$HOME/fake/defaults"
+  chmod +x "$HOME/fake/defaults"
+  PATH=$HOME/fake:$PATH
+  for computer in a b; do printf 'theme_auto=on\ntheme_dark=aurora\n' >>"$HOME/$computer/.config/noctra/settings.conf"; done
   sed -i.bak 's/^theme=.*/theme=dawn/' "$HOME/b/.config/noctra/settings.conf"
   on a "$ROOT/bin/noctra" sync
   on b "$ROOT/bin/noctra" sync

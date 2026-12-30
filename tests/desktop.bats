@@ -201,7 +201,8 @@ X
   printf '#!/bin/sh\n[ "$1" = -r ] && echo 25.1.0 || echo Darwin\n' >"$HOME/fake/uname"
   chmod +x "$HOME/fake/"*
   PATH=$HOME/fake:$PATH
-  touch "$HOME/iterm/DynamicProfiles/noctra.json" "$HOME/.cache/noctra/theme/Noctra Night.terminal"
+  printf '"Command": "/bin/zsh",\n"Initial Text": "",\n' >"$HOME/iterm/DynamicProfiles/noctra.json"
+  touch "$HOME/.cache/noctra/theme/Noctra Night.terminal"
 }
 
 @test "iTerm2: Noctra becomes the default, and the profile of the user comes back" {

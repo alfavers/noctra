@@ -216,7 +216,7 @@ Noctra configura ciascuno di questi terminali che trova durante `noctra install`
 |---|---|
 | kitty | niente da fare |
 | iTerm2 | l’installazione propone **Noctra** come predefinito, in seguito lo fa `noctra doctor --fix`. Poi riavvia iTerm2. I tuoi profili restano come sono |
-| Ghostty | ricarica la configurazione: Ctrl+Shift+, su Linux, Cmd+Shift+, su macOS. Lo stesso vale dopo un cambio di tema |
+| Ghostty | le schede aperte seguono il tema al prossimo prompt, tranne dentro tmux o con colori propri. Altrimenti ricarica la configurazione: Ctrl+Shift+, su Linux, Cmd+Shift+, su macOS |
 | WezTerm, Alacritty | niente da fare, i cambi di tema hanno effetto subito |
 | GNOME Terminal | l’installazione propone **Noctra** come predefinito, in seguito lo fa `noctra doctor --fix`. I cambi di tema hanno effetto subito |
 | Ptyxis (Fedora), non come Flatpak | come GNOME Terminal, e Noctra cambia anche il font. In Ptyxis vale per tutti i profili |
@@ -229,7 +229,7 @@ Noctra configura ciascuno di questi terminali che trova durante `noctra install`
 Se hai già una tua configurazione per WezTerm, o una tua sezione `[general]` in Alacritty, l’installazione mostra la riga che devi
 aggiungere. Converti prima un vecchio `alacritty.yml` con `alacritty migrate`. In questi terminali Ctrl+Shift+I apre l’AI come pannello laterale, nelle finestre strette sotto le 110 colonne nell’intera finestra.
 Foot supporta entrambe le scorciatoie; negli altri terminali Linux e in Windows Terminal usa Alt+I, nel Terminale di macOS `noctra ai side`. Fuori da tmux, Noctra apre per questo una sessione tmux, che termina con la shell.
-iTerm2 e il Terminale di macOS non sono ancora stati testati su un Mac.
+Su un Mac sono stati testati iTerm2, Ghostty, WezTerm, kitty e il Terminale con macOS 27 e Apple Silicon.
 
 ### Windows Terminal con WSL 2
 

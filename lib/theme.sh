@@ -351,9 +351,9 @@ EOF
 
 # Running programs pick up the new colours without a restart.
 theme_reload() {
-  wsl_recolor
+  terminal_recolor
   # With another home folder, for example in a test, the open windows belong to somebody else.
-  real_home || return 0
+  real_home && [ -z "${NOCTRA_SETTINGS_TEST:-}" ] || return 0
   if has tmux && tmux info >/dev/null 2>&1; then
     tmux source-file "$THEME_DIR/tmux.conf" || true
   fi

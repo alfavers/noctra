@@ -16,6 +16,7 @@ print(tomllib.load(open(sys.argv[1], "rb")))' "$1"; }
 
 @test "nothing is written for terminals that are not there" {
   for tool in ghostty alacritty wezterm foot konsole terminator cosmic-term; do ! command -v "$tool" >/dev/null || skip "$tool is installed here"; done
+  for app in iTerm Ghostty WezTerm Alacritty; do [ ! -d "/Applications/$app.app" ] || skip "$app is installed here"; done
   install_config
   [ ! -e "$HOME/.config/ghostty" ] && [ ! -e "$HOME/.config/alacritty" ] && [ ! -e "$HOME/.config/wezterm" ] && [ ! -e "$HOME/Library" ]
   for dir in foot terminator cosmic; do [ ! -e "$HOME/.config/$dir" ]; done
@@ -37,6 +38,45 @@ print(tomllib.load(open(sys.argv[1], "rb")))' "$1"; }
   [ "$night" != "$(cat "$THEME/ghostty.conf" "$THEME/alacritty.toml" "$THEME/wezterm.lua" "$ITERM/DynamicProfiles/noctra.json" | cksum)" ]
   noctra uninstall
   [ "$(snapshot)" = "$before" ]
+  # An empty folder would count as an installed iTerm2.
+  [ ! -e "$ITERM" ]
+}
+
+@test "open Ghostty tabs follow the theme, colours of the user stay" {
+  command -v zsh >/dev/null || skip "zsh missing"
+  everything_there
+  install_config night
+  tab() { env WT_SESSION= TERM_PROGRAM=ghostty TERM=xterm-ghostty "$1" python3 -c 'import pty, sys; pty.spawn(sys.argv[1:])' "${@:2}" </dev/null; }
+  painted() { [[ $(tab "$1" zsh -dic exit) == *$'\e]11;#'* ]]; }
+  [[ $(tab A= zsh -dic exit) == *$'\e]11;#0f111a'* ]]
+  # Nothing for tmux, other terminals that inherit the name, and pipes.
+  for other in TMUX=x TERM=xterm-kitty TERM=xterm-256color ZELLIJ=0; do ! painted "$other" || { echo "$other"; return 1; }; done
+  [[ $(tab A= "$ROOT/bin/noctra" theme dawn) == *$'\e]11;#'* ]]
+  [[ $(TERM_PROGRAM=ghostty TERM=xterm-ghostty noctra theme dawn) != *$'\e]11;#'* ]]
+  # Own colours count at once, in every file that Ghostty reads.
+  mac="$HOME/Library/Application Support/com.mitchellh.ghostty"
+  mkdir -p "$mac"
+  for file in "$CONF/ghostty/config" "$mac/config"; do
+    for line in '  background = #123456' 'config-file = colours' 'theme=mine'; do
+      cp "$file" "$HOME/kept" 2>/dev/null || : >"$HOME/kept"
+      printf %s "$line" >>"$file"
+      ! painted A= || { echo "$file $line"; return 1; }
+      [[ $(tab A= "$ROOT/bin/noctra" theme night) != *$'\e]11;#'* ]]
+      cp "$HOME/kept" "$file"
+      painted A=
+    done
+  done
+}
+
+@test "iTerm2 starts zsh even if the profile of the user has another shell" {
+  everything_there
+  install_config
+  python3 - "$ITERM/DynamicProfiles/noctra.json" <<'P'
+import json, sys
+profile = json.load(open(sys.argv[1]))["Profiles"][0]
+assert (profile["Custom Command"], profile["Command"]) == ("Custom Shell", "/bin/zsh"), profile
+assert profile["Initial Text"] == "", profile
+P
 }
 
 @test "own settings that exclude an import are left alone" {
@@ -75,6 +115,13 @@ EOF
   TERM_PROGRAM=ghostty run noctra doctor
   [[ $output == *"✓ Terminal Ghostty"* ]]
   # Whether it is the default is a check of its own, see desktop.bats.
+  TERM_PROGRAM=iTerm.app run noctra doctor
+  [[ $output == *"✓ Terminal iTerm2"* ]]
+  # A profile of an older version still starts what the user has set for others.
+  sed -i.bak '/Initial Text/d' "$ITERM/DynamicProfiles/noctra.json"
+  TERM_PROGRAM=iTerm.app run noctra doctor
+  [[ $output == *"✗ Terminal iTerm2"* && $output == *"noctra install --config-only"* ]]
+  install_config
   TERM_PROGRAM=iTerm.app run noctra doctor
   [[ $output == *"✓ Terminal iTerm2"* ]]
   rm "$ITERM/DynamicProfiles/noctra.json"

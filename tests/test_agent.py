@@ -2,6 +2,7 @@
 import http.server
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -968,6 +969,14 @@ class Safety(Base):
                 self.assertTrue(agent.run_tool(self.space, "write_file", {"path": path, "content": "x"})[1])
         self.assertEqual((self.root.parent / "outside").read_text(), "x")
 
+    def test_without_ripgrep_the_answer_says_what_to_do(self):
+        with mock.patch.dict(os.environ, {"PATH": KEYRING.name}):
+            for name, args in (("search", {"pattern": "x", "path": "."}), ("list_files", {"path": "."})):
+                output, failed = agent.run_tool(self.space, name, args)
+                self.assertTrue(failed)
+                self.assertIn("noctra install --tools", output)
+
+    @unittest.skipUnless(shutil.which("rg"), "ripgrep is missing")
     def test_search_skips_secrets(self):
         (self.root / ".env").write_text("TOKEN=abc\n")
         (self.root / "b.txt").write_text("TOKEN=visible\n")

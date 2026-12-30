@@ -63,28 +63,13 @@ EOF
 
 wsl_render() { # 16 colours
   local data file
-  # Windows Terminal reads the profile when it starts. Until then zsh and wsl_recolor send the colours.
+  # Windows Terminal reads the profile when it starts. Until then zsh and terminal_recolor send the colours.
   _colour_sequence "$@" >"$THEME_DIR/colours"
   # The other tools get their theme even if this does not work.
   if ! data=$(_windows_data) || ! file=$(_fragment_file "$data") || ! mkdir -p "${file%/*}" 2>/dev/null ||
     ! _fragment "$@" 2>/dev/null >"$file.tmp" || ! mv "$file.tmp" "$file"; then
     warn "$(t wsl_no_windows)"
   fi
-}
-
-_colour_sequence() { # 16 colours
-  local color i=0
-  for color in "$@"; do
-    printf '\033]4;%s;%s\033\\' "$i" "$color"
-    i=$((i + 1))
-  done
-  printf '\033]10;%s\033\\\033]11;%s\033\\\033]12;%s\033\\' "$FG" "$BG" "$ACCENT"
-}
-
-# Recolours the running tab.
-wsl_recolor() {
-  [ -n "${WT_SESSION:-}" ] && [ -z "${TMUX:-}" ] && [ -t 1 ] && [ -f "$THEME_DIR/colours" ] || return 0
-  cat "$THEME_DIR/colours"
 }
 
 # Makes the fonts known at once. The registry alone counts from the next sign-in. A strict policy may forbid Add-Type.

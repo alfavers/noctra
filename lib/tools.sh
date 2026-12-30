@@ -82,7 +82,10 @@ stack_enabled() { # name
 }
 
 # Runs in $HOME so that a project configuration is not installed by accident.
-tools_install() { (cd "$HOME" && mise install --yes); }
+tools_install() {
+  (cd "$HOME" && mise install --yes) || return 1
+  [ "$OS" != macos ] || has btop || info "btop: brew install btop"
+}
 
 tools_plugins() {
   local name repo commit

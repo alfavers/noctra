@@ -266,6 +266,7 @@ MSG_terminal_active='%s nutzt jetzt Noctra. Öffne einen neuen Tab, offene Tabs 
 MSG_doctor_default='%s öffnet neue Tabs mit Noctra und passender Schrift'
 MSG_doctor_ask='Jetzt beheben? Noctra führt dafür die genannten Befehle aus'
 MSG_doctor_fixing='Behebe'
+MSG_doctor_tmux='tmux startet %s statt Zsh, deshalb fehlt Noctra dort. Wenn du das ändern willst, in %s: %s'
 MSG_terminal_failed='%s: Umstellen hat nicht geklappt. Wähle in den Einstellungen das Profil Noctra als Standard'
 MSG_terminal_restart='%s öffnet nach einem Neustart alle Fenster mit Noctra'
 MSG_terminal_font='%s nutzt Noctra, aber die Schrift mit den Symbolen fehlt. noctra install --desktop installiert sie'
