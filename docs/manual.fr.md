@@ -155,12 +155,15 @@ Noctra configure chacun de ces terminaux s’il le trouve pendant `noctra instal
 | WezTerm, Alacritty | rien à faire, les changements de thème agissent aussitôt |
 | GNOME Terminal | l’installation propose de choisir **Noctra** par défaut, plus tard `noctra doctor --fix` le fait. Les changements de thème agissent aussitôt |
 | Ptyxis (Fedora), pas en Flatpak | comme GNOME Terminal, et Noctra change aussi la police. Dans Ptyxis, elle vaut pour tous les profils |
+| Foot, Terminator | rien à faire, les nouvelles fenêtres utilisent Noctra. Si Terminator était déjà configuré, faites un clic droit et choisissez **Noctra** sous Profils |
+| Konsole, Tilix, COSMIC Terminal | exécutez `noctra doctor --fix` dans ce terminal, puis ouvrez un nouvel onglet. Konsole n’affiche un nouveau thème qu’après un redémarrage |
+| Xfce Terminal à partir de 1.1 | comme Konsole. Il n’a pas de profils, Noctra change donc les réglages eux-mêmes et les rétablit à la désinstallation |
 | Terminal de macOS | comme iTerm2, mais sans redémarrage, si vous lancez l’installation dans ce terminal. À partir de macOS 26, les versions plus anciennes n’affichent pas toutes les couleurs |
 | Windows Terminal | le redémarrer et ouvrir **Noctra (Ubuntu)** dans la liste des profils, voir plus bas |
 
 Si vous avez déjà votre propre configuration WezTerm, ou une section `[general]` dans Alacritty, l’installation affiche la ligne à
 ajouter. Convertissez d’abord un ancien `alacritty.yml` avec `alacritty migrate`. Dans ces terminaux, Ctrl+Maj+I ouvre l’IA en panneau latéral, et dans les fenêtres de moins de 110 colonnes, dans toute la fenêtre.
-Dans GNOME Terminal, Ptyxis et Windows Terminal, utilisez Alt+I, dans le Terminal de macOS `noctra ai side`. Hors de tmux, Noctra ouvre pour cela une session tmux qui se termine avec le shell.
+Foot connaît les deux ; dans les autres terminaux de Linux et dans Windows Terminal, utilisez Alt+I, dans le Terminal de macOS `noctra ai side`. Hors de tmux, Noctra ouvre pour cela une session tmux qui se termine avec le shell.
 iTerm2 et le Terminal de macOS n’ont pas encore été testés sur un Mac.
 
 ### Windows Terminal avec WSL 2

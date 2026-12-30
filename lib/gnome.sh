@@ -1,12 +1,15 @@
 # shellcheck shell=bash
-# GNOME Terminal and Ptyxis, the terminal of Fedora and other current GNOME systems.
+# GNOME Terminal, Tilix and Ptyxis, the terminal of Fedora and other current GNOME systems.
 #
-# Both keep their profiles in the settings service of GNOME and not in files. Noctra adds a profile of its own there,
+# They keep their profiles in the settings service of GNOME and not in files. Noctra adds a profile of its own there,
 # the profiles of the user and the choice of the default one stay as they are.
 
 GNOME_LIST=org.gnome.Terminal.ProfilesList
 GNOME_ID=6e6f6374-7261-4a00-8000-7465726d696e
 GNOME_PROFILE=org.gnome.Terminal.Legacy.Profile:/org/gnome/terminal/legacy/profiles:/:$GNOME_ID/
+# Tilix has the same settings under another name.
+TILIX_LIST=com.gexperts.Tilix.ProfilesList
+TILIX_PROFILE=com.gexperts.Tilix.Profile:/com/gexperts/Tilix/profiles/$GNOME_ID/
 PTYXIS_LIST=org.gnome.Ptyxis
 PTYXIS_ID=6e6f637472614a0080007465726d696e
 PTYXIS_PROFILE_PATH=org.gnome.Ptyxis.Profile:/org/gnome/Ptyxis/Profiles/$PTYXIS_ID/
@@ -106,9 +109,44 @@ _ptyxis_first() {
   gsettings set "$PTYXIS_LIST" default-profile-uuid "$id" 2>/dev/null
 }
 
+_gnome_profile() { # title list profile 16 colours
+  local title=$1 list=$2 profile=$3 palette='' color new key value
+  shift 3
+  _gnome_remember "$list" default "$GNOME_ID"
+  for color in "$@"; do palette="$palette, '$color'"; done
+  new=1
+  ! _gnome_has "$list" list "$GNOME_ID" || new=0
+  # What is no colour is set only once, so that changes by the user stay.
+  [ "$new" = 0 ] || while read -r key value; do
+    gsettings set "$profile" "$key" "$value" 2>/dev/null
+  done <<EOF
+visible-name Noctra
+use-system-font false
+font JetBrainsMono Nerd Font 12
+cell-height-scale 1.1
+cursor-shape ibeam
+scrollback-lines 20000
+EOF
+  while read -r key value; do
+    gsettings set "$profile" "$key" "$value" 2>/dev/null
+  done <<EOF
+use-theme-colors false
+background-color $BG
+foreground-color $FG
+palette [${palette#, }]
+cursor-colors-set true
+cursor-background-color $ACCENT
+cursor-foreground-color $BG
+highlight-colors-set true
+highlight-background-color $BG_SEL
+highlight-foreground-color $FG
+EOF
+  _gnome_add "$list" list "$GNOME_ID" || warn "$(t gnome_failed "$title")"
+}
+
 # The colours are variables of the loaded theme.
 gnome_render() { # theme 16 colours
-  local name=$1 palette='' color new key value
+  local name=$1 new
   shift
   if _gnome_there "$PTYXIS_LIST"; then
     _ptyxis_palettes || warn "$(t gnome_failed Ptyxis)"
@@ -123,38 +161,8 @@ gnome_render() { # theme 16 colours
     gsettings set "$PTYXIS_PROFILE_PATH" palette "noctra-$name" 2>/dev/null
     _gnome_add "$PTYXIS_LIST" profile-uuids "$PTYXIS_ID" || warn "$(t gnome_failed Ptyxis)"
   fi
-  if _gnome_there "$GNOME_LIST"; then
-    _gnome_remember "$GNOME_LIST" default "$GNOME_ID"
-    for color in "$@"; do palette="$palette, '$color'"; done
-    new=1
-    ! _gnome_has "$GNOME_LIST" list "$GNOME_ID" || new=0
-    # What is no colour is set only once, so that changes by the user stay.
-    [ "$new" = 0 ] || while read -r key value; do
-      gsettings set "$GNOME_PROFILE" "$key" "$value" 2>/dev/null
-    done <<EOF
-visible-name Noctra
-use-system-font false
-font JetBrainsMono Nerd Font 12
-cell-height-scale 1.1
-cursor-shape ibeam
-scrollback-lines 20000
-EOF
-    while read -r key value; do
-      gsettings set "$GNOME_PROFILE" "$key" "$value" 2>/dev/null
-    done <<EOF
-use-theme-colors false
-background-color $BG
-foreground-color $FG
-palette [${palette#, }]
-cursor-colors-set true
-cursor-background-color $ACCENT
-cursor-foreground-color $BG
-highlight-colors-set true
-highlight-background-color $BG_SEL
-highlight-foreground-color $FG
-EOF
-    _gnome_add "$GNOME_LIST" list "$GNOME_ID" || warn "$(t gnome_failed "GNOME Terminal")"
-  fi
+  if _gnome_there "$GNOME_LIST"; then _gnome_profile "GNOME Terminal" "$GNOME_LIST" "$GNOME_PROFILE" "$@"; fi
+  if _gnome_there "$TILIX_LIST"; then _gnome_profile Tilix "$TILIX_LIST" "$TILIX_PROFILE" "$@"; fi
   return 0
 }
 
@@ -196,11 +204,13 @@ gnome_active() { # name
   case $1 in
     Ptyxis) [ "$(gsettings get "$PTYXIS_LIST" default-profile-uuid)" = "'$PTYXIS_ID'" ] && _ptyxis_font_ready ;;
     "GNOME Terminal") [ "$(gsettings get "$GNOME_LIST" default)" = "'$GNOME_ID'" ] ;;
+    Tilix) [ "$(gsettings get "$TILIX_LIST" default)" = "'$GNOME_ID'" ] ;;
   esac
 }
 
 # Makes the profile the default. What was set before is kept for the uninstall.
 gnome_activate() { # name
+  local list
   case $1 in
     Ptyxis)
       _gnome_has "$PTYXIS_LIST" profile-uuids "$PTYXIS_ID" || return 1
@@ -218,10 +228,12 @@ gnome_activate() { # name
         gsettings set "$PTYXIS_LIST" use-system-font false 2>/dev/null
       fi
       ;;
-    "GNOME Terminal")
-      _gnome_has "$GNOME_LIST" list "$GNOME_ID" || return 1
-      _gnome_remember "$GNOME_LIST" default "$GNOME_ID"
-      gsettings set "$GNOME_LIST" default "$GNOME_ID" 2>/dev/null
+    "GNOME Terminal" | Tilix)
+      list=$GNOME_LIST
+      [ "$1" != Tilix ] || list=$TILIX_LIST
+      _gnome_has "$list" list "$GNOME_ID" || return 1
+      _gnome_remember "$list" default "$GNOME_ID"
+      gsettings set "$list" default "$GNOME_ID" 2>/dev/null
       ;;
   esac
   gnome_active "$1"
@@ -250,5 +262,8 @@ gnome_remove() {
   fi
   if _gnome_there "$GNOME_LIST"; then
     _gnome_drop "$GNOME_LIST" list default "$GNOME_ID" "$GNOME_PROFILE" || warn "$(t gnome_left "GNOME Terminal")"
+  fi
+  if _gnome_there "$TILIX_LIST"; then
+    _gnome_drop "$TILIX_LIST" list default "$GNOME_ID" "$TILIX_PROFILE" || warn "$(t gnome_left Tilix)"
   fi
 }

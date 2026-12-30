@@ -75,6 +75,8 @@ EOF
   # shellcheck disable=SC2086
   gnome_render "$1" $ANSI
   # shellcheck disable=SC2086
+  linux_render "$out" $ANSI
+  # shellcheck disable=SC2086
   apple_render "$1" $ANSI
 
   cat >"$out/tmux.conf" <<EOF

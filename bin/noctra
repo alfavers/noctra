@@ -13,7 +13,7 @@ done
 NOCTRA_HOME=$(cd "$(dirname "$_self")/.." && pwd -P)
 export NOCTRA_HOME
 
-for _lib in env i18n ui backup block theme terminals wsl gnome apple motion run new fetch system tools install doctor project hub ai commit; do
+for _lib in env i18n ui backup block theme terminals wsl gnome linux apple motion run new fetch system tools install doctor project hub ai commit; do
   # shellcheck source=/dev/null
   . "$NOCTRA_HOME/lib/$_lib.sh"
 done

@@ -95,12 +95,13 @@ EOF
   check "$(t doctor_font)" "noctra install" _font_there
   tool=$(terminal_name)
   case $tool in
-    kitty | iTerm2 | Ghostty | WezTerm | Alacritty | "Windows Terminal" | Ptyxis | "GNOME Terminal") check "$(t doctor_terminal "$tool")" "$(t doctor_terminal_hint)" terminal_ready "$tool" ;;
+    kitty | iTerm2 | Ghostty | WezTerm | Alacritty | "Windows Terminal" | Ptyxis | "GNOME Terminal" | Tilix | Foot | Konsole | Terminator | "Xfce Terminal" | "COSMIC Terminal") check "$(t doctor_terminal "$tool")" "$(t doctor_terminal_hint)" terminal_ready "$tool" ;;
     Terminal.app) if apple_ready; then check "$(t doctor_terminal "$tool")" "$(t doctor_terminal_hint)" terminal_ready "$tool"; else warn "$(t terminal_apple_old)"; fi ;;
     ?*) info "Terminal: $tool" ;;
   esac
   while IFS= read -r file; do
     if [ -z "$file" ] || { [ "$file" != "$tool" ] && terminal_active "$file"; }; then continue; fi
+    ! _terminal_inside "$file" || [ "$file" = "$tool" ] || continue
     choice=$(conf_get "$(_terminal_key "$file")")
     if [ "$file" = "$tool" ] && { [ -z "$choice" ] || terminal_active "$file"; }; then
       check "$(t doctor_default "$file")" "noctra doctor --fix" terminal_active "$file"

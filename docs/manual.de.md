@@ -155,12 +155,15 @@ Noctra richtet jedes dieser Terminals ein, das es bei `noctra install` findet. S
 | WezTerm, Alacritty | nichts zu tun, Theme-Wechsel wirken sofort |
 | GNOME Terminal | die Einrichtung bietet an, **Noctra** zum Standard zu machen, später geht das mit `noctra doctor --fix`. Theme-Wechsel wirken sofort |
 | Ptyxis (Fedora), nicht als Flatpak | wie GNOME Terminal, dazu stellt Noctra die Schrift um. Sie gilt in Ptyxis für alle Profile |
+| Foot, Terminator | nichts zu tun, neue Fenster nutzen Noctra. Hast du Terminator schon eingerichtet, wählst du **Noctra** mit der rechten Maustaste unter Profile |
+| Konsole, Tilix, COSMIC Terminal | im jeweiligen Terminal `noctra doctor --fix` ausführen, dann neuer Tab. Konsole zeigt ein neues Theme erst nach einem Neustart |
+| Xfce Terminal ab 1.1 | wie Konsole. Es kennt keine Profile, deshalb ändert Noctra die Einstellungen selbst und stellt sie bei der Deinstallation zurück |
 | Terminal von macOS | wie iTerm2, aber ohne Neustart, wenn du die Einrichtung in diesem Terminal ausführst. Ab macOS 26, ältere zeigen nicht alle Farben |
 | Windows Terminal | neu starten und in der Profilliste **Noctra (Ubuntu)** öffnen, siehe unten |
 
 Hast du für WezTerm oder in Alacritty den Abschnitt `[general]` schon selbst angelegt, zeigt die Einrichtung die Zeile, die du
 ergänzen musst. Eine alte `alacritty.yml` wandelst du vorher mit `alacritty migrate` um. In diesen Terminals öffnet Strg+Umschalt+I die KI als Seitenleiste, in schmalen Fenstern unter 110 Spalten im ganzen Fenster.
-In GNOME Terminal, Ptyxis und Windows Terminal nimmst du dafür Alt+I, im Terminal von macOS `noctra ai side`. Außerhalb von tmux öffnet Noctra dafür eine tmux-Sitzung, die mit der Shell endet.
+In Foot geht beides, in den übrigen Terminals von Linux und in Windows Terminal nimmst du dafür Alt+I, im Terminal von macOS `noctra ai side`. Außerhalb von tmux öffnet Noctra dafür eine tmux-Sitzung, die mit der Shell endet.
 iTerm2 und das Terminal von macOS sind noch nicht auf einem Mac geprüft.
 
 ### Windows Terminal mit WSL 2

@@ -1,7 +1,7 @@
 # Noctra
 
 Das Terminal für alle, die bauen: Zsh, kitty, tmux, Neovim, ein KI-Agent und über 30 Entwicklerwerkzeuge in einem Guss.
-Nutzt du lieber GNOME Terminal, Ptyxis, iTerm2, das Terminal von macOS, Ghostty, WezTerm, Alacritty oder Windows Terminal, bekommen sie dasselbe Theme.
+Nutzt du lieber GNOME Terminal, Ptyxis, iTerm2, das Terminal von macOS, Ghostty, WezTerm, Alacritty, Foot, Konsole, Tilix, Terminator, Xfce Terminal, COSMIC Terminal oder Windows Terminal, bekommen sie dasselbe Theme.
 Ein Skript richtet alles ein. [English version](README.en.md)
 
 ![Menü](docs/images/menu.png)

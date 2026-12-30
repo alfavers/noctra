@@ -1,6 +1,6 @@
 # shellcheck shell=bash
 # Other terminals than kitty: iTerm2, Ghostty, WezTerm and Alacritty get the same colours, font and keys.
-# See wsl.sh, gnome.sh and apple.sh for those with settings outside of files.
+# See linux.sh, wsl.sh, gnome.sh and apple.sh for the others.
 #
 # Ctrl+Shift+I sends a private sequence in all of them. tmux and zsh know it and open the AI side panel,
 # see config/tmux/tmux.conf and config/zsh/init.zsh.
@@ -70,6 +70,7 @@ _alacritty_old() {
 terminal_files() {
   local file
   if _terminal_there ghostty ghostty Ghostty; then _ghostty_conf && echo; fi
+  if _terminal_there foot foot Foot; then _foot_conf && echo; fi
   if _terminal_there alacritty alacritty Alacritty; then
     file=$(_alacritty_conf)
     _alacritty_old || _alacritty_taken "$file" || printf '%s\n' "$file"
@@ -81,6 +82,9 @@ terminal_config() {
   if _terminal_there ghostty ghostty Ghostty; then
     # As a theme and not as an included file: that one would win over the lines of the user.
     block_set "$(_ghostty_conf)" "theme = $THEME_DIR/ghostty.conf" || return 1
+  fi
+  if _terminal_there foot foot Foot; then
+    block_set "$(_foot_conf)" "include=$THEME_DIR/foot.ini" || return 1
   fi
   if _terminal_there alacritty alacritty Alacritty; then
     file=$(_alacritty_conf)
@@ -121,6 +125,7 @@ terminal_remove() {
   rm -f "$ITERM_FILE"
   wsl_remove
   gnome_remove
+  linux_remove
   apple_remove
 }
 
@@ -275,7 +280,7 @@ EOF
 
 # Name of the terminal around this shell, empty if unknown.
 terminal_name() {
-  local name=${TERM_PROGRAM:-}
+  local name=${TERM_PROGRAM:-} around
   if [ "$name" = tmux ]; then
     name=$(tmux show-environment -g TERM_PROGRAM 2>/dev/null) || true
     name=${name#TERM_PROGRAM=}
@@ -297,6 +302,14 @@ terminal_name() {
         echo Ptyxis
       elif [ -n "${GNOME_TERMINAL_SCREEN:-}" ]; then
         echo "GNOME Terminal"
+      elif around=$(linux_terminal) && [ -n "$around" ]; then
+        echo "$around"
+      elif [ -n "${KONSOLE_VERSION:-}" ]; then
+        echo Konsole
+      elif [ -n "${TILIX_ID:-}" ]; then
+        echo Tilix
+      elif [ -n "${TERMINATOR_UUID:-}" ]; then
+        echo Terminator
       fi
       ;;
   esac
@@ -313,6 +326,12 @@ terminal_ready() { # name
     "Windows Terminal") wsl_ready ;;
     Ptyxis) _gnome_has "$PTYXIS_LIST" profile-uuids "$PTYXIS_ID" ;;
     "GNOME Terminal") _gnome_has "$GNOME_LIST" list "$GNOME_ID" ;;
+    Tilix) _gnome_has "$TILIX_LIST" list "$GNOME_ID" ;;
+    Foot) block_has "$(_foot_conf)" ;;
+    Konsole) [ -f "$KONSOLE_DIR/Noctra.profile" ] ;;
+    Terminator) _terminator_has ;;
+    "Xfce Terminal") [ -f "$THEME_DIR/xfce.conf" ] ;;
+    "COSMIC Terminal") _cosmic_ready ;;
     Alacritty) grep -qF "$(_theme_path alacritty.toml)" "$(_alacritty_conf)" ;;
   esac
 }
@@ -363,6 +382,11 @@ iterm_remove() {
 _terminal_switchable() {
   if _gnome_there "$PTYXIS_LIST"; then echo Ptyxis; fi
   if _gnome_there "$GNOME_LIST"; then echo "GNOME Terminal"; fi
+  if _gnome_there "$TILIX_LIST"; then echo Tilix; fi
+  if _linux_has konsole; then echo Konsole; fi
+  if _xfce_there; then echo "Xfce Terminal"; fi
+  # With schemes of the user, Noctra has to be imported first.
+  if _linux_has cosmic-term && _cosmic_ready; then echo "COSMIC Terminal"; fi
   if [ "$OS" = macos ] && has defaults && real_home; then
     if _iterm_there; then echo iTerm2; fi
     # Only from inside: controlling another program needs a permission of macOS.
@@ -370,11 +394,17 @@ _terminal_switchable() {
   fi
 }
 
+# A desktop can bring many of these, so they are only switched from inside.
+_terminal_inside() { case $1 in Tilix | Konsole | "Xfce Terminal" | "COSMIC Terminal") return 0 ;; *) return 1 ;; esac; }
+
 # True if new tabs of this terminal look like Noctra.
 terminal_active() { # name
   case $1 in
     iTerm2) [ "$(_iterm_default)" = "$ITERM_ID" ] ;;
     Terminal.app) apple_active ;;
+    Konsole) [ "$(_konsole_default)" = Noctra.profile ] ;;
+    "Xfce Terminal") _xfce_active ;;
+    "COSMIC Terminal") _cosmic_active ;;
     *) gnome_active "$1" ;;
   esac
 }
@@ -385,6 +415,9 @@ terminal_activate() { # name
   case $1 in
     iTerm2) _iterm_activate || failed=1 ;;
     Terminal.app) apple_activate || failed=1 ;;
+    Konsole) _konsole_activate || failed=1 ;;
+    "Xfce Terminal") _xfce_activate || failed=1 ;;
+    "COSMIC Terminal") _cosmic_activate || failed=1 ;;
     *) gnome_activate "$1" || failed=1 ;;
   esac
   if [ "$1" = Ptyxis ] && ! _ptyxis_font_ready; then
@@ -404,6 +437,10 @@ _terminal_key() {
   case $1 in
     Ptyxis) echo default_ptyxis ;;
     "GNOME Terminal") echo default_gnome ;;
+    Tilix) echo default_tilix ;;
+    Konsole) echo default_konsole ;;
+    "Xfce Terminal") echo default_xfce ;;
+    "COSMIC Terminal") echo default_cosmic ;;
     iTerm2) echo default_iterm ;;
     Terminal.app) echo default_apple ;;
   esac
@@ -411,10 +448,12 @@ _terminal_key() {
 
 # The installer asks once. An update never changes the choice, it only says how to do it.
 terminal_offer() {
-  local name key names
+  local name key names here
   names=$(_terminal_switchable)
-  for key in Ptyxis GNOME iTerm2 Terminal.app; do
+  here=$(terminal_name)
+  for key in Ptyxis GNOME iTerm2 Terminal.app Tilix Konsole Xfce COSMIC; do
     name=$(printf '%s\n' "$names" | grep "^$key") || continue
+    ! _terminal_inside "$name" || [ "$name" = "$here" ] || continue
     if ! terminal_ready "$name" || terminal_active "$name" || [ -n "$(conf_get "$(_terminal_key "$name")")" ]; then continue; fi
     if [ "$NOCTRA_YES" = 1 ] || [ ! -t 0 ]; then
       info "$(t terminal_profile "$name")"

@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.15.0 – 30.12.2026
+
+- Neu mit Theme, Schrift und Begrüßung: Foot, Konsole, Tilix, Terminator, Xfce Terminal und COSMIC Terminal
+- `noctra doctor` erkennt diese Terminals, `noctra doctor --fix` stellt sie auf Noctra um
+- Die Deinstallation stellt die früheren Einstellungen dieser Terminals wieder her
+
 ## 1.14.4 – 30.12.2026
 
 - Die Begrüßung steht auch neben der KI-Seitenleiste und bleibt beim Öffnen und Schließen stehen

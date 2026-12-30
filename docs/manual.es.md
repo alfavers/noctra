@@ -155,12 +155,15 @@ Noctra configura cada uno de estos terminales si lo encuentra durante `noctra in
 | WezTerm, Alacritty | nada que hacer, los cambios de tema actúan al momento |
 | GNOME Terminal | la instalación ofrece usar **Noctra** como predeterminado; más tarde lo hace `noctra doctor --fix`. Los cambios de tema actúan al momento |
 | Ptyxis (Fedora), no como Flatpak | como GNOME Terminal, y Noctra cambia también la fuente. En Ptyxis vale para todos los perfiles |
+| Foot, Terminator | nada que hacer, las ventanas nuevas usan Noctra. Si ya habías configurado Terminator, haz clic derecho y elige **Noctra** en Perfiles |
+| Konsole, Tilix, COSMIC Terminal | ejecuta `noctra doctor --fix` en ese terminal y abre una pestaña nueva. Konsole muestra un tema nuevo solo tras reiniciarse |
+| Xfce Terminal desde 1.1 | como Konsole. No tiene perfiles, por eso Noctra cambia los propios ajustes y los restaura al desinstalar |
 | Terminal de macOS | como iTerm2, pero sin reiniciar, si ejecutas la instalación en este terminal. Desde macOS 26, las versiones anteriores no muestran todos los colores |
 | Windows Terminal | reiniciarlo y abrir **Noctra (Ubuntu)** en la lista de perfiles, ver más abajo |
 
 Si ya tienes tu propia configuración de WezTerm, o una sección `[general]` en Alacritty, la instalación muestra la línea que debes
 añadir. Convierte antes un `alacritty.yml` antiguo con `alacritty migrate`. En estos terminales, Ctrl+Mayús+I abre la IA como panel lateral, y en ventanas de menos de 110 columnas, en toda la ventana.
-En GNOME Terminal, Ptyxis y Windows Terminal usa Alt+I, en el Terminal de macOS `noctra ai side`. Fuera de tmux, Noctra abre para ello una sesión de tmux que termina con el shell.
+Foot conoce ambas; en los demás terminales de Linux y en Windows Terminal usa Alt+I, en el Terminal de macOS `noctra ai side`. Fuera de tmux, Noctra abre para ello una sesión de tmux que termina con el shell.
 iTerm2 y el Terminal de macOS todavía no se han probado en un Mac.
 
 ### Windows Terminal con WSL 2
