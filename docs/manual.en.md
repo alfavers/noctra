@@ -110,6 +110,7 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra new` / `noctra new next shop` | new project from a template |
 | `noctra ssh` / `noctra ssh web1` | pick a server / connect with Noctra |
 | `noctra container` | pick a running container and enter it with Noctra |
+| `noctra sync` / `noctra sync add .gitconfig` | keep settings the same on other computers / add another file |
 | `noctra ai`, `ai` | AI agent, see below |
 | `noctra commit`, `gcm` | let the AI suggest a commit message for staged changes |
 | `noctra theme` | change the theme with a live preview, or directly: `noctra theme dawn` |
@@ -154,6 +155,23 @@ For dev containers, enter Noctra as dotfiles in VS Code. Every new dev container
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## Several computers
+
+`noctra sync` keeps theme, language, name, programming languages, AI model, `local.zsh` and the settings of yazi and btop the same on all computers.
+
+1. **First computer:** `noctra sync`. If you are signed in to GitHub with `gh`, Noctra creates the private repository `noctra-sync` there. Otherwise: `noctra sync setup` with the address of an empty Git repository.
+2. **Key:** `noctra sync key` shows it. Keep it in your password manager. Without it nobody can read the data, not even you.
+3. **Another computer:** `noctra sync` there as well, then paste the key.
+
+After that, `noctra sync` on each computer is enough whenever you have changed something.
+
+- **Encrypted:** `age` encrypts everything on your computer. The repository holds only one unreadable file.
+- **More files:** `noctra sync add ~/.gitconfig` adds files or folders from your home folder, `noctra sync remove` takes them out.
+- **Never included** are the AI keys and the memory of the AI. Noctra leaves out typical files with private keys and passwords, even in folders you added. It does not recognise passwords in other files.
+- **Changed on two computers:** Noctra shows the difference and asks. You find everything overwritten with `noctra restore`.
+- **Deleting** is not synchronised. First take the file out with `noctra sync remove`, then delete it.
+- **Stop:** `noctra sync off`
 
 ## Programming languages
 

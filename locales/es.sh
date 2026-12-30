@@ -286,3 +286,38 @@ MSG_ssh_usage='Uso: noctra ssh [opciones de ssh] <servidor>
 
 Sin servidor, Noctra ofrece los de ~/.ssh/config.'
 MSG_container_usage='Uso: noctra container [nombre]'
+MSG_help_sync='Tus ajustes iguales en todos tus ordenadores, cifrados'
+MSG_menu_sync='Sincronizar'
+MSG_sync_usage='Uso: noctra sync                  sincronizar
+  noctra sync setup [repo]     configurar, sin nombre en un repositorio privado de GitHub
+  noctra sync add <archivo>    añadir otro archivo o carpeta
+  noctra sync remove <archivo> quitarlo, el archivo se conserva
+  noctra sync list             mostrar los archivos incluidos
+  noctra sync key              mostrar la clave para el siguiente ordenador
+  noctra sync off              terminar en este ordenador'
+MSG_sync_intro='El mismo tema, idioma y local.zsh en cada ordenador, cifrado en tu propio repositorio Git.'
+MSG_sync_wrong_key='Esta clave no corresponde a los datos del repositorio.'
+MSG_sync_foreign='Los datos del repositorio no son tuyos. No se ha aplicado nada.'
+MSG_sync_offline='No se puede acceder al repositorio.'
+MSG_sync_conflict='Modificado en dos ordenadores: %s'
+MSG_sync_take='¿Tomar la versión del otro ordenador? No conserva la de aquí.'
+MSG_sync_first='Estos ajustes vienen de tu otro ordenador:'
+MSG_sync_first_ask='¿Aplicarlos? Antes se guarda una copia de lo que tienes aquí.'
+MSG_sync_push_failed='La subida ha fallado.'
+MSG_sync_same='Todo está al día.'
+MSG_sync_done='Sincronizado.'
+MSG_sync_stacks='Configura los lenguajes de programación con: noctra stack %s'
+MSG_sync_ask_key='Clave del primer ordenador (allí: noctra sync key), la entrada no se muestra:'
+MSG_sync_create='¿Crear el repositorio privado noctra-sync en GitHub?'
+MSG_sync_need_url='Indica un repositorio Git vacío: noctra sync setup git@github.com:yo/noctra-sync.git'
+MSG_sync_not_ours='Este repositorio ya contiene otra cosa: %s'
+MSG_sync_key_hint='Para el siguiente ordenador necesitas la clave: noctra sync key. Guárdala en tu gestor de contraseñas.'
+MSG_sync_no_file='No encontrado: %s'
+MSG_sync_outside='Solo se pueden sincronizar archivos de la carpeta personal: %s'
+MSG_sync_refused='Noctra no sincroniza claves privadas ni contraseñas: %s'
+MSG_sync_need_setup='La sincronización aún no está configurada: noctra sync setup'
+MSG_sync_key_warn='Quien tenga esta clave puede leer y cambiar tus ajustes.'
+MSG_sync_off='Sincronización terminada. El repositorio y la clave se conservan, la clave está en %s.'
+MSG_sync_old='El repositorio contiene un estado más antiguo que la última vez aquí. Si lo has restaurado tú, empieza de nuevo con: noctra sync setup'
+MSG_sync_no_age='age no funciona aquí. Ejecuta: noctra install'
+MSG_sync_running='Ya hay otra sincronización en marcha.'

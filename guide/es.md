@@ -68,6 +68,7 @@ Los archivos leídos se envían al proveedor elegido. Los archivos con secretos 
 - `noctra motion off` desactiva todas las animaciones, `noctra motion on` las activa de nuevo.
 - `noctra stack` instala lenguajes de programación.
 - Tus ajustes de Zsh van en `~/.config/noctra/local.zsh`.
+- `noctra sync` lleva tus ajustes cifrados a otros ordenadores.
 
 ## trouble · Si algo no funciona
 

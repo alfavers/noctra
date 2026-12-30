@@ -126,6 +126,13 @@ _noctra_complete() {
     doctor) items=(--fix) ;;
     run) (( CURRENT == 3 )) && items=(${(f)"$(noctra _tasks 2>/dev/null)"}) ;;
     new) (( CURRENT == 3 )) && items=(${(f)"$(noctra _templates)"}) ;;
+    sync)
+      case $words[3] in
+        add) (( CURRENT > 3 )) && { _files; return } ;;
+        remove) items=(${(f)"$(<${XDG_CONFIG_HOME:-$HOME/.config}/noctra/sync.list)"}) ;;
+      esac
+      (( CURRENT == 3 )) && items=(setup add remove list key off)
+      ;;
     ssh) items=(${(f)"$(noctra _hosts)"}) ;;
     container) (( CURRENT == 3 )) && items=(${(f)"$(noctra _containers)"}) ;;
     lang) items=($NOCTRA_HOME/locales/*.sh(N:t:r)) ;;

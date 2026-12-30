@@ -182,6 +182,7 @@ keys 󰌌
 doctor 󰓙
 bench 󰓅
 update 󰚰
+sync 󰓦
 restore 󰁯
 EOF
 }
@@ -209,6 +210,7 @@ hub_card() { # entry
       item=$(ssh_hosts | head -n 14)
       printf '%s\n' "${item:-$(t ssh_usage)}" | sed 's/^/  /'
       ;;
+    sync) if _sync_ready; then cmd_sync list; else printf '  %s%s%s\n' "$C_DIM" "$(t sync_intro)" "$C_RESET"; fi ;;
     container)
       item=$(container_list | head -n 14 | awk -F '\t' '{ printf "  %-24s \033[2m%s\033[0m\n", $2, $3 }')
       printf '%s\n' "${item:-  $(t container_none)}"

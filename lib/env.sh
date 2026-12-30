@@ -1,9 +1,9 @@
 # shellcheck shell=bash disable=SC2034
 # Paths, versions and settings.
 
-NOCTRA_VERSION=1.17.0
+NOCTRA_VERSION=1.18.0
 # shellcheck disable=SC2034
-NOCTRA_COMMANDS='install update uninstall doctor theme motion lang stack project run new ssh container ai commit bench keys guide restore'
+NOCTRA_COMMANDS='install update uninstall doctor theme motion lang stack project run new ssh container sync ai commit bench keys guide restore'
 
 NOCTRA_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/noctra
 NOCTRA_STATE=${XDG_STATE_HOME:-$HOME/.local/state}/noctra
@@ -28,6 +28,13 @@ PATH=$NOCTRA_BIN:$PATH
 export PATH
 
 has() { command -v "$1" >/dev/null 2>&1; }
+
+# Git hooks and some dotfile setups name a repository in the environment. The own repositories of Noctra must never be mixed up with it.
+git_own() {
+  # shellcheck disable=SC2046
+  ! has git || unset $(git rev-parse --local-env-vars 2>/dev/null) GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_AUTHOR_DATE \
+    GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL GIT_COMMITTER_DATE
+}
 
 # Settings are plain key=value lines. They are read, never executed.
 conf_get() { # key default

@@ -110,6 +110,7 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra new` / `noctra new next shop` | nouveau projet à partir d’un modèle |
 | `noctra ssh` / `noctra ssh web1` | choisir un serveur / se connecter avec Noctra |
 | `noctra container` | choisir un conteneur actif et y entrer avec Noctra |
+| `noctra sync` / `noctra sync add .gitconfig` | garder les mêmes réglages sur d’autres ordinateurs / ajouter un fichier |
 | `noctra ai`, `ai` | agent IA, voir plus bas |
 | `noctra commit`, `gcm` | proposer un message de commit pour les modifications indexées |
 | `noctra theme` | changer de thème avec aperçu en direct, ou directement : `noctra theme dawn` |
@@ -154,6 +155,23 @@ Pour les dev containers, indiquez Noctra comme dotfiles dans VS Code. Chaque nou
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## Plusieurs ordinateurs
+
+`noctra sync` garde identiques sur tous les ordinateurs le thème, la langue, le nom, les langages de programmation, le modèle d’IA, `local.zsh` et les réglages de yazi et btop.
+
+1. **Premier ordinateur :** `noctra sync`. Si vous êtes connecté à GitHub avec `gh`, Noctra y crée le dépôt privé `noctra-sync`. Sinon : `noctra sync setup` avec l’adresse d’un dépôt Git vide.
+2. **Clé :** `noctra sync key` l’affiche. Gardez-la dans votre gestionnaire de mots de passe. Sans elle, personne ne peut lire les données, pas même vous.
+3. **Autre ordinateur :** là aussi `noctra sync`, puis collez la clé.
+
+Ensuite, `noctra sync` suffit sur chaque ordinateur quand vous avez changé quelque chose.
+
+- **Chiffré :** `age` chiffre tout sur votre ordinateur. Le dépôt ne contient qu’un fichier illisible.
+- **Autres fichiers :** `noctra sync add ~/.gitconfig` ajoute des fichiers ou dossiers de votre dossier personnel, `noctra sync remove` les retire.
+- **Jamais inclus :** les clés d’IA et la mémoire de l’IA. Noctra écarte les fichiers typiques contenant clés privées et mots de passe, même dans les dossiers ajoutés. Il ne reconnaît pas les mots de passe dans d’autres fichiers.
+- **Modifié sur deux ordinateurs :** Noctra montre la différence et demande. Tout ce qui a été écrasé se retrouve avec `noctra restore`.
+- **Les suppressions** ne sont pas synchronisées. Retirez d’abord le fichier avec `noctra sync remove`, puis supprimez-le.
+- **Arrêter :** `noctra sync off`
 
 ## Langages de programmation
 

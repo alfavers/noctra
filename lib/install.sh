@@ -77,6 +77,7 @@ step_editor() {
 
 cmd_install() {
   local lang='' found='' theme='' stacks='' name='' stack only=0 lean=0 tools desktop shell=1
+  git_own
   # Remembered, so that an update does not bring back what was left out.
   tools=$(conf_get tools 1)
   desktop=$(conf_get desktop 1)
@@ -188,6 +189,7 @@ cmd_install() {
 }
 
 cmd_update() {
+  git_own
   if [ -n "$(git -C "$NOCTRA_HOME" status --porcelain)" ]; then
     err "$(t update_dirty "$NOCTRA_HOME")"
     return 1

@@ -110,6 +110,7 @@ También valen F10 y F11: línea siguiente y entrar en la función. En GNOME Ter
 | `noctra new` / `noctra new next shop` | proyecto nuevo con una plantilla |
 | `noctra ssh` / `noctra ssh web1` | elegir un servidor / conectar con Noctra |
 | `noctra container` | elegir un contenedor en marcha y entrar con Noctra |
+| `noctra sync` / `noctra sync add .gitconfig` | mantener iguales los ajustes en otros ordenadores / añadir otro archivo |
 | `noctra ai`, `ai` | agente de IA, ver más abajo |
 | `noctra commit`, `gcm` | proponer un mensaje de commit para los cambios preparados |
 | `noctra theme` | cambiar de tema con vista previa, o directamente: `noctra theme dawn` |
@@ -154,6 +155,23 @@ Para los dev containers, indica Noctra como dotfiles en VS Code. Cada dev contai
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## Varios ordenadores
+
+`noctra sync` mantiene iguales en todos los ordenadores el tema, el idioma, el nombre, los lenguajes de programación, el modelo de IA, `local.zsh` y los ajustes de yazi y btop.
+
+1. **Primer ordenador:** `noctra sync`. Si has iniciado sesión en GitHub con `gh`, Noctra crea allí el repositorio privado `noctra-sync`. Si no: `noctra sync setup` con la dirección de un repositorio Git vacío.
+2. **Clave:** `noctra sync key` la muestra. Guárdala en tu gestor de contraseñas. Sin ella nadie puede leer los datos, tampoco tú.
+3. **Otro ordenador:** también allí `noctra sync`, luego pega la clave.
+
+Después basta con `noctra sync` en cada ordenador cuando hayas cambiado algo.
+
+- **Cifrado:** `age` lo cifra todo en tu ordenador. En el repositorio solo hay un archivo ilegible.
+- **Más archivos:** `noctra sync add ~/.gitconfig` añade archivos o carpetas de tu carpeta personal, `noctra sync remove` los quita.
+- **Nunca se incluyen** las claves de IA ni la memoria de la IA. Noctra omite los archivos típicos con claves privadas y contraseñas, también en las carpetas añadidas. No reconoce contraseñas en otros archivos.
+- **Modificado en dos ordenadores:** Noctra muestra la diferencia y pregunta. Todo lo sobrescrito está en `noctra restore`.
+- **Los borrados** no se sincronizan. Primero quita el archivo con `noctra sync remove` y después bórralo.
+- **Terminar:** `noctra sync off`
 
 ## Lenguajes de programación
 

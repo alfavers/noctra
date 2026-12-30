@@ -286,3 +286,38 @@ MSG_ssh_usage='Aufruf: noctra ssh [ssh-Optionen] <Server>
 
 Ohne Server zeigt Noctra eine Auswahl aus ~/.ssh/config.'
 MSG_container_usage='Aufruf: noctra container [Name]'
+MSG_help_sync='Einstellungen verschlüsselt mit deinen anderen Rechnern abgleichen'
+MSG_menu_sync='Abgleich'
+MSG_sync_usage='Aufruf: noctra sync                 abgleichen
+  noctra sync setup [Repo]    einrichten, ohne Angabe in einem privaten GitHub-Repo
+  noctra sync add <Datei>     weitere Datei oder Ordner aufnehmen
+  noctra sync remove <Datei>  wieder herausnehmen, die Datei bleibt
+  noctra sync list            zeigen, welche Dateien dabei sind
+  noctra sync key             Schlüssel für den nächsten Rechner zeigen
+  noctra sync off             auf diesem Rechner beenden'
+MSG_sync_intro='Theme, Sprache und local.zsh auf jedem Rechner gleich, verschlüsselt über dein eigenes Git-Repository.'
+MSG_sync_wrong_key='Dieser Schlüssel passt nicht zu den Daten im Repository.'
+MSG_sync_foreign='Die Daten im Repository stammen nicht von dir. Es wurde nichts übernommen.'
+MSG_sync_offline='Das Repository ist nicht erreichbar oder der Zugriff fehlt.'
+MSG_sync_conflict='Auf zwei Rechnern geändert: %s'
+MSG_sync_take='Version vom anderen Rechner nehmen? Nein behält die von hier.'
+MSG_sync_first='Diese Einstellungen kommen von deinem anderen Rechner:'
+MSG_sync_first_ask='Übernehmen? Was du hier hast, wird vorher gesichert.'
+MSG_sync_push_failed='Das Hochladen ist fehlgeschlagen.'
+MSG_sync_same='Alles ist auf dem gleichen Stand.'
+MSG_sync_done='Abgeglichen.'
+MSG_sync_stacks='Programmiersprachen einrichten mit: noctra stack %s'
+MSG_sync_ask_key='Schlüssel vom ersten Rechner (dort: noctra sync key), Eingabe bleibt unsichtbar:'
+MSG_sync_create='Privates Repository noctra-sync auf GitHub anlegen?'
+MSG_sync_need_url='Bitte ein leeres Git-Repository angeben: noctra sync setup git@github.com:ich/noctra-sync.git'
+MSG_sync_not_ours='In diesem Repository liegt schon etwas anderes: %s'
+MSG_sync_key_hint='Für den nächsten Rechner brauchst du den Schlüssel: noctra sync key. Bewahre ihn im Passwortmanager auf.'
+MSG_sync_no_file='Nicht gefunden: %s'
+MSG_sync_outside='Nur Dateien im Home-Ordner lassen sich abgleichen: %s'
+MSG_sync_refused='Private Schlüssel und Passwörter gleicht Noctra nicht ab: %s'
+MSG_sync_need_setup='Der Abgleich ist noch nicht eingerichtet: noctra sync setup'
+MSG_sync_key_warn='Wer diesen Schlüssel hat, kann deine Einstellungen lesen und ändern.'
+MSG_sync_off='Abgleich beendet. Repository und Schlüssel bleiben, der Schlüssel liegt in %s.'
+MSG_sync_old='Im Repository liegt ein älterer Stand als zuletzt hier. Hast du es selbst zurückgesetzt, starte neu mit: noctra sync setup'
+MSG_sync_no_age='age funktioniert hier nicht. Bitte ausführen: noctra install'
+MSG_sync_running='Ein anderer Abgleich läuft gerade.'

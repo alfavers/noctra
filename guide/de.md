@@ -68,6 +68,7 @@ Gelesene Dateien gehen an den gewählten Anbieter. Dateien mit Geheimnissen sind
 - `noctra motion off` schaltet alle Animationen ab, `noctra motion on` wieder ein.
 - `noctra stack` richtet Programmiersprachen ein.
 - Eigene Zsh-Einstellungen gehören nach `~/.config/noctra/local.zsh`.
+- `noctra sync` bringt deine Einstellungen verschlüsselt auf andere Rechner.
 
 ## trouble · Wenn etwas nicht geht
 

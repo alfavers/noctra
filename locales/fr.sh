@@ -286,3 +286,38 @@ MSG_ssh_usage='Utilisation : noctra ssh [options ssh] <serveur>
 
 Sans serveur, Noctra propose ceux de ~/.ssh/config.'
 MSG_container_usage='Utilisation : noctra container [nom]'
+MSG_help_sync='Les mêmes réglages sur tous vos ordinateurs, chiffrés'
+MSG_menu_sync='Synchroniser'
+MSG_sync_usage='Utilisation : noctra sync           synchroniser
+  noctra sync setup [dépôt]     configurer, sans nom dans un dépôt GitHub privé
+  noctra sync add <fichier>     ajouter un fichier ou un dossier
+  noctra sync remove <fichier>  le retirer, le fichier reste
+  noctra sync list              afficher les fichiers inclus
+  noctra sync key               afficher la clé pour le prochain ordinateur
+  noctra sync off               arrêter sur cet ordinateur'
+MSG_sync_intro='Le même thème, la même langue et le même local.zsh partout, chiffrés dans votre propre dépôt Git.'
+MSG_sync_wrong_key='Cette clé ne correspond pas aux données du dépôt.'
+MSG_sync_foreign='Les données du dépôt ne viennent pas de vous. Rien n’a été repris.'
+MSG_sync_offline='Le dépôt est inaccessible.'
+MSG_sync_conflict='Modifié sur deux ordinateurs : %s'
+MSG_sync_take='Prendre la version de l’autre ordinateur ? Non garde celle d’ici.'
+MSG_sync_first='Ces réglages viennent de votre autre ordinateur :'
+MSG_sync_first_ask='Les reprendre ? Ce que vous avez ici est d’abord sauvegardé.'
+MSG_sync_push_failed='L’envoi a échoué.'
+MSG_sync_same='Tout est à jour.'
+MSG_sync_done='Synchronisé.'
+MSG_sync_stacks='Installez les langages avec : noctra stack %s'
+MSG_sync_ask_key='Clé du premier ordinateur (là-bas : noctra sync key), la saisie reste invisible :'
+MSG_sync_create='Créer le dépôt privé noctra-sync sur GitHub ?'
+MSG_sync_need_url='Indiquez un dépôt Git vide : noctra sync setup git@github.com:moi/noctra-sync.git'
+MSG_sync_not_ours='Ce dépôt contient déjà autre chose : %s'
+MSG_sync_key_hint='Pour le prochain ordinateur, il vous faut la clé : noctra sync key. Gardez-la dans votre gestionnaire de mots de passe.'
+MSG_sync_no_file='Introuvable : %s'
+MSG_sync_outside='Seuls les fichiers du dossier personnel peuvent être synchronisés : %s'
+MSG_sync_refused='Noctra ne synchronise ni clés privées ni mots de passe : %s'
+MSG_sync_need_setup='La synchronisation n’est pas encore configurée : noctra sync setup'
+MSG_sync_key_warn='Quiconque possède cette clé peut lire et modifier vos réglages.'
+MSG_sync_off='Synchronisation arrêtée. Le dépôt et la clé restent, la clé est dans %s.'
+MSG_sync_old='Le dépôt contient un état plus ancien que la dernière fois ici. Si vous l’avez rétabli vous-même, recommencez avec : noctra sync setup'
+MSG_sync_no_age='age ne fonctionne pas ici. Lancez : noctra install'
+MSG_sync_running='Une autre synchronisation est en cours.'

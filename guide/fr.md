@@ -68,6 +68,7 @@ Les fichiers lus sont envoyés au fournisseur choisi. Les fichiers contenant des
 - `noctra motion off` désactive toutes les animations, `noctra motion on` les réactive.
 - `noctra stack` installe des langages de programmation.
 - Vos réglages Zsh vont dans `~/.config/noctra/local.zsh`.
+- `noctra sync` apporte vos réglages, chiffrés, sur d’autres ordinateurs.
 
 ## trouble · En cas de problème
 

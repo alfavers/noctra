@@ -68,6 +68,7 @@ Files the agent reads go to the provider you chose. Files with secrets are block
 - `noctra motion off` switches all animations off, `noctra motion on` on again.
 - `noctra stack` sets up programming languages.
 - Your own Zsh settings belong in `~/.config/noctra/local.zsh`.
+- `noctra sync` brings your settings to other computers, encrypted.
 
 ## trouble · When something does not work
 

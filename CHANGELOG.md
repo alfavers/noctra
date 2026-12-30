@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.18.0 – 30.12.2026
+
+- `noctra sync`: dieselben Einstellungen auf allen Rechnern, auf dem eigenen Rechner mit age verschlüsselt, über ein eigenes Git-Repository
+- Eigene Dateien und Ordner lassen sich aufnehmen, typische Dateien mit privaten Schlüsseln und Passwörtern bleiben draußen
+- Haben zwei Rechner dasselbe geändert, fragt Noctra. Überschriebenes liegt in den Sicherungen
+
 ## 1.17.0 – 30.12.2026
 
 - `noctra ssh`: auf jedem Server Prompt, Farben, Kürzel und tmux von Noctra. Dort wird nichts installiert und keine deiner Dateien geändert

@@ -38,6 +38,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra new next shop` | neues Projekt aus einer von über 20 Vorlagen |
 | `noctra ssh web1` | auf einen Server, mit Prompt, Farben und Kürzeln |
 | `noctra container` | dasselbe für laufende Container |
+| `noctra sync` | Einstellungen verschlüsselt mit anderen Rechnern abgleichen |
 | `noctra guide` | Anleitung mit Beispielen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln |
 | `noctra motion off` | Animationen abschalten |

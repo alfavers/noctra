@@ -110,6 +110,7 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra new` / `noctra new next shop` | neues Projekt aus einer Vorlage |
 | `noctra ssh` / `noctra ssh web1` | Server wählen / mit Noctra verbinden |
 | `noctra container` | laufenden Container wählen und mit Noctra betreten |
+| `noctra sync` / `noctra sync add .gitconfig` | Einstellungen mit anderen Rechnern abgleichen / weitere Datei aufnehmen |
 | `noctra ai`, `ai` | KI-Agent, siehe unten |
 | `noctra commit`, `gcm` | Commit-Nachricht für vorgemerkte Änderungen vorschlagen lassen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln, oder direkt: `noctra theme dawn` |
@@ -154,6 +155,23 @@ Für Dev-Container trägst du Noctra in VS Code als Dotfiles ein. Jeder neue Dev
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## Mehrere Rechner
+
+`noctra sync` hält Theme, Sprache, Name, Programmiersprachen, KI-Modell, `local.zsh` und die Einstellungen von yazi und btop auf allen Rechnern gleich.
+
+1. **Erster Rechner:** `noctra sync`. Bist du bei GitHub mit `gh` angemeldet, legt Noctra dort das private Repository `noctra-sync` an. Sonst: `noctra sync setup` mit der Adresse eines leeren Git-Repositorys.
+2. **Schlüssel:** `noctra sync key` zeigt ihn. Bewahre ihn im Passwortmanager auf. Ohne ihn kann niemand die Daten lesen, auch du nicht.
+3. **Weiterer Rechner:** auch dort `noctra sync`, dann den Schlüssel einfügen.
+
+Danach genügt auf jedem Rechner `noctra sync`, wenn du etwas geändert hast.
+
+- **Verschlüsselt:** `age` verschlüsselt alles auf deinem Rechner. Im Repository liegt nur eine unlesbare Datei.
+- **Weitere Dateien:** `noctra sync add ~/.gitconfig` nimmt Dateien oder Ordner aus deinem Home-Ordner auf, `noctra sync remove` nimmt sie heraus.
+- **Nie dabei** sind die KI-Schlüssel und das Gedächtnis der KI. Typische Dateien mit privaten Schlüsseln und Passwörtern lässt Noctra auch in aufgenommenen Ordnern aus. Passwörter in anderen Dateien erkennt es nicht.
+- **Auf zwei Rechnern geändert:** Noctra zeigt den Unterschied und fragt. Alles Überschriebene findest du mit `noctra restore`.
+- **Löschen** gleicht Noctra nicht ab. Nimm die Datei erst mit `noctra sync remove` heraus und lösche sie dann.
+- **Beenden:** `noctra sync off`
 
 ## Programmiersprachen
 
