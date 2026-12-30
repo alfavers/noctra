@@ -264,3 +264,22 @@ break" "$HOME/a/odd/#hash" "$HOME/a/-n"
   on a "$ROOT/bin/noctra" sync
   ! git -C "$HOME/repo.git" show main:noctra.age | age -d -i "$HOME/key" | tail -n +2 | tar -tf - | grep home/.*sync
 }
+
+@test "sync: a fixed theme on one computer ends the automatic one on the other" {
+  two_computers
+  # Both follow the system, and each shows something else.
+  for computer in a b; do echo theme_auto=on >>"$HOME/$computer/.config/noctra/settings.conf"; done
+  sed -i.bak 's/^theme=.*/theme=dawn/' "$HOME/b/.config/noctra/settings.conf"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  grep -qx theme=aurora "$HOME/a/.config/noctra/settings.conf"
+  grep -qx theme=dawn "$HOME/b/.config/noctra/settings.conf"
+  on a "$ROOT/bin/noctra" theme ember
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  on a "$ROOT/bin/noctra" sync
+  for computer in a b; do
+    grep -qx theme=ember "$HOME/$computer/.config/noctra/settings.conf"
+    grep -qx theme_auto=off "$HOME/$computer/.config/noctra/settings.conf"
+  done
+}

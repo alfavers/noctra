@@ -26,6 +26,8 @@ Everything in detail is in the manual: [Deutsch](docs/manual.de.md) · [English]
 
 ![Night, Aurora, Velvet and Dawn](docs/images/themes.png)
 
+`noctra theme auto` follows the light and dark mode of the system. Two more themes have high contrast (WCAG AAA).
+
 ## AI agent
 
 `noctra ai setup` selects **Claude**, **OpenAI**, **Mistral** or your existing **Claude Code** login. API keys stay in the

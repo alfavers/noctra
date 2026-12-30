@@ -51,6 +51,10 @@ pick() { # label header [fzf options...]; reads "id<TAB>text" lines
 # Colour sample, shown while browsing the themes.
 theme_sample() { # name
   local c
+  if [ "$1" = auto ]; then
+    printf '\n  %s\n' "$(t look_card)"
+    return 0
+  fi
   # shellcheck source=/dev/null
   . "$NOCTRA_HOME/themes/$1.sh"
   local r=$'\e[0m' bg
@@ -86,14 +90,17 @@ theme_pick() {
   current=$(conf_get theme night)
   self=$(printf '%q' "$NOCTRA_HOME/bin/noctra")
   # The active theme comes first, so opening the list changes nothing.
-  choice=$(for item in "$current" $(theme_available | grep -vxF -- "$current"); do _theme_item "$item"; done |
+  choice=$({
+    ! look_on || printf 'auto\t◐ %s\n' "$(t look_item)"
+    for item in "$current" $(theme_available | grep -vxF -- "$current"); do _theme_item "$item"; done
+    look_on || printf 'auto\t◐ %s\n' "$(t look_item)"
+  } |
     pick "$(t help_theme)" "$(t pick_hint)" --ansi --preview "$self _sample {1}" --preview-window right,60%,border-left \
       --bind "focus:execute-silent($self _apply {1})") || choice=
   if [ -n "$choice" ]; then
     cmd_theme "$choice"
   else
-    theme_render "$current"
-    theme_reload
+    theme_alone theme_refresh
   fi
 }
 
@@ -337,5 +344,6 @@ shell_strings() {
     printf "_noctra_colors[fg]=\$'\\\\e[1;38;2;%sm'\n" "$(mix "$FG" "$FG" 0)"
     printf "_noctra_colors[muted]=\$'\\\\e[38;2;%sm'\n" "$(mix "$MUTED" "$MUTED" 0)"
     printf "_noctra_colors[key]=\$'\\\\e[1;38;2;%s;48;2;%sm'\n" "$(mix "$ACCENT" "$ACCENT" 0)" "$(mix "$BG_SEL" "$BG_SEL" 0)"
-  } >"$NOCTRA_CACHE/strings.zsh"
+  } >"$NOCTRA_CACHE/strings.zsh.$$"
+  mv -f "$NOCTRA_CACHE/strings.zsh.$$" "$NOCTRA_CACHE/strings.zsh"
 }

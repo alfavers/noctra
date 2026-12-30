@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.19.0 – 30.12.2026
+
+- `noctra theme auto`: hell und dunkel mit dem System, mit je einem Theme deiner Wahl
+- Neue Themes `contrast-dark` und `contrast-light` mit hohem Kontrast (WCAG AAA). Mit `auto` kommen sie von selbst, wenn das System mehr Kontrast wünscht
+- Offene Shells übernehmen ein neues Theme bei der nächsten Eingabezeile, ohne Neustart
+
 ## 1.18.0 – 30.12.2026
 
 - `noctra sync`: dieselben Einstellungen auf allen Rechnern, auf dem eigenen Rechner mit age verschlüsselt, über ein eigenes Git-Repository

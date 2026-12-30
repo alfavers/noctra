@@ -5,7 +5,7 @@
 SYNC_KEY=$NOCTRA_CONFIG/sync.key
 SYNC_LIST=$NOCTRA_CONFIG/sync.list
 SYNC_DIR=$NOCTRA_STATE/sync
-SYNC_SETTINGS='lang theme name stacks motion ai_provider ai_model_claude ai_model_openai ai_model_mistral ai_model_claude-code'
+SYNC_SETTINGS='lang theme theme_auto theme_light theme_dark name stacks motion ai_provider ai_model_claude ai_model_openai ai_model_mistral ai_model_claude-code'
 
 _sync_git() {
   # A repository without working files: nothing of it is ever written into a folder.
@@ -137,7 +137,8 @@ _sync_known() { # folder path
   case $2 in
     settings/theme) theme_available | in_list "$value" ;;
     settings/lang) i18n_available | in_list "$value" ;;
-    settings/motion) [ "$value" = on ] || [ "$value" = off ] ;;
+    settings/theme_light | settings/theme_dark) theme_available | in_list "$value" ;;
+    settings/motion | settings/theme_auto) [ "$value" = on ] || [ "$value" = off ] ;;
     settings/stacks) ! printf '%s\n' "$value" | tr ',' '\n' | grep -vxF "$(stack_available)" >/dev/null ;;
   esac
 }
@@ -219,8 +220,8 @@ _sync_decide() { # work path
 
 # One round in a private folder. Returns 3 if another computer was faster.
 _sync_round() { # work
-  local work=$1 path list taken='' parent='' sent=0 old_theme old_lang old_stacks old_motion remote=0
-  old_theme=$(conf_get theme) old_lang=$(conf_get lang) old_stacks=$(conf_get stacks) old_motion=$(conf_get motion)
+  local work=$1 path list taken='' parent='' sent=0 old_theme old_lang old_stacks old_motion old_auto auto='' remote=0
+  old_theme=$(conf_get theme) old_lang=$(conf_get lang) old_stacks=$(conf_get stacks) old_motion=$(conf_get motion) old_auto=$(conf_get theme_auto)
   SYNC_NUMBER=$(cat "$SYNC_DIR/number" 2>/dev/null) || SYNC_NUMBER=0
   rm -rf "$work/local" "$work/remote" "$work/result"
   # Interrupted while the last state was stored.
@@ -263,7 +264,11 @@ EOF
   # First every decision, then the changes: whoever stops in between has changed nothing.
   # The questions need the terminal, so the list comes in through another number.
   while IFS= read -r path <&3; do
+    # The first line of the list is always there.
     [ -n "$path" ] || continue
+    [ -f "$work/local/$path" ] || [ -f "$work/remote/$path" ] || continue
+    # With "auto" every computer shows what its own system asks for.
+    if [ "$path" = settings/theme ] && [ "$auto" = on ]; then continue; fi
     if ! _sync_accepts "$path" "$list" || ! _sync_known "$work/remote" "$path"; then
       case $path in
         home/*) ;;
@@ -271,7 +276,13 @@ EOF
       esac
       continue
     fi
-    _sync_decide "$work" "$path" 3<&- || return 4
+    if [ "$path" = settings/theme ] && [ "$old_auto" = on ] && [ -f "$work/remote/$path" ]; then
+      # The other computer went back to a fixed theme. What is shown here was only the choice of the system.
+      SYNC_TAKE=remote
+    else
+      _sync_decide "$work" "$path" 3<&- || return 4
+    fi
+    [ "$path" != settings/theme_auto ] || auto=$(cat "$work/$SYNC_TAKE/$path")
     # For example a file here that is a folder on the other computer.
     _sync_put "$work/$SYNC_TAKE/$path" "$work/result/$path" 2>/dev/null || {
       err "$(t block_failed "$(_sync_name "$path")")"
@@ -280,7 +291,8 @@ EOF
     [ "$SYNC_TAKE" = local ] || taken="$taken$path
 "
   done 3<<EOF
-$({ _sync_files "$work/local" && _sync_files "$work/remote"; } | sort -u)
+settings/theme_auto
+$({ _sync_files "$work/local" && _sync_files "$work/remote"; } | sort -u | grep -vx settings/theme_auto)
 EOF
 
   while IFS= read -r path; do
@@ -295,8 +307,12 @@ $taken
 EOF
 
   [ "$old_lang" = "$(conf_get lang)" ] || i18n_load "$(conf_get lang)"
-  if [ "$old_theme$old_lang$old_motion" != "$(conf_get theme)$(conf_get lang)$(conf_get motion)" ]; then
-    theme_render "$(conf_get theme night)" && theme_reload || return 1
+  if [ "${old_auto:-off}" != "$(conf_get theme_auto off)" ]; then
+    if look_on; then look_start || true; else look_stop; fi
+  fi
+  theme_alone look_update || true
+  if [ "$old_theme$old_lang$old_motion$old_auto" != "$(conf_get theme)$(conf_get lang)$(conf_get motion)$(conf_get theme_auto)" ]; then
+    theme_alone theme_refresh || return 1
   fi
 
   # The first upload happens even without a setting: it ties the repository to this key.

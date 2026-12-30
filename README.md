@@ -20,7 +20,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 |---|---|
 | `--yes` | alle Fragen mit Ja beantworten |
 | `--lang de\|en\|fr\|es` | Sprache |
-| `--theme night\|aurora\|velvet\|ember\|dawn` | Theme |
+| `--theme night\|aurora\|velvet\|ember\|dawn\|contrast-dark\|contrast-light` | Theme |
 | `--stacks node,python,go` | Programmiersprachen: `node`, `python`, `go`, `rust`, `java`, `flutter`, `cloud` |
 | `--name Hadi` | Name in der Begrüßung |
 | `--no-desktop` | ohne kitty und Schrift, etwa für Server |
@@ -40,7 +40,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra container` | dasselbe für laufende Container |
 | `noctra sync` | Einstellungen verschlüsselt mit anderen Rechnern abgleichen |
 | `noctra guide` | Anleitung mit Beispielen |
-| `noctra theme` | Theme mit Live-Vorschau wechseln |
+| `noctra theme` | Theme mit Live-Vorschau wechseln, `noctra theme auto`: hell und dunkel mit dem System |
 | `noctra motion off` | Animationen abschalten |
 | `noctra lang` | Sprache wechseln |
 | `noctra stack rust` | Programmiersprache hinzufügen |

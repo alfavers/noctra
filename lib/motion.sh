@@ -45,8 +45,7 @@ cmd_motion() { # [on|off|toggle]
       ;;
   esac
   conf_set motion "$wanted"
-  theme_render "$(conf_get theme night)"
-  theme_reload
+  theme_alone theme_refresh
   ok "$(t "motion_$wanted")"
 }
 

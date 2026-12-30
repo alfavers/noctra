@@ -1,0 +1,177 @@
+load helper
+
+# A desktop that says what the files "scheme" and "contrast" hold, and a service manager that only writes down.
+desktop() {
+  mkdir -p "$HOME/fake"
+  cat >"$HOME/fake/gdbus" <<'S'
+#!/bin/sh
+for last; do :; done
+case $* in
+  *monitor*) echo "/org/freedesktop/portal/desktop: org.freedesktop.portal.Settings.SettingChanged ('org.freedesktop.appearance', 'color-scheme', <uint32 1>)" ;;
+  *) [ -r "$HOME/fake/$last" ] && printf '(<<uint32 %s>>,)\n' "$(cat "$HOME/fake/$last")" ;;
+esac
+S
+  printf '#!/bin/sh\necho "$*" >>"$HOME/fake/calls"\n' >"$HOME/fake/systemctl"
+  printf '#!/bin/sh\nexit 1\n' >"$HOME/fake/gsettings"
+  chmod +x "$HOME"/fake/*
+  export PATH=$HOME/fake:$PATH NOCTRA_SETTINGS_TEST=1
+  unset WSL_DISTRO_NAME
+  echo 0 >"$HOME/fake/contrast"
+  echo "$1" >"$HOME/fake/color-scheme"
+}
+
+shown() { sed -n 's/^theme=//p' "$HOME/.config/noctra/settings.conf"; }
+
+@test "auto follows the system, with the themes the user chose" {
+  [ "$(uname)" = Linux ] || skip
+  desktop 1
+  noctra theme ember
+  noctra theme auto
+  [ "$(shown)" = ember ]
+  echo 2 >"$HOME/fake/color-scheme"
+  noctra _look
+  [ "$(shown)" = dawn ]
+  grep -q 'kind = "light"' "$HOME/.cache/noctra/theme/palette.lua"
+  echo 1 >"$HOME/fake/color-scheme"
+  noctra _look watch
+  [ "$(shown)" = ember ]
+  noctra theme auto contrast-light velvet
+  [ "$(shown)" = velvet ]
+  echo 0 >"$HOME/fake/color-scheme"
+  noctra _look
+  [ "$(shown)" = contrast-light ]
+}
+
+@test "the wish for more contrast wins over the chosen themes" {
+  [ "$(uname)" = Linux ] || skip
+  desktop 1
+  noctra theme auto
+  echo 1 >"$HOME/fake/contrast"
+  noctra _look
+  [ "$(shown)" = contrast-dark ]
+  echo 2 >"$HOME/fake/color-scheme"
+  noctra _look
+  [ "$(shown)" = contrast-light ]
+  echo 0 >"$HOME/fake/contrast"
+  noctra _look
+  [ "$(shown)" = dawn ]
+}
+
+@test "a fixed theme ends the automatic one and removes the service" {
+  [ "$(uname)" = Linux ] || skip
+  desktop 1
+  noctra theme auto
+  unit=$HOME/.config/systemd/user/noctra-look.service
+  grep -qF "ExecStart=\"$ROOT/bin/noctra\" _look watch" "$unit"
+  grep -q 'enable.*noctra-look' "$HOME/fake/calls"
+  noctra theme aurora
+  [ ! -e "$unit" ]
+  grep -q 'disable.*noctra-look' "$HOME/fake/calls"
+  echo 2 >"$HOME/fake/color-scheme"
+  noctra _look
+  [ "$(shown)" = aurora ]
+  noctra theme auto
+  noctra uninstall --yes
+  [ ! -e "$unit" ]
+}
+
+@test "a system that says nothing changes nothing" {
+  [ "$(uname)" = Linux ] || skip
+  desktop 1
+  rm "$HOME/fake/color-scheme"
+  noctra theme ember
+  run noctra theme auto
+  [ "$status" -eq 1 ]
+  [ "$(shown)" = ember ]
+  ! grep -q theme_auto=on "$HOME/.config/noctra/settings.conf"
+  run noctra theme auto nope
+  [ "$status" -eq 2 ]
+}
+
+@test "open shells follow at the next prompt, own settings stay" {
+  noctra install --config-only --yes
+  noctra theme night
+  mkdir -p "$HOME/.config/noctra"
+  echo "BAT_THEME=mine; ZSH_HIGHLIGHT_STYLES[path]='fg=red'" >"$HOME/.config/noctra/local.zsh"
+  run env ROOT="$ROOT" zsh -d -ic '
+    before=$FZF_DEFAULT_OPTS
+    touch -t 202001010000 $_noctra_cache/theme/theme.zsh; _noctra_look_follow
+    "$ROOT/bin/noctra" theme dawn >/dev/null
+    _noctra_look_follow
+    print -r -- "kind=$NOCTRA_THEME_KIND bat=$BAT_THEME path=$ZSH_HIGHLIGHT_STYLES[path] command=$ZSH_HIGHLIGHT_STYLES[command]"
+    [[ $before != $FZF_DEFAULT_OPTS && $FZF_DEFAULT_OPTS == *$_noctra_fzf_colors* ]] && print fzf=new' </dev/null
+  [[ $output == *'kind=light bat=mine path=fg=red command=fg=#2458c5'* ]]
+  [[ $output == *fzf=new* ]]
+}
+
+@test "changes at the same time end with one complete theme" {
+  [ "$(uname)" = Linux ] || skip
+  desktop 1
+  noctra theme auto dawn velvet
+  for i in 1 2 3 4; do
+    echo $((i % 2 + 1)) >"$HOME/fake/color-scheme"
+    noctra _look 2>>"$HOME/errors" & one=$!
+    noctra _look 2>>"$HOME/errors" & two=$!
+    wait "$one"
+    wait "$two"
+  done
+  noctra _look & one=$!
+  noctra theme ember
+  wait "$one"
+  [ ! -s "$HOME/errors" ]
+  [ "$(shown)" = ember ]
+  [ "$(cat "$HOME/.cache/noctra/theme/name")" = ember ]
+  [ ! -e "$HOME/.cache/noctra/theme.lock" ]
+}
+
+@test "an interrupted change is made up for, a lock left behind does not block" {
+  [ "$(uname)" = Linux ] || skip
+  desktop 1
+  noctra theme auto dawn velvet
+  rm "$HOME/.cache/noctra/theme/name"
+  mkdir "$HOME/.cache/noctra/theme.lock"
+  sh -c 'echo $$' >"$HOME/.cache/noctra/theme.lock/pid"
+  noctra _look
+  [ "$(cat "$HOME/.cache/noctra/theme/name")" = velvet ]
+}
+
+@test "the service uses the folders of the shell and comes back with a new installation" {
+  [ "$(uname)" = Linux ] || skip
+  desktop 1
+  export XDG_CACHE_HOME="$HOME/other 100%"
+  noctra theme auto
+  unit=$HOME/.config/systemd/user/noctra-look.service
+  grep -qxF "Environment=\"XDG_CACHE_HOME=$HOME/other 100%%\"" "$unit"
+  rm "$unit"
+  noctra install --config-only --yes
+  [ -f "$unit" ]
+}
+
+@test "without the target of the desktop session every shell looks itself" {
+  [ "$(uname)" = Linux ] || skip
+  desktop 1
+  printf '#!/bin/sh\ncase $* in *is-active*) exit 3 ;; esac\n' >"$HOME/fake/systemctl"
+  noctra theme auto
+  [ ! -e "$HOME/.config/systemd/user/noctra-look.service" ]
+  grep -qx _noctra_look=1 "$HOME/.cache/noctra/theme/theme.zsh"
+  # An update over SSH leaves the service of the desktop alone.
+  mkdir -p "$HOME/.config/systemd/user"
+  echo unit >"$HOME/.config/systemd/user/noctra-look.service"
+  SSH_CONNECTION=x noctra install --config-only --yes
+  [ -f "$HOME/.config/systemd/user/noctra-look.service" ]
+}
+
+@test "a shell started before the first theme keeps its fzf options" {
+  noctra install --config-only --yes
+  mv "$HOME/.cache/noctra/theme/theme.zsh" "$HOME/theme.zsh"
+  run zsh -d -ic 'before=$FZF_DEFAULT_OPTS; mv ~/theme.zsh $_noctra_cache/theme/theme.zsh; _noctra_look_follow; [[ -n $before && $before == $FZF_DEFAULT_OPTS ]] && print same' </dev/null
+  [[ $output == *same* ]]
+}
+
+@test "values the user removed do not come back" {
+  noctra install --config-only --yes
+  echo "unset BAT_THEME 'ZSH_HIGHLIGHT_STYLES[path]'" >"$HOME/.config/noctra/local.zsh"
+  run env ROOT="$ROOT" zsh -d -ic '"$ROOT/bin/noctra" theme dawn >/dev/null; _noctra_look_follow
+    print "$NOCTRA_THEME_KIND ${+BAT_THEME} ${+ZSH_HIGHLIGHT_STYLES[path]}"' </dev/null
+  [[ $output == *'light 0 0'* ]]
+}

@@ -70,6 +70,6 @@ cmd_lang() {
   fi
   conf_set lang "$lang"
   i18n_load "$lang"
-  shell_strings "$(conf_get theme night)"
+  theme_alone shell_strings "$(conf_get theme night)"
   ok "$(t lang_set "$lang")"
 }

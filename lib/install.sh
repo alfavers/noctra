@@ -67,7 +67,11 @@ config_links() {
 }
 
 step_tools() { tools_mise && tools_config && tools_install; }
-step_theme() { theme_render "$(conf_get theme night)" && theme_reload && ok "$(conf_get theme night)"; }
+step_theme() {
+  # Again after an uninstall, and after an update the service may have to look different.
+  if look_on; then look_start || true; fi
+  theme_alone theme_refresh && ok "$(conf_get theme night)"
+}
 step_config() { rm -rf "$NOCTRA_CACHE/init" && config_links && config_blocks; }
 
 # Loads the editor plugins now instead of at the first start.
@@ -144,7 +148,10 @@ cmd_install() {
   }
   [ -z "$found" ] || conf_set lang "$found"
 
-  [ -z "$theme" ] || conf_set theme "$theme"
+  if [ -n "$theme" ]; then
+    look_off
+    conf_set theme "$theme"
+  fi
   [ -z "$name" ] || conf_set name "$(printf '%s' "$name" | tr -d '[:cntrl:]')"
   if [ "$lean" = 1 ]; then
     lean_install
@@ -223,6 +230,7 @@ EOF
   rm -rf "$NOCTRA_STATE/blocks" "$NOCTRA_STATE/managed"
   rm -f "$NOCTRA_BIN/noctra" "$MISE_CONF"/noctra.toml "$MISE_CONF"/noctra-*.toml "$NOCTRA_STATE/created"
   rm -rf "$HOME/.cache/noctra-lean"
+  look_stop
   [ ! -L "$CONFIG_ROOT/noctra-nvim" ] || rm -f "$CONFIG_ROOT/noctra-nvim"
   terminal_remove
   rm -rf "$NOCTRA_CACHE" "$NOCTRA_PLUGINS"

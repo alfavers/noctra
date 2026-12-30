@@ -22,6 +22,28 @@ contrast() {
   done
 }
 
+@test "the contrast themes reach WCAG AAA on every background with text" {
+  for file in "$ROOT"/themes/contrast-*.sh; do
+    # shellcheck source=/dev/null
+    . "$file"
+    # Changed lines too: a diff is where colours matter most.
+    for ground in "$BG" "$BG_ALT" "$DIFF_ADD" "$DIFF_DEL"; do
+      for color in "$FG" "$FG_DIM" "$RED" "$ORANGE" "$YELLOW" "$GREEN" "$CYAN" "$BLUE" "$PURPLE" "$PINK" "$MUTED"; do
+        value=$(contrast "$color" "$ground")
+        [ "$value" -ge 700 ] || { echo "$file $color on $ground $value"; return 1; }
+      done
+    done
+    for ground in "$BG_SEL" "$DIFF_ADD_EMPH" "$DIFF_DEL_EMPH"; do
+      for color in "$RED" "$ORANGE" "$YELLOW" "$GREEN" "$CYAN" "$BLUE" "$PURPLE" "$PINK" "$MUTED"; do
+        value=$(contrast "$color" "$ground")
+        [ "$value" -ge 450 ] || { echo "$file $color on $ground $value"; return 1; }
+      done
+      value=$(contrast "$FG" "$ground")
+      [ "$value" -ge 700 ] || { echo "$file text on $ground $value"; return 1; }
+    done
+  done
+}
+
 @test "every theme generates complete files for all tools" {
   for file in "$ROOT"/themes/*.sh; do
     name=$(basename "$file" .sh)

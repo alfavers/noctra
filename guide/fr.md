@@ -65,6 +65,7 @@ Les fichiers lus sont envoyés au fournisseur choisi. Les fichiers contenant des
 ## look · Apparence et langue
 
 - `noctra theme` change le thème avec un aperçu, `noctra lang` la langue.
+- `noctra theme auto` passe du clair au sombre avec le système, `noctra theme contrast-dark` a un contraste particulièrement élevé.
 - `noctra motion off` désactive toutes les animations, `noctra motion on` les réactive.
 - `noctra stack` installe des langages de programmation.
 - Vos réglages Zsh vont dans `~/.config/noctra/local.zsh`.

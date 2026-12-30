@@ -1,7 +1,7 @@
 # shellcheck shell=bash disable=SC2034
 # Paths, versions and settings.
 
-NOCTRA_VERSION=1.18.0
+NOCTRA_VERSION=1.19.0
 # shellcheck disable=SC2034
 NOCTRA_COMMANDS='install update uninstall doctor theme motion lang stack project run new ssh container sync ai commit bench keys guide restore'
 

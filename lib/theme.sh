@@ -24,11 +24,41 @@ theme_ansi() {
   ANSI="$black $RED $GREEN $YELLOW $BLUE $PURPLE $CYAN $ANSI_WHITE $MUTED $RED $GREEN $ORANGE $BLUE $PINK $CYAN $FG"
 }
 
+# Only one change of the theme at a time: the service of "noctra theme auto" can come at any moment.
+theme_alone() ( # command
+  lock=$NOCTRA_CACHE/theme.lock try=0
+  if ! mkdir -p "$NOCTRA_CACHE" 2>/dev/null || [ ! -w "$NOCTRA_CACHE" ]; then
+    err "$(t block_failed "$NOCTRA_CACHE")"
+    exit 1
+  fi
+  until mkdir "$lock" 2>/dev/null; do
+    try=$((try + 1))
+    other=$(cat "$lock/pid" 2>/dev/null) || other=
+    # Left behind after a crash.
+    if [ "$try" -ge 300 ] || { [ -n "$other" ] && ! kill -0 "$other" 2>/dev/null; }; then
+      if mv "$lock" "$lock.$$" 2>/dev/null; then rm -rf "$lock.$$"; elif [ "$try" -ge 300 ]; then exit 1; fi
+    fi
+    sleep 0.1
+  done
+  trap 'rm -rf "$lock"' EXIT
+  printf '%s\n' "$$" >"$lock/pid"
+  "$@"
+)
+
+# These three run through theme_alone.
+theme_change() { # name
+  theme_render "$1" && conf_set theme "$1" && theme_reload
+}
+theme_refresh() { theme_render "$(conf_get theme night)" && theme_reload; }
+theme_preview() { theme_render "$1" && theme_reload; }
+
 theme_render() { # name
   local out=$THEME_DIR black white
   # shellcheck source=/dev/null
   . "$NOCTRA_HOME/themes/$1.sh"
   mkdir -p "$out"
+  # The other files are left over from a killed run.
+  rm -f "$out/name" "$out"/theme.zsh.[0-9]*
   shell_strings "$1"
   theme_ansi
   black=${ANSI%% *} white=$ANSI_WHITE
@@ -281,7 +311,8 @@ EOF
 }
 EOF
 
-  cat >"$out/theme.zsh" <<EOF
+  # In one step: open shells read it at any moment.
+  cat >"$out/theme.zsh.$$" <<EOF
 export GLAMOUR_STYLE=$(printf '%q' "$out/glow.json")
 export BAT_THEME=ansi
 export NOCTRA_THEME_KIND=$THEME_KIND
@@ -300,7 +331,9 @@ ZSH_HIGHLIGHT_STYLES[double-quoted-argument]='fg=$GREEN'
 ZSH_HIGHLIGHT_STYLES[single-hyphen-option]='fg=$ORANGE'
 ZSH_HIGHLIGHT_STYLES[double-hyphen-option]='fg=$ORANGE'
 ZSH_HIGHLIGHT_STYLES[comment]='fg=$MUTED'
+_noctra_look=$(if look_on && ! look_watched; then echo 1; else echo 0; fi)
 EOF
+  mv -f "$out/theme.zsh.$$" "$out/theme.zsh"
 
   cat >"$out/palette.lua" <<EOF
 return {
@@ -312,11 +345,15 @@ return {
   diff_add = "$DIFF_ADD", diff_del = "$DIFF_DEL", diff_text = "$DIFF_ADD_EMPH",
 }
 EOF
+  # Complete only from here on.
+  printf '%s\n' "$1" >"$out/name"
 }
 
 # Running programs pick up the new colours without a restart.
 theme_reload() {
   wsl_recolor
+  # With another home folder, for example in a test, the open windows belong to somebody else.
+  real_home || return 0
   if has tmux && tmux info >/dev/null 2>&1; then
     tmux source-file "$THEME_DIR/tmux.conf" || true
   fi
@@ -336,18 +373,23 @@ cmd_theme() {
       theme_pick
       return
     fi
+    ! look_on || printf '* auto\n'
     for item in $(theme_available); do
       [ "$item" = "$current" ] && printf '* %s\n' "$item" || printf '  %s\n' "$item"
     done
     return 0
   fi
+  if [ "$name" = auto ]; then
+    shift
+    look_auto "$@"
+    return
+  fi
   if ! theme_available | in_list "$name"; then
     err "$(t theme_unknown "$name" "$(theme_available | tr '\n' ' ')")"
     return 2
   fi
-  conf_set theme "$name"
-  theme_render "$name"
-  theme_reload
+  look_off
+  theme_alone theme_change "$name"
   apple_switch "$name"
   ok "$(t theme_set "$name")"
 }

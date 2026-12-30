@@ -114,6 +114,7 @@ También valen F10 y F11: línea siguiente y entrar en la función. En GNOME Ter
 | `noctra ai`, `ai` | agente de IA, ver más abajo |
 | `noctra commit`, `gcm` | proponer un mensaje de commit para los cambios preparados |
 | `noctra theme` | cambiar de tema con vista previa, o directamente: `noctra theme dawn` |
+| `noctra theme auto` | claro y oscuro con el sistema |
 | `noctra motion on` / `noctra motion off` | activar o desactivar las animaciones |
 | `noctra lang` | cambiar de idioma |
 | `noctra stack` / `noctra stack rust` | mostrar y añadir lenguajes de programación |
@@ -172,6 +173,16 @@ Después basta con `noctra sync` en cada ordenador cuando hayas cambiado algo.
 - **Modificado en dos ordenadores:** Noctra muestra la diferencia y pregunta. Todo lo sobrescrito está en `noctra restore`.
 - **Los borrados** no se sincronizan. Primero quita el archivo con `noctra sync remove` y después bórralo.
 - **Terminar:** `noctra sync off`
+
+## Claro, oscuro y alto contraste
+
+`noctra theme auto` cambia el tema entre claro y oscuro con el sistema. El tema actual se queda para su mitad del día.
+Así eliges los dos a la vez: `noctra theme auto dawn velvet`. Un tema fijo como `noctra theme night` termina el cambio automático.
+
+- **Alto contraste:** `contrast-dark` y `contrast-light`. Cada color de texto alcanza al menos 7:1 (WCAG AAA) sobre el fondo y en las líneas modificadas. Las palabras resaltadas y las selecciones tienen al menos 4,5:1.
+- **Contraste activado en el sistema:** con `auto`, Noctra usa entonces por sí mismo los temas de contraste.
+- **Ventanas abiertas:** tmux, Neovim y kitty cambian al instante, las shells abiertas en la próxima línea de entrada.
+- **Cómo funciona:** Linux y macOS avisan del cambio mediante un pequeño servicio que instala `auto`. En WSL y sin servicio, Noctra lo comprueba al abrir una shell.
 
 ## Lenguajes de programación
 

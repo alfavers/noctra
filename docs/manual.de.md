@@ -114,6 +114,7 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra ai`, `ai` | KI-Agent, siehe unten |
 | `noctra commit`, `gcm` | Commit-Nachricht für vorgemerkte Änderungen vorschlagen lassen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln, oder direkt: `noctra theme dawn` |
+| `noctra theme auto` | hell und dunkel mit dem System |
 | `noctra motion on` / `noctra motion off` | Animationen ein- oder ausschalten |
 | `noctra lang` | Sprache wechseln |
 | `noctra stack` / `noctra stack rust` | Programmiersprachen zeigen und hinzufügen |
@@ -172,6 +173,16 @@ Danach genügt auf jedem Rechner `noctra sync`, wenn du etwas geändert hast.
 - **Auf zwei Rechnern geändert:** Noctra zeigt den Unterschied und fragt. Alles Überschriebene findest du mit `noctra restore`.
 - **Löschen** gleicht Noctra nicht ab. Nimm die Datei erst mit `noctra sync remove` heraus und lösche sie dann.
 - **Beenden:** `noctra sync off`
+
+## Hell, dunkel und hoher Kontrast
+
+`noctra theme auto` wechselt das Theme mit dem System zwischen hell und dunkel. Das Theme von jetzt bleibt für seine Tageshälfte.
+Beide auf einmal wählst du so: `noctra theme auto dawn velvet`. Ein festes Theme wie `noctra theme night` beendet den Wechsel.
+
+- **Hoher Kontrast:** `contrast-dark` und `contrast-light`. Jede Textfarbe erreicht auf dem Hintergrund und in geänderten Zeilen mindestens 7:1 (WCAG AAA). Hervorgehobene Wörter und Markierungen haben mindestens 4,5:1.
+- **Kontrast im System eingeschaltet:** Mit `auto` nimmt Noctra dann von selbst die Kontrast-Themes.
+- **Offene Fenster:** tmux, Neovim und kitty wechseln sofort, offene Shells bei der nächsten Eingabezeile.
+- **So funktioniert es:** Linux und macOS melden den Wechsel über einen kleinen Dienst, den `auto` einrichtet. In WSL und ohne Dienst sieht Noctra beim Öffnen einer Shell nach.
 
 ## Programmiersprachen
 

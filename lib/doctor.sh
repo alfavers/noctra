@@ -92,6 +92,7 @@ $(managed_files)
 EOF
   check "$(t doctor_git)" 'git config --global user.name "…" && git config --global user.email "…"' _git_identity
   check "$(t doctor_theme)" "noctra theme night" test -s "$THEME_DIR/starship.toml"
+  if look_on && [ -f "$LOOK_UNIT" ]; then check "$(t look_item)" "noctra theme auto" systemctl --user is-active -q noctra-look.service; fi
   check "$(t doctor_font)" "noctra install" _font_there
   tool=$(terminal_name)
   case $tool in

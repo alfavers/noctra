@@ -12,7 +12,8 @@ typeset -U path fpath
 # Terminal.app shows all colours from macOS 26 on, but does not say so.
 [[ $TERM_PROGRAM == Apple_Terminal && $OSTYPE == darwin* && ${${OSTYPE#darwin}%%.*} -ge 25 ]] && export COLORTERM=truecolor
 # Windows Terminal reads new colours only when it starts.
-[[ -t 1 && -n $WT_SESSION && -z $TMUX && -r $_noctra_cache/theme/colours ]] && print -rn -- "$(<$_noctra_cache/theme/colours)"
+_noctra_colours() { [[ -t 1 && -n $WT_SESSION && -z $TMUX && -r $_noctra_cache/theme/colours ]] && print -rn -- "$(<$_noctra_cache/theme/colours)" }
+_noctra_colours
 path=($HOME/.local/bin $path)
 [[ -d $_noctra_cache/init ]] || mkdir -p $_noctra_cache/init
 
@@ -32,6 +33,7 @@ _noctra_init() {
 # Not cached: the output of mise contains the current PATH.
 (( $+commands[mise] )) && eval "$(mise activate zsh)"
 [[ -r $_noctra_cache/theme/theme.zsh ]] && source $_noctra_cache/theme/theme.zsh
+(( ${_noctra_look:-0} )) && { noctra _look >/dev/null 2>&1 </dev/null &! }
 [[ -r $_noctra_cache/strings.zsh ]] && source $_noctra_cache/strings.zsh
 
 # ── Environment ──────────────────────────────────────────────────────
@@ -121,7 +123,7 @@ _noctra_complete() {
     return
   fi
   case $words[2] in
-    theme) items=($NOCTRA_HOME/themes/*.sh(N:t:r)) ;;
+    theme) items=($NOCTRA_HOME/themes/*.sh(N:t:r)); (( CURRENT == 3 )) && items+=(auto) ;;
     motion) items=(on off) ;;
     doctor) items=(--fix) ;;
     run) (( CURRENT == 3 )) && items=(${(f)"$(noctra _tasks 2>/dev/null)"}) ;;
@@ -231,6 +233,7 @@ y() {
 # ── Appearance ───────────────────────────────────────────────────────
 _noctra_init starship init zsh --print-full-init
 source $NOCTRA_HOME/config/zsh/welcome.zsh
+source $NOCTRA_HOME/config/zsh/look.zsh
 [[ -r ${XDG_CONFIG_HOME:-$HOME/.config}/noctra/local.zsh ]] && source ${XDG_CONFIG_HOME:-$HOME/.config}/noctra/local.zsh
 
 # These two wrap the line editor and therefore come last.
