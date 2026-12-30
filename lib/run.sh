@@ -338,5 +338,5 @@ cmd_run() { # [task] [arguments...]
       ;;
   esac
   printf '%s❯ %s%s\n' "$C_ACCENT" "${words[*]}${*:+ $*}" "$C_RESET" >&2
-  cd "$dir" && "${words[@]}" "$@"
+  cd "$dir" && env_start "${words[@]}" "$@"
 }

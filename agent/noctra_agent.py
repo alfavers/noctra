@@ -1413,7 +1413,8 @@ def stop_group(process):
 def clean_env():
     """Commands never see the API keys, and a ripgrep configuration cannot change the tools."""
     hidden = set(KEY_VARS.values()) | {"RIPGREP_CONFIG_PATH"}
-    return {k: v for k, v in os.environ.items() if k not in hidden}
+    # NOCTRA_ENV: like .env files, the variables of the project from the keyring are not for the model.
+    return {**{k: v for k, v in os.environ.items() if k not in hidden}, "NOCTRA_ENV": "0"}
 
 
 # ── Agent loop ───────────────────────────────────────────────────────

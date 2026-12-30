@@ -108,6 +108,7 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra guide` | konu listesiyle rehber |
 | `noctra project`, `p` | bir proje seç ve tmux içinde aç |
 | `noctra run`, `nr` | projenin görevlerini göster ve çalıştır: `nr test`, `nr build`, `nr start` |
+| `noctra env` / `noctra env set AD` | projenin değişkenleri / anahtarlığa gizli bilgi koy |
 | `noctra new` / `noctra new next shop` | şablondan yeni proje |
 | `noctra ssh` / `noctra ssh web1` | sunucu seç / Noctra ile bağlan |
 | `noctra container` | çalışan bir konteyner seç ve Noctra ile içine gir |
@@ -122,8 +123,8 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra focus 25` / `noctra focus stop` | sonunda bildirim veren odak sayacı |
 | `noctra todo Text` / `noctra todo done 1` | görev yaz / bitir |
 | `noctra agenda` / `noctra agenda add` | önümüzdeki iki haftanın randevuları / takvim ekle |
-| `noctra status` / `noctra status add sahip/proje` | sitelerinin ve CI’nin durumu / bir siteyi veya GitHub projesini izle |
-| `noctra gadgets new kahve` / `noctra gadgets test kahve` | kendi gadget’ını oluştur / dene |
+| `noctra status` / `noctra status add sahip/proje` | sitelerinizin ve CI’nizin durumu / bir siteyi veya GitHub projesini izle |
+| `noctra gadgets new kahve` / `noctra gadgets test kahve` | kendi gadget’ınızı oluşturun / deneyin |
 | `noctra notify 30` / `noctra notify off` | 30 saniyeden uzun komutlar için bildirim / kapat |
 | `noctra lang` | dili değiştir |
 | `noctra stack` / `noctra stack rust` | programlama dillerini göster ve ekle |
@@ -145,6 +146,29 @@ Liste yalnızca dosyaları okur, projenin kodu ancak siz bir görev seçince ça
 `noctra new`, framework’ün resmî şablonuyla bir proje oluşturur; Git’i ve `mise.toml` içinde dilin sürümünü de ekler. Dil
 eksikse Noctra kurmayı önerir. Proje, ilk proje klasörünüze yerleşir, bu genellikle `~/Projects` olur. Şablonlar internetten gelir.
 Yeni bir Next.js projesini `nr dev` ile başlatın, çünkü orada `nr start` önce `nr build` bekler.
+
+## Gizli bilgiler ve .env
+
+Bir proje çoğu zaman parola ve anahtar ister. Noctra ile bunlar okunabilir bir dosya yerine sistemin anahtarlığında durabilir ve `noctra run` onları başlarken programa verir. `.env` dosyası tek başına veya anahtarlıkla birlikte çalışmaya devam eder.
+
+| Komut | Amaç |
+|---|---|
+| `noctra env` | tüm değişkenlerin adları ve nereden geldikleri, değerler asla |
+| `noctra env set AD` | değeri sorar ve kaydeder, uzun olanlar şöyle: `noctra env set KEY <key.pem` |
+| `noctra env show AD` / `noctra env remove AD` | bir değeri göster / sil |
+| `noctra env import` / `noctra env export` | `.env` içeriğini anahtarlığa al / anahtarlıktan `.env` yaz |
+| `noctra env file on` / `noctra env file off` | `noctra run` `.env` dosyasını da yükler / artık yüklemez |
+| `noctra env run komut` | herhangi bir komutu değişkenlerle başlat |
+| `noctra env copy klasör` | başka bir projeden al, örneğin klasör taşındıktan sonra |
+| `noctra env list` / `noctra env clear` | değişkeni olan tüm projeler / bu projeninkileri sil |
+
+- **.env eskisi gibi:** Hiçbir şey yapmanız gerekmez. Çoğu framework dosyayı kendisi okur. Bunu yapmayan programlar için `noctra env file on` var, başka bir adla da olur: `noctra env file .env.local`.
+- **Hangisi geçerli:** önce kabukta zaten tanımlı olan, sonra anahtarlık, sonra dosya.
+- **Proje sayılan:** `.git` içeren klasör, Git yoksa değişkenleri kaydettiğiniz klasör ve altındaki her şey. Daha sonra aynı yerde başka bir proje olursa Noctra önce sorar.
+- **İçe alma:** Dosyanız olduğu gibi kalır. Her şey onsuz çalışınca onu kendiniz silin. `$` içeren değerler olduğu gibi alınır.
+- **Sınırlar:** Anahtarlık değerleri diskte korur ve Git’e girmelerini önler. Başlattığınız program onları görür, hesabınızdaki başka programlar da kilidi açık bir anahtarlığa sorabilir. Noctra değerleri yalnızca bu bilgisayarda saklar, `noctra sync` onları kopyalamaz.
+- **Yapay zekâ ajanı:** Değişkenleri almaz, `noctra run` üzerinden de almaz. Kendiniz onlarsız başlatmak için: `NOCTRA_ENV=0 noctra run`.
+- **Nerede:** Linux’ta GNOME Keyring veya KWallet, Mac’te anahtarlık, WSL’de Windows tarafından şifrelenir. Anahtarlığı olmayan bir sunucuda `.env` kullanın.
 
 ## Sunucular ve konteynerler
 
@@ -226,21 +250,21 @@ Orada bir kedi yaşar. İşlemci çok çalışınca koşar, müzikle dans eder, 
 - **Açma ve kapama:** `noctra gadgets` hepsini gösterir, panoda `e` tuşuna basın. Doğrudan: `noctra gadgets off cat media`, tmux için `noctra gadgets bar off`, karşılama için `noctra gadgets welcome off`, hepsi için `noctra gadgets off`.
 - **İnce veya tasarruflu:** `noctra gadgets quality high` kedi ve gökyüzünü iki kat çözünürlükle ve daha akıcı çizer, `eco` daha büyük noktalarla ve daha az işlemle. `auto` ince olanı, pilde ve SSH ile tasarruflu olanı seçer. Panoda `h` tuşu değiştirir.
 - **Hava:** yalnızca `noctra gadgets city Ankara` komutundan sonra. Open-Meteo.com arama için adı, sonra yalnızca yaklaşık bir kilometreye yuvarlanmış konumu alır. `noctra gadgets city off` konumu siler, `noctra gadgets unit f` Fahrenheit gösterir. Veriler: Open-Meteo.com, CC BY 4.0.
-- **Randevular:** `noctra agenda add` bir takvim dosyası, böyle dosyaların olduğu bir klasör veya bir takvimin özel adresini (iCal, `https://…`) sorar; Google, Outlook, iCloud ve Nextcloud bunu sunar. Noctra onu 15 dakikada bir okur ve içinde hiçbir şeyi değiştirmez. Adres parola gibidir: `~/.config/noctra/calendars.txt` içinde kalır, bu dosyayı yalnızca sen okuyabilirsin ve `noctra sync` onu dışarıda bırakır. tmux yalnızca sonraki randevunun saatini gösterir, başlığını asla.
+- **Randevular:** `noctra agenda add` bir takvim dosyası, böyle dosyaların olduğu bir klasör veya bir takvimin özel adresini (iCal, `https://…`) sorar; Google, Outlook, iCloud ve Nextcloud bunu sunar. Noctra onu 15 dakikada bir okur ve içinde hiçbir şeyi değiştirmez. Adres parola gibidir: `~/.config/noctra/calendars.txt` içinde kalır, bu dosyayı yalnızca siz okuyabilirsiniz ve `noctra sync` onu dışarıda bırakır. tmux yalnızca sonraki randevunun saatini gösterir, başlığını asla.
 - **GitHub:** başta kapalıdır. `noctra gadgets on github`, `gh` oturumunuzla açık pull request’leri gösterir.
-- **Durum:** `noctra status add example.com` bir siteyi, `noctra status add sahip/proje` ise oturum açtığın `gh` ile bir GitHub projesinin CI sonucunu izler; CI başka yerde çalışıp GitHub’a yalnızca sonucu bildirse de olur. Noctra, çubuğuyla tmux veya panel açık olduğu sürece 5 dakikada bir sorar. Bir şey bozulursa bildirim göndermeden önce ikinci kez bakar, yeniden çalışınca da haber verir. Kart, bir sertifika bitmeden 14 gün önce de uyarır. Bir sorun varsa `noctra status` 1 koduyla, durum anlaşılamazsa 3 koduyla biter, bu betiklerde işe yarar. Adresler bu bilgisayarda `~/.config/noctra/status.txt` içinde kalır.
+- **Durum:** `noctra status add example.com` bir siteyi, `noctra status add sahip/proje` ise oturum açtığınız `gh` ile bir GitHub projesinin CI sonucunu izler; CI başka yerde çalışıp GitHub’a yalnızca sonucu bildirse de olur. Noctra, çubuğuyla tmux veya panel açık olduğu sürece 5 dakikada bir sorar. Bir şey bozulursa bildirim göndermeden önce ikinci kez bakar, yeniden çalışınca da haber verir. Kart, bir sertifika bitmeden 14 gün önce de uyarır. Bir sorun varsa `noctra status` 1 koduyla, durum anlaşılamazsa 3 koduyla biter, bu betiklerde işe yarar. Adresler bu bilgisayarda `~/.config/noctra/status.txt` içinde kalır.
 - **Dünya saati:** `noctra gadgets world America/New_York Asia/Tokyo`.
 - Diğer tüm değerler bilgisayarınızda kalır. Bazıları her yerde yoktur: müzik yalnızca Linux’ta, işlemci sıcaklığı macOS’ta yok.
 - Araçlar için `python3` gerekir. `noctra motion off` ile görüntü durur.
 
-## Kendi gadget’ların
+## Kendi gadget’larınız
 
 `noctra gadgets new kahve` `~/.config/noctra/gadgets` içinde küçük bir program oluşturur, `noctra gadgets test kahve` onu çalıştırır, kartı ve tüm hataları gösterir. Programlama dili serbesttir.
 
 - Yazdığı metin karta dönüşür. İlk satır aynı zamanda tmux ve karşılama için kısa metindir. Sekme karakteri satırın kalanını sağa taşır.
 - `:green Metin` bir satırı renklendirir (red, orange, yellow, green, cyan, blue, purple, pink, muted), `:bar 70` yüzde çubuğu, `:graph 1 4 2 8` eğri çizer.
 - Dosyanın başındaki yorumlar görünümü belirler: `noctra-title`, `noctra-icon`, `noctra-every` (`30s`, `5m`, `1h`), tmux için `noctra-bar: on` ve karşılama için `noctra-greeting: on`.
-- Böyle bir program senin haklarınla çalışır, bu yüzden yalnızca bildiğini ekle. Noctra yalnızca sana ait olan ve başka kimsenin değiştiremediği programları başlatır ve 20 saniye sonra durdurur. `noctra sync` onları kopyalamaz.
+- Böyle bir program sizin haklarınızla çalışır, bu yüzden yalnızca bildiğinizi ekleyin. Noctra yalnızca size ait olan ve başka kimsenin değiştiremediği programları başlatır ve 20 saniye sonra durdurur. `noctra sync` onları kopyalamaz.
 - Çıktı yoksa kart da yoktur. `noctra gadgets off kahve` onu kapatır; açık bir panel yeni gadget’ı yeniden başlatınca bulur.
 
 ## Bildirimler
@@ -248,8 +272,8 @@ Orada bir kedi yaşar. İşlemci çok çalışınca koşar, müzikle dans eder, 
 Bir komut 20 saniyeden uzun sürdüyse ve penceresi görünmüyorsa, bir bildirim bittiğini veya başarısız olduğunu söyler. `noctra notify 60` süreyi değiştirir, `noctra notify off` kapatır, `noctra notify test` deneme için bir tane gönderir.
 
 - Yalnızca programın adı geçer, örneğin `just test`; seçenekler, dosya adları veya sonrası asla.
-- Editörler, `ssh`, `less` ve içinde çalıştığın diğer programlar sessiz kalır, Ctrl+C ile bitirdiğin her şey de. Eklemek için: `~/.config/noctra/local.zsh` içinde `NOCTRA_QUIET=(name)`.
-- SSH üzerinden bildirimi kendi terminalin gösterir: kitty, Foot, iTerm2, Ghostty ve WezTerm bunu yapabilir.
+- Editörler, `ssh`, `less` ve içinde çalıştığınız diğer programlar sessiz kalır, Ctrl+C ile bitirdiğiniz her şey de. Eklemek için: `~/.config/noctra/local.zsh` içinde `NOCTRA_QUIET=(name)`.
+- SSH üzerinden bildirimi kendi terminaliniz gösterir: kitty, Foot, iTerm2, Ghostty ve WezTerm bunu yapabilir.
 - Terminal, penceresinin önde olup olmadığını söylemiyorsa bildirim her zaman gelir. Mac’te Noctra o zaman hangi programın önde olduğuna bakar.
 
 ## Terminaller
@@ -300,12 +324,12 @@ Bu yol henüz gerçek bir Windows bilgisayarında test edilmedi.
 `noctra ai setup` sağlayıcıyı kurar, `noctra ai` sohbeti başlatır, `noctra ai "soru"` tek bir görev çalıştırır.
 Yanıtlar yazıldıkça paragraf paragraf görünür. Ctrl+C ajanı durdurur. `noctra ai forget` kayıtlı anahtarları siler.
 
-**Ollama:** `noctra ai setup ollama` kendi bilgisayarındaki bir modeli kullanır, anahtar ve ücret gerekmez. Kodun ve soruların orada
-kalır. Ollama’yı ollama.com adresinden kur ve araç kullanabilen bir model yükle, örneğin `ollama pull qwen3:8b`. Kurulum yalnızca uygun
+**Ollama:** `noctra ai setup ollama` kendi bilgisayarınızdaki bir modeli kullanır, anahtar ve ücret gerekmez. Kodunuz ve sorularınız orada
+kalır. Ollama’yı ollama.com adresinden kurun ve araç kullanabilen bir model yükleyin, örneğin `ollama pull qwen3:8b`. Kurulum yalnızca uygun
 modelleri sunar, Ollama’nın kendi bulutunda çalıştırdıklarını sunmaz. Küçük modeller, sağlayıcıların büyük modellerinden daha çok hata
-yapar, bu yüzden değişikliklerini dikkatle incele. Ekran kartı yoksa bir yanıt dakikalar sürebilir. Noctra 32.768 token’lık bir bağlam
+yapar, bu yüzden değişikliklerini dikkatle inceleyin. Ekran kartı yoksa bir yanıt dakikalar sürebilir. Noctra 32.768 token’lık bir bağlam
 kullanır; `OLLAMA_CONTEXT_LENGTH=65536` daha uzun sohbetlere izin verir ve daha çok bellek ister. Ajan en az 8.192 token’lık bir model ister.
-`OLLAMA_HOST` başka bir adres belirtir. Başka bir bilgisayarsa https gerekir ve kodun oraya gider.
+`OLLAMA_HOST` başka bir adres belirtir. Başka bir bilgisayarsa https gerekir ve kodunuz oraya gider.
 
 **Yan panel:** Ctrl+Shift+I veya Alt+I paneli açar ve kapatır, tmux içinde ayrıca Ctrl+A ve sonra a. `noctra ai side`
 aynısını yapar. Panel kapalıyken ajan çalışmaya devam eder, onu yalnızca `/exit` sonlandırır. Her projenin kendi sohbeti vardır.

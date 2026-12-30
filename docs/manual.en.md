@@ -108,6 +108,7 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra guide` | guide with a list of topics |
 | `noctra project`, `p` | pick a project and open it in tmux |
 | `noctra run`, `nr` | show and run the tasks of the project: `nr test`, `nr build`, `nr start` |
+| `noctra env` / `noctra env set NAME` | variables of the project / put a secret into the keyring |
 | `noctra new` / `noctra new next shop` | new project from a template |
 | `noctra ssh` / `noctra ssh web1` | pick a server / connect with Noctra |
 | `noctra container` | pick a running container and enter it with Noctra |
@@ -145,6 +146,29 @@ The list only reads files, code of the project runs once you choose a task.
 `noctra new` creates a project with the official template of the framework, plus Git and the version of the language in `mise.toml`. If the
 language is missing, Noctra offers to set it up. The project goes into your first project folder, usually `~/Projects`. The templates come from the internet.
 Start a fresh Next.js project with `nr dev`, because `nr start` expects `nr build` first there.
+
+## Secrets and .env
+
+A project often needs passwords and keys. With Noctra they can stay in the keyring of the system instead of in a readable file, and `noctra run` hands them to the program when it starts. A `.env` file keeps working, alone or together with the keyring.
+
+| Command | Purpose |
+|---|---|
+| `noctra env` | names of all variables and where they come from, never the values |
+| `noctra env set NAME` | asks for the value and stores it, longer ones like this: `noctra env set KEY <key.pem` |
+| `noctra env show NAME` / `noctra env remove NAME` | show a value / delete it |
+| `noctra env import` / `noctra env export` | take over `.env` into the keyring / write `.env` from the keyring |
+| `noctra env file on` / `noctra env file off` | `noctra run` also loads `.env` / no longer |
+| `noctra env run command` | start any command with the variables |
+| `noctra env copy folder` | take over from another project, for example after moving the folder |
+| `noctra env list` / `noctra env clear` | all projects with variables / delete those of this project |
+
+- **Using .env as before:** You do not have to do anything. Most frameworks read the file themselves. For programs that do not, there is `noctra env file on`, also with another name: `noctra env file .env.local`.
+- **Who wins:** what is already set in the shell, then the keyring, then the file.
+- **What counts as a project:** the folder with `.git`, without Git the folder in which you saved the variables, with everything below it. If a different project is at the same place later, Noctra asks first.
+- **Import:** Your file stays as it is. Delete it yourself once everything runs without it. Values with `$` are taken over literally.
+- **Limits:** The keyring protects the values on the disk and from ending up in Git. A program that you start sees them, and other programs under your account can ask an unlocked keyring too. Noctra stores the values on this computer only, `noctra sync` does not copy them.
+- **AI agent:** It does not get the variables, not even through `noctra run`. Start without them yourself: `NOCTRA_ENV=0 noctra run`.
+- **Where:** GNOME Keyring or KWallet on Linux, the keychain on a Mac, encrypted by Windows in WSL. On a server without a keyring, use `.env`.
 
 ## Servers and containers
 

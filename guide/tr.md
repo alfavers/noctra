@@ -13,6 +13,7 @@ Bir kısayolu mu unuttunuz? `noctra keys`. Bir şey mi takıldı? `noctra doctor
 - **Ctrl+R** geçmişte arar, **Ctrl+T** dosya ekler.
 - `z ad` sık girdiğiniz bir klasöre gider, `y` dosya yöneticisini açar.
 - `nr` projenizi başlatır, test eder ve derler, `noctra new` yeni bir proje oluşturur.
+- `noctra env set AD` projenin gizli bir bilgisini anahtarlığa koyar, `nr` onu programa verir. `.env` dosyaları çalışmaya devam eder.
 - `ll`, `la` ve `lt` dosyaları listeler, `b dosya` renkli gösterir, `md dosya` Markdown’ı işleyerek gösterir.
 - **Alt+A** "büyük dosyaları bul" gibi bir metni komuta dönüştürür, ama çalıştırmaz.
 
@@ -52,7 +53,7 @@ Kendi ayarlarınızın yeri: `~/.config/noctra/nvim.lua`.
 
 ## ai · AI ajanı
 
-`noctra ai setup` Claude, OpenAI, Mistral veya bilgisayarındaki bir modeli (Ollama) kurar. Ardından `ai` projede sohbeti başlatır.
+`noctra ai setup` Claude, OpenAI, Mistral veya bilgisayarınızdaki bir modeli (Ollama) kurar. Ardından `ai` projede sohbeti başlatır.
 
 - Neye ihtiyacınız varsa yazmanız yeterli: "Testin neden başarısız olduğunu bul."
 - Her değişiklik ve her komut önce onay ister. `/auto` ajanın kendi başına çalışmasını sağlar, `/undo` değişiklikleri geri alır.
@@ -69,8 +70,8 @@ Ajanın okuduğu dosyalar seçtiğiniz sağlayıcıya gider. Gizli bilgi içeren
 - `noctra motion off` tüm animasyonları kapatır, `noctra motion on` yeniden açar.
 - `noctra dash` hava, bilgisayar ve kediyle panoyu açar. `noctra gadgets` her parçayı açar veya kapatır, `noctra gadgets city Ankara` şehri seçer.
 - `noctra focus 25` odak süresi tutar, `noctra todo Metin` görev kaydeder.
-- `noctra agenda add` takvimini ekler, `noctra agenda` gösterir. `noctra notify 30` uzun bir komut bitince haber verir.
-- `noctra status add example.com` bir siteyi veya `sahip/proje` ile bir CI’yi izler. `noctra gadgets new kahve` kendi gadget’ını oluşturur.
+- `noctra agenda add` takviminizi ekler, `noctra agenda` gösterir. `noctra notify 30` uzun bir komut bitince haber verir.
+- `noctra status add example.com` bir siteyi veya `sahip/proje` ile bir CI’yi izler. `noctra gadgets new kahve` kendi gadget’ınızı oluşturur.
 - `noctra stack` programlama dillerini kurar.
 - Kendi Zsh ayarlarınızın yeri: `~/.config/noctra/local.zsh`.
 - `noctra sync` ayarlarınızı şifreli olarak diğer bilgisayarlara taşır.

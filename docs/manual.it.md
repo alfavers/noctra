@@ -108,6 +108,7 @@ Funzionano anche F10 e F11: riga successiva ed entrata nella funzione. In GNOME 
 | `noctra guide` | guida con elenco degli argomenti |
 | `noctra project`, `p` | scegli un progetto e aprilo in tmux |
 | `noctra run`, `nr` | mostra ed esegui i task del progetto: `nr test`, `nr build`, `nr start` |
+| `noctra env` / `noctra env set NOME` | variabili del progetto / mettere un segreto nel portachiavi |
 | `noctra new` / `noctra new next shop` | nuovo progetto da un template |
 | `noctra ssh` / `noctra ssh web1` | scegli un server / connettiti con Noctra |
 | `noctra container` | scegli un container in esecuzione ed entraci con Noctra |
@@ -145,6 +146,29 @@ L’elenco legge soltanto i file, il codice del progetto viene eseguito quando s
 `noctra new` crea un progetto con il template ufficiale del framework, più Git e la versione del linguaggio in `mise.toml`. Se manca il
 linguaggio, Noctra propone di configurarlo. Il progetto finisce nella tua prima cartella dei progetti, di solito `~/Projects`. I template arrivano da internet.
 Avvia un progetto Next.js appena creato con `nr dev`, perché lì `nr start` richiede prima `nr build`.
+
+## Segreti e .env
+
+Un progetto ha spesso bisogno di password e chiavi. Con Noctra possono restare nel portachiavi del sistema invece che in un file leggibile, e `noctra run` le passa al programma all’avvio. Un file `.env` continua a funzionare, da solo o insieme al portachiavi.
+
+| Comando | Scopo |
+|---|---|
+| `noctra env` | nomi di tutte le variabili e la loro origine, mai i valori |
+| `noctra env set NOME` | chiede il valore e lo salva, quelli lunghi così: `noctra env set KEY <key.pem` |
+| `noctra env show NOME` / `noctra env remove NOME` | mostrare un valore / eliminarlo |
+| `noctra env import` / `noctra env export` | portare `.env` nel portachiavi / scrivere `.env` dal portachiavi |
+| `noctra env file on` / `noctra env file off` | `noctra run` carica anche `.env` / non più |
+| `noctra env run comando` | avviare qualsiasi comando con le variabili |
+| `noctra env copy cartella` | riprendere da un altro progetto, per esempio dopo aver spostato la cartella |
+| `noctra env list` / `noctra env clear` | tutti i progetti con variabili / eliminare quelle di questo progetto |
+
+- **Usare .env come prima:** Non devi fare nulla. La maggior parte dei framework legge il file da sola. Per i programmi che non lo fanno c’è `noctra env file on`, anche con un altro nome: `noctra env file .env.local`.
+- **Che cosa prevale:** prima ciò che è già impostato nella shell, poi il portachiavi, poi il file.
+- **Che cosa conta come progetto:** la cartella con `.git`, senza Git la cartella in cui hai salvato le variabili, con tutto ciò che contiene. Se più tardi nello stesso posto c’è un altro progetto, Noctra chiede prima.
+- **Importare:** Il tuo file resta com’è. Eliminalo tu quando tutto funziona senza. I valori con `$` vengono presi alla lettera.
+- **Limiti:** Il portachiavi protegge i valori sul disco ed evita che finiscano in Git. Un programma che avvii li vede, e anche altri programmi del tuo account possono interrogare un portachiavi sbloccato. Noctra salva i valori solo su questo computer, `noctra sync` non li copia.
+- **Agente AI:** Non riceve le variabili, nemmeno tramite `noctra run`. Per avviare tu senza: `NOCTRA_ENV=0 noctra run`.
+- **Dove:** GNOME Keyring o KWallet su Linux, il portachiavi su un Mac, cifrato da Windows in WSL. Su un server senza portachiavi usa `.env`.
 
 ## Server e container
 

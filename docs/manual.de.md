@@ -108,6 +108,7 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra guide` | Anleitung mit Themenauswahl |
 | `noctra project`, `p` | Projekt wählen und in tmux öffnen |
 | `noctra run`, `nr` | Aufgaben des Projekts zeigen und ausführen: `nr test`, `nr build`, `nr start` |
+| `noctra env` / `noctra env set NAME` | Variablen des Projekts / ein Geheimnis in den Schlüsselbund legen |
 | `noctra new` / `noctra new next shop` | neues Projekt aus einer Vorlage |
 | `noctra ssh` / `noctra ssh web1` | Server wählen / mit Noctra verbinden |
 | `noctra container` | laufenden Container wählen und mit Noctra betreten |
@@ -145,6 +146,29 @@ Die Liste liest nur Dateien, Code des Projekts läuft erst, wenn du eine Aufgabe
 `noctra new` legt ein Projekt mit der offiziellen Vorlage des Frameworks an, dazu Git und die Version der Sprache in `mise.toml`. Fehlt die
 Sprache, bietet Noctra an, sie einzurichten. Es landet im ersten Projektordner, meist `~/Projects`. Die Vorlagen kommen aus dem Internet.
 Ein frisches Next.js-Projekt startest du mit `nr dev`, denn `nr start` erwartet dort zuerst `nr build`.
+
+## Geheimnisse und .env
+
+Ein Projekt braucht oft Passwörter und Schlüssel. Mit Noctra können sie im Schlüsselbund des Systems liegen statt in einer lesbaren Datei, und `noctra run` gibt sie dem Programm beim Start mit. Eine `.env`-Datei funktioniert weiter, allein oder zusammen mit dem Schlüsselbund.
+
+| Befehl | Zweck |
+|---|---|
+| `noctra env` | Namen aller Variablen und woher sie kommen, nie die Werte |
+| `noctra env set NAME` | fragt nach dem Wert und speichert ihn, längere so: `noctra env set KEY <key.pem` |
+| `noctra env show NAME` / `noctra env remove NAME` | einen Wert zeigen / löschen |
+| `noctra env import` / `noctra env export` | `.env` in den Schlüsselbund übernehmen / `.env` aus dem Schlüsselbund schreiben |
+| `noctra env file on` / `noctra env file off` | `noctra run` lädt auch `.env` / nicht mehr |
+| `noctra env run Befehl` | einen beliebigen Befehl mit den Variablen starten |
+| `noctra env copy Ordner` | aus einem anderen Projekt übernehmen, etwa nach dem Verschieben des Ordners |
+| `noctra env list` / `noctra env clear` | alle Projekte mit Variablen / die dieses Projekts löschen |
+
+- **.env wie bisher nutzen:** Du musst nichts tun. Die meisten Frameworks lesen die Datei selbst. Für Programme, die das nicht tun, gibt es `noctra env file on`, auch mit anderem Namen: `noctra env file .env.local`.
+- **Was gilt:** zuerst, was in der Shell schon gesetzt ist, dann der Schlüsselbund, dann die Datei.
+- **Was als Projekt zählt:** der Ordner mit `.git`, ohne Git der Ordner, in dem du die Variablen gespeichert hast, mit allem darunter. Liegt später ein anderes Projekt an derselben Stelle, fragt Noctra vorher.
+- **Übernehmen:** Deine Datei bleibt, wie sie ist. Lösche sie selbst, sobald alles ohne sie läuft. Werte mit `$` werden wörtlich übernommen.
+- **Grenzen:** Der Schlüsselbund schützt die Werte auf der Festplatte und davor, in Git zu landen. Ein Programm, das du startest, sieht sie, und auch andere Programme unter deinem Konto können einen entsperrten Schlüsselbund fragen. Noctra speichert die Werte nur auf diesem Rechner, `noctra sync` kopiert sie nicht.
+- **KI-Agent:** Er bekommt die Variablen nicht, auch nicht über `noctra run`. Selbst ohne sie starten: `NOCTRA_ENV=0 noctra run`.
+- **Wo:** GNOME-Schlüsselbund oder KWallet unter Linux, der Schlüsselbund auf dem Mac, von Windows verschlüsselt in WSL. Auf einem Server ohne Schlüsselbund nimmst du `.env`.
 
 ## Server und Container
 

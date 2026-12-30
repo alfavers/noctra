@@ -35,6 +35,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra ai` | KI-Agent im aktuellen Projekt |
 | `noctra project` oder `p` | Projekt wählen, tmux mit Editor, Shell und Lazygit öffnen |
 | `noctra run test` oder `nr test` | Projekt starten, testen oder bauen, egal in welcher Sprache |
+| `noctra env set NAME` | Geheimnisse eines Projekts im Schlüsselbund, `noctra run` gibt sie mit. `.env`-Dateien gehen weiterhin, `noctra env import` übernimmt sie |
 | `noctra new next shop` | neues Projekt aus einer von über 20 Vorlagen |
 | `noctra ssh web1` | auf einen Server, mit Prompt, Farben und Kürzeln |
 | `noctra container` | dasselbe für laufende Container |

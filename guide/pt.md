@@ -13,6 +13,7 @@ Esqueceu um atalho? `noctra keys`. Algo travou? `noctra doctor`.
 - **Ctrl+R** busca no histórico, **Ctrl+T** insere um arquivo.
 - `z nome` salta para uma pasta que você visita com frequência, `y` abre o gerenciador de arquivos.
 - `nr` inicia, testa e compila seu projeto, `noctra new` cria um novo.
+- `noctra env set NOME` guarda um segredo do projeto no chaveiro, `nr` o entrega ao programa. Arquivos `.env` continuam funcionando.
 - `ll`, `la` e `lt` listam arquivos, `b arquivo` os mostra em cores, `md arquivo` renderiza Markdown.
 - **Alt+A** transforma “encontrar arquivos grandes” em um comando, sem executá-lo.
 

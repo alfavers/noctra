@@ -13,6 +13,7 @@ Hai dimenticato una scorciatoia? `noctra keys`. Qualcosa si è bloccato? `noctra
 - **Ctrl+R** cerca nella cronologia, **Ctrl+T** inserisce un file.
 - `z nome` salta a una cartella che visiti spesso, `y` apre il file manager.
 - `nr` avvia, testa e compila il tuo progetto, `noctra new` ne crea uno nuovo.
+- `noctra env set NOME` mette un segreto del progetto nel portachiavi, `nr` lo passa al programma. I file `.env` continuano a funzionare.
 - `ll`, `la` e `lt` elencano i file, `b file` li mostra a colori, `md file` formatta il Markdown.
 - **Alt+A** trasforma "trova i file grandi" in un comando, senza eseguirlo.
 

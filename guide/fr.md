@@ -13,6 +13,7 @@ Un raccourci oublié ? `noctra keys`. Un problème ? `noctra doctor`.
 - **Ctrl+R** cherche dans l’historique, **Ctrl+T** insère un fichier.
 - `z nom` saute vers un dossier fréquent, `y` ouvre le gestionnaire de fichiers.
 - `nr` lance, teste et compile votre projet, `noctra new` en crée un nouveau.
+- `noctra env set NOM` met un secret du projet dans le trousseau, `nr` le transmet au programme. Les fichiers `.env` fonctionnent toujours.
 - `ll`, `la` et `lt` listent les fichiers, `b fichier` les affiche en couleur, `md fichier` met en forme le Markdown.
 - **Alt+A** transforme « trouver les gros fichiers » en commande, sans l’exécuter.
 
@@ -52,7 +53,7 @@ Vos propres réglages vont dans `~/.config/noctra/nvim.lua`.
 
 ## ai · Agent IA
 
-`noctra ai setup` configure Claude, OpenAI, Mistral ou un modèle sur ton ordinateur (Ollama). Ensuite, `ai` démarre la conversation dans le projet.
+`noctra ai setup` configure Claude, OpenAI, Mistral ou un modèle sur votre ordinateur (Ollama). Ensuite, `ai` démarre la conversation dans le projet.
 
 - Écrivez simplement ce qu’il vous faut : « Trouve pourquoi le test échoue. »
 - Chaque modification et chaque commande demande votre accord. `/auto` laisse l’agent travailler seul, `/undo` annule ses modifications.
@@ -69,8 +70,8 @@ Les fichiers lus sont envoyés au fournisseur choisi. Les fichiers contenant des
 - `noctra motion off` désactive toutes les animations, `noctra motion on` les réactive.
 - `noctra dash` ouvre le tableau de bord avec météo, ordinateur et chat. `noctra gadgets` active ou désactive chaque partie, `noctra gadgets city Paris` choisit la ville.
 - `noctra focus 25` lance une session de concentration, `noctra todo Texte` note une tâche.
-- `noctra agenda add` ajoute ton calendrier, `noctra agenda` l’affiche. `noctra notify 30` prévient quand une longue commande est terminée.
-- `noctra status add example.com` surveille un site ou, avec `propriétaire/projet`, une CI. `noctra gadgets new cafe` crée ton propre gadget.
+- `noctra agenda add` ajoute votre calendrier, `noctra agenda` l’affiche. `noctra notify 30` prévient quand une longue commande est terminée.
+- `noctra status add example.com` surveille un site ou, avec `propriétaire/projet`, une CI. `noctra gadgets new cafe` crée votre propre gadget.
 - `noctra stack` installe des langages de programmation.
 - Vos réglages Zsh vont dans `~/.config/noctra/local.zsh`.
 - `noctra sync` apporte vos réglages, chiffrés, sur d’autres ordinateurs.

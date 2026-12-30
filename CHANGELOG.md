@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.25.0 – 30.12.2026
+
+- `noctra env`: Passwörter und Schlüssel eines Projekts liegen im Schlüsselbund des Systems, `noctra run` und `noctra env run` geben sie dem Programm beim Start mit
+- `.env` bleibt gleichberechtigt: Programme lesen die Datei wie bisher, `noctra env file on` lässt sie von Noctra laden, `noctra env import` und `noctra env export` wechseln in beide Richtungen. Noctra warnt, wenn Git die Datei nicht ignoriert
+- Der KI-Agent bekommt die Variablen nicht, auch nicht über `noctra run`
+- Französisch und Türkisch: die Texte der letzten Versionen siezen jetzt wie der Rest
+
 ## 1.24.0 – 30.12.2026
 
 - `noctra ai setup ollama`: der Agent arbeitet mit einem Modell auf dem eigenen Rechner, ohne Schlüssel und ohne Kosten. Angeboten werden nur Modelle, die Werkzeuge benutzen können und wirklich hier laufen. Lange Gespräche werden rechtzeitig zusammengefasst, statt dass das Modell ihren Anfang still vergisst. Auch `noctra commit` und Alt+A arbeiten damit

@@ -161,6 +161,14 @@ _noctra_complete() {
     todo) (( CURRENT == 3 )) && items=(done) ;;
     doctor) items=(--fix) ;;
     run) (( CURRENT == 3 )) && items=(${(f)"$(noctra _tasks 2>/dev/null)"}) ;;
+    env)
+      case $words[3] in
+        import | export | file) items=(.env*(N.)); [[ $words[3] != file ]] || items+=(off) ;;
+        copy | clear) _directories; return ;;
+        run) (( CURRENT > 3 )) && { shift 3 words; (( CURRENT -= 3 )); _normal; return } ;;
+      esac
+      (( CURRENT == 3 )) && items=(set show remove import export file copy list run clear)
+      ;;
     new) (( CURRENT == 3 )) && items=(${(f)"$(noctra _templates)"}) ;;
     sync)
       case $words[3] in

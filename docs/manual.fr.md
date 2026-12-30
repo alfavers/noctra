@@ -108,6 +108,7 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra guide` | guide avec choix du sujet |
 | `noctra project`, `p` | choisir un projet et l’ouvrir dans tmux |
 | `noctra run`, `nr` | afficher et lancer les tâches du projet : `nr test`, `nr build`, `nr start` |
+| `noctra env` / `noctra env set NOM` | variables du projet / mettre un secret dans le trousseau |
 | `noctra new` / `noctra new next shop` | nouveau projet à partir d’un modèle |
 | `noctra ssh` / `noctra ssh web1` | choisir un serveur / se connecter avec Noctra |
 | `noctra container` | choisir un conteneur actif et y entrer avec Noctra |
@@ -122,8 +123,8 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra focus 25` / `noctra focus stop` | minuteur avec une notification à la fin |
 | `noctra todo Text` / `noctra todo done 1` | noter une tâche / la terminer |
 | `noctra agenda` / `noctra agenda add` | les rendez-vous des deux prochaines semaines / ajouter un calendrier |
-| `noctra status` / `noctra status add propriétaire/projet` | état de tes sites et de ta CI / surveiller un site ou un projet GitHub |
-| `noctra gadgets new cafe` / `noctra gadgets test cafe` | créer ton propre gadget / l’essayer |
+| `noctra status` / `noctra status add propriétaire/projet` | état de vos sites et de votre CI / surveiller un site ou un projet GitHub |
+| `noctra gadgets new cafe` / `noctra gadgets test cafe` | créer votre propre gadget / l’essayer |
 | `noctra notify 30` / `noctra notify off` | notification pour les commandes de plus de 30 secondes / la désactiver |
 | `noctra lang` | changer de langue |
 | `noctra stack` / `noctra stack rust` | afficher et ajouter des langages de programmation |
@@ -145,6 +146,29 @@ La liste ne fait que lire des fichiers ; le code du projet ne s’exécute que l
 `noctra new` crée un projet avec le modèle officiel du framework, avec Git et la version du langage dans `mise.toml`. Si le langage
 manque, Noctra propose de l’installer. Le projet arrive dans votre premier dossier de projets, en général `~/Projects`. Les modèles viennent d’Internet.
 Lancez un nouveau projet Next.js avec `nr dev`, car `nr start` y attend d’abord `nr build`.
+
+## Secrets et .env
+
+Un projet a souvent besoin de mots de passe et de clés. Avec Noctra, ils peuvent rester dans le trousseau du système au lieu d’un fichier lisible, et `noctra run` les transmet au programme au démarrage. Un fichier `.env` fonctionne toujours, seul ou avec le trousseau.
+
+| Commande | Rôle |
+|---|---|
+| `noctra env` | noms de toutes les variables et leur origine, jamais les valeurs |
+| `noctra env set NOM` | demande la valeur et l’enregistre, les plus longues ainsi : `noctra env set KEY <key.pem` |
+| `noctra env show NOM` / `noctra env remove NOM` | afficher une valeur / la supprimer |
+| `noctra env import` / `noctra env export` | reprendre `.env` dans le trousseau / écrire `.env` depuis le trousseau |
+| `noctra env file on` / `noctra env file off` | `noctra run` charge aussi `.env` / ne le charge plus |
+| `noctra env run commande` | lancer n’importe quelle commande avec les variables |
+| `noctra env copy dossier` | reprendre d’un autre projet, par exemple après le déplacement du dossier |
+| `noctra env list` / `noctra env clear` | tous les projets avec des variables / supprimer celles de ce projet |
+
+- **Garder .env comme avant :** Vous n’avez rien à faire. La plupart des frameworks lisent eux-mêmes le fichier. Pour les autres programmes, il y a `noctra env file on`, aussi avec un autre nom : `noctra env file .env.local`.
+- **Ce qui l’emporte :** d’abord ce qui est déjà défini dans le shell, puis le trousseau, puis le fichier.
+- **Ce qui compte comme projet :** le dossier avec `.git`, sans Git le dossier dans lequel vous avez enregistré les variables, avec tout ce qu’il contient. Si un autre projet se trouve plus tard au même endroit, Noctra demande d’abord.
+- **Reprise :** Votre fichier reste tel quel. Supprimez-le vous-même quand tout fonctionne sans lui. Les valeurs avec `$` sont reprises telles quelles.
+- **Limites :** Le trousseau protège les valeurs sur le disque et évite qu’elles finissent dans Git. Un programme que vous lancez les voit, et d’autres programmes sous votre compte peuvent aussi interroger un trousseau déverrouillé. Noctra garde les valeurs sur cet ordinateur seulement, `noctra sync` ne les copie pas.
+- **Agent IA :** Il ne reçoit pas les variables, même par `noctra run`. Pour démarrer vous-même sans elles : `NOCTRA_ENV=0 noctra run`.
+- **Où :** GNOME Keyring ou KWallet sous Linux, le trousseau sur Mac, chiffré par Windows sous WSL. Sur un serveur sans trousseau, utilisez `.env`.
 
 ## Serveurs et conteneurs
 
@@ -226,30 +250,30 @@ Un chat y habite. Il court quand le processeur a beaucoup à faire, danse sur la
 - **Activer et désactiver :** `noctra gadgets` les montre tous, dans le tableau de bord appuyez sur `e`. Directement : `noctra gadgets off cat media`, `noctra gadgets bar off` pour tmux, `noctra gadgets welcome off` pour l’accueil et `noctra gadgets off` pour tout.
 - **Fine ou économe :** `noctra gadgets quality high` dessine le chat et le ciel avec une résolution doublée et plus de fluidité, `eco` avec des points plus gros et moins de calcul. `auto` choisit fine, et économe sur batterie et par SSH. Dans le tableau de bord, la touche `h` change.
 - **Météo :** seulement après `noctra gadgets city Paris`. Open-Meteo.com reçoit alors le nom pour la recherche, puis seulement la position arrondie à un kilomètre environ. `noctra gadgets city off` la supprime, `noctra gadgets unit f` affiche les degrés Fahrenheit. Données : Open-Meteo.com, CC BY 4.0.
-- **Rendez-vous :** `noctra agenda add` demande un fichier de calendrier, un dossier de tels fichiers ou l’adresse privée d’un calendrier (iCal, `https://…`), comme en proposent Google, Outlook, iCloud et Nextcloud. Noctra le lit toutes les 15 minutes et n’y change jamais rien. L’adresse est comme un mot de passe : elle reste dans `~/.config/noctra/calendars.txt`, toi seul peux lire ce fichier, et `noctra sync` le laisse de côté. tmux montre seulement l’heure du prochain rendez-vous, jamais son titre.
+- **Rendez-vous :** `noctra agenda add` demande un fichier de calendrier, un dossier de tels fichiers ou l’adresse privée d’un calendrier (iCal, `https://…`), comme en proposent Google, Outlook, iCloud et Nextcloud. Noctra le lit toutes les 15 minutes et n’y change jamais rien. L’adresse est comme un mot de passe : elle reste dans `~/.config/noctra/calendars.txt`, vous seul pouvez lire ce fichier, et `noctra sync` le laisse de côté. tmux montre seulement l’heure du prochain rendez-vous, jamais son titre.
 - **GitHub :** désactivé au départ. `noctra gadgets on github` montre les pull requests ouvertes avec votre connexion `gh`.
-- **État :** `noctra status add example.com` surveille un site web, `noctra status add propriétaire/projet` la CI d’un projet GitHub avec ton `gh` connecté, même si la CI tourne ailleurs et ne fait que prévenir GitHub. Noctra demande toutes les 5 minutes tant que tmux avec sa barre ou le tableau de bord est ouvert. Si quelque chose tombe en panne, il regarde une deuxième fois avant d’envoyer une notification, et prévient à nouveau quand cela remarche. La carte avertit aussi 14 jours avant la fin d’un certificat. `noctra status` se termine avec le code 1 si quelque chose est en panne et avec 3 s’il n’a pas pu le savoir, pratique dans les scripts. Les adresses restent dans `~/.config/noctra/status.txt` sur cet ordinateur.
+- **État :** `noctra status add example.com` surveille un site web, `noctra status add propriétaire/projet` la CI d’un projet GitHub avec votre `gh` connecté, même si la CI tourne ailleurs et ne fait que prévenir GitHub. Noctra demande toutes les 5 minutes tant que tmux avec sa barre ou le tableau de bord est ouvert. Si quelque chose tombe en panne, il regarde une deuxième fois avant d’envoyer une notification, et prévient à nouveau quand cela remarche. La carte avertit aussi 14 jours avant la fin d’un certificat. `noctra status` se termine avec le code 1 si quelque chose est en panne et avec 3 s’il n’a pas pu le savoir, pratique dans les scripts. Les adresses restent dans `~/.config/noctra/status.txt` sur cet ordinateur.
 - **Horloge mondiale :** `noctra gadgets world America/New_York Asia/Tokyo`.
 - Toutes les autres valeurs restent sur votre ordinateur. Certaines n’existent pas partout : la musique seulement sous Linux, la température du processeur pas sous macOS.
 - Les gadgets ont besoin de `python3`. Avec `noctra motion off`, l’image reste immobile.
 
-## Tes propres gadgets
+## Vos propres gadgets
 
 `noctra gadgets new cafe` crée un petit programme dans `~/.config/noctra/gadgets`, `noctra gadgets test cafe` le lance et montre la carte et toutes les erreurs. Le langage est libre.
 
 - Ce qu’il affiche devient la carte. La première ligne est aussi le texte court pour tmux et l’accueil. Une tabulation place le reste d’une ligne à droite.
 - `:green Texte` colore une ligne (red, orange, yellow, green, cyan, blue, purple, pink, muted), `:bar 70` dessine une barre en pour cent, `:graph 1 4 2 8` une courbe.
 - Des commentaires en haut du fichier décident de l’affichage : `noctra-title`, `noctra-icon`, `noctra-every` (`30s`, `5m`, `1h`), `noctra-bar: on` pour tmux et `noctra-greeting: on` pour l’accueil.
-- Un tel programme tourne avec tes droits, n’ajoute donc que ce que tu connais. Noctra ne lance que des programmes qui t’appartiennent et que personne d’autre ne peut modifier, et les arrête après 20 secondes. `noctra sync` ne les copie pas.
+- Un tel programme tourne avec vos droits, n’ajoutez donc que ce que vous connaissez. Noctra ne lance que des programmes qui vous appartiennent et que personne d’autre ne peut modifier, et les arrête après 20 secondes. `noctra sync` ne les copie pas.
 - Sans texte, pas de carte. `noctra gadgets off cafe` le désactive, et un tableau de bord ouvert trouve un nouveau gadget après un redémarrage.
 
 ## Notifications
 
-Quand une commande a duré plus de 20 secondes et que sa fenêtre n’est pas en vue, une notification te dit qu’elle est terminée ou a échoué. `noctra notify 60` change la durée, `noctra notify off` la désactive, `noctra notify test` en envoie une pour essayer.
+Quand une commande a duré plus de 20 secondes et que sa fenêtre n’est pas en vue, une notification vous dit qu’elle est terminée ou a échoué. `noctra notify 60` change la durée, `noctra notify off` la désactive, `noctra notify test` en envoie une pour essayer.
 
 - Seul le programme est nommé, par exemple `just test`, jamais les options, les noms de fichiers ni la suite.
-- Les éditeurs, `ssh`, `less` et les autres programmes dans lesquels tu travailles restent muets, comme tout ce que tu arrêtes avec Ctrl+C. Pour en ajouter : `NOCTRA_QUIET=(name)` dans `~/.config/noctra/local.zsh`.
-- Par SSH, c’est ton propre terminal qui l’affiche : kitty, Foot, iTerm2, Ghostty et WezTerm savent le faire.
+- Les éditeurs, `ssh`, `less` et les autres programmes dans lesquels vous travaillez restent muets, comme tout ce que vous arrêtez avec Ctrl+C. Pour en ajouter : `NOCTRA_QUIET=(name)` dans `~/.config/noctra/local.zsh`.
+- Par SSH, c’est votre propre terminal qui l’affiche : kitty, Foot, iTerm2, Ghostty et WezTerm savent le faire.
 - Si un terminal ne dit pas si sa fenêtre est devant, la notification arrive toujours. Sur un Mac, Noctra regarde alors quel programme est devant.
 
 ## Terminaux
@@ -300,12 +324,12 @@ Cette voie n’a pas encore été testée sur un vrai ordinateur Windows.
 `noctra ai setup` configure le fournisseur, `noctra ai` démarre la conversation, `noctra ai "question"` confie une seule tâche.
 Les réponses s’affichent paragraphe par paragraphe. Ctrl+C arrête l’agent. `noctra ai forget` supprime les clés enregistrées.
 
-**Ollama :** `noctra ai setup ollama` utilise un modèle sur ton propre ordinateur, sans clé et sans frais. Ton code et tes questions y
-restent. Installe Ollama depuis ollama.com et charge un modèle qui sait utiliser des outils, par exemple `ollama pull qwen3:8b`. La configuration
+**Ollama :** `noctra ai setup ollama` utilise un modèle sur votre propre ordinateur, sans clé et sans frais. Votre code et vos questions y
+restent. Installez Ollama depuis ollama.com et chargez un modèle qui sait utiliser des outils, par exemple `ollama pull qwen3:8b`. La configuration
 ne propose que des modèles adaptés et aucun qu’Ollama exécute dans son cloud. Les petits modèles font plus d’erreurs que les grands
-des fournisseurs, vérifie donc bien leurs modifications. Sans carte graphique, une réponse peut prendre des minutes. Noctra utilise un
+des fournisseurs, vérifiez donc bien leurs modifications. Sans carte graphique, une réponse peut prendre des minutes. Noctra utilise un
 contexte de 32 768 tokens, `OLLAMA_CONTEXT_LENGTH=65536` permet des conversations plus longues et demande plus de mémoire. L’agent demande un modèle d’au moins 8 192.
-`OLLAMA_HOST` indique une autre adresse. Si c’est un autre ordinateur, il lui faut https, et ton code y est envoyé.
+`OLLAMA_HOST` indique une autre adresse. Si c’est un autre ordinateur, il lui faut https, et votre code y est envoyé.
 
 **Panneau latéral :** Ctrl+Maj+I ou Alt+I l’ouvre et le ferme, dans tmux aussi Ctrl+A puis a. `noctra ai side`
 fait la même chose. L’agent continue de travailler quand il est fermé, seul `/exit` y met fin. Chaque projet a sa propre conversation.

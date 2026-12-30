@@ -3,7 +3,7 @@
 
 AI_PROVIDERS='claude openai mistral ollama claude-code'
 
-_agent() { NOCTRA_LANG=$NOCTRA_LANG python3 "$NOCTRA_HOME/agent/noctra_agent.py" "$@"; }
+_agent() { NOCTRA_LANG=$NOCTRA_LANG python3 -E "$NOCTRA_HOME/agent/noctra_agent.py" "$@"; }
 
 ai_label() {
   local host=
@@ -87,6 +87,8 @@ cmd_ai() {
     [ -n "$provider" ] || return 0
   fi
   if [ "$provider" = claude-code ]; then
+    # No agent gets the variables of the project.
+    export NOCTRA_ENV=0
     exec claude "$@"
   fi
   _agent chat "$provider" "$(ai_model "$provider")" "$@"
