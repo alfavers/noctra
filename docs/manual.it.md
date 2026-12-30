@@ -1,0 +1,313 @@
+# Manuale – Noctra
+
+[Deutsch](manual.de.md) · [English](manual.en.md) · [Français](manual.fr.md) · [Español](manual.es.md) · Italiano · [Português](manual.pt.md) · [Türkçe](manual.tr.md)
+
+## Il primo giorno
+
+1. Apri kitty. La schermata di benvenuto mostra le scorciatoie più importanti.
+2. Digita `noctra` e dai un’occhiata al menu. Contiene anche una breve **guida**.
+3. Digita `p` e scegli un progetto. Quelli recenti sono in alto, ● significa: già attivo. tmux si apre con le finestre *code*, *shell* e *git*.
+4. Esci dal progetto con **Ctrl+A**, poi **d**. Tutto continua a girare, `p` ti riporta lì.
+
+## Shell
+
+| Input | Effetto |
+|---|---|
+| Tab | completamento con ricerca e anteprima |
+| → | accetta il suggerimento in grigio |
+| ↑ | ultimo comando che inizia come quello che hai digitato |
+| Ctrl+R | cerca in tutta la cronologia |
+| Ctrl+T / Alt+C | inserisci un file / cambia cartella |
+| Ctrl+X, Ctrl+E | modifica il comando nell’editor |
+| Alt+A | trasforma una descrizione in un comando (AI) |
+| `z nome` | salta a una cartella che visiti spesso |
+| `y` | file manager; all’uscita la shell ti segue |
+| `ll`, `la`, `lt` | elenco, con i file nascosti, ad albero |
+| `b file` / `md file` | mostra un file a colori / Markdown formattato |
+| `v file` / `btop` | editor / monitor di sistema |
+| `mkcd cartella` / `..` / `...` | crea una cartella ed entraci / sali di un livello / di due |
+
+Scorciatoie Git: `g` Git, `gs` stato, `ga` staging, `gd` diff, `gds` diff in staging, `gc` commit, `gcm` commit con proposta dell’AI,
+`gl` cronologia, `gp` push, `gpl` pull, `gsw` cambia branch, `lg` Lazygit. `git dft` mostra un diff basato sulla sintassi.
+
+`noctra` e Tab mostra tutti i comandi. Tab completa anche temi, lingue, stack e backup.
+
+## kitty
+
+| Tasti | Effetto |
+|---|---|
+| Ctrl+Shift+T | nuova scheda nella stessa cartella |
+| Ctrl+Shift+Invio | dividi la finestra |
+| Ctrl+Shift+Meno / Ctrl+Shift+\ | dividi una sopra l’altra / affiancate |
+| Ctrl+Shift+I o Alt+I | apri e chiudi il pannello laterale AI |
+| Alt+frecce | passa da una finestra all’altra |
+| Ctrl+Shift+Z | ingrandisci la finestra e torna indietro |
+| Ctrl+Più / Ctrl+Meno | dimensione del font, Ctrl+0 la reimposta |
+
+## tmux
+
+Ogni scorciatoia inizia con **Ctrl+A**.
+
+| Poi | Effetto |
+|---|---|
+| `c` / `1`–`9` | nuova finestra / seleziona una finestra |
+| <code>&#124;</code> / `-` | dividi affiancati / uno sopra l’altro |
+| `h` `j` `k` `l` | passa da un riquadro all’altro, in maiuscolo: ridimensiona |
+| `p` / `g` / `t` | progetto / Lazygit / shell in sovrimpressione |
+| `a` | apri e chiudi il pannello laterale AI |
+| `[`, poi `v` e `y` | scorri, seleziona, copia |
+| `r` | ricarica la configurazione |
+
+## Neovim
+
+La barra spaziatrice apre dopo una breve attesa una panoramica di tutti i comandi.
+
+| Tasti | Effetto |
+|---|---|
+| Spazio, Spazio | trova un file |
+| Spazio, `f` `g` | trova testo nel progetto |
+| Spazio, `f` `b` / `f` `r` | file aperti / recenti |
+| Spazio, `f` `s` / `f` `d` | simboli del file / errori e avvisi |
+| Spazio, `e` | albero dei file |
+| `gd` / `K` | vai alla definizione / documentazione |
+| Spazio, `c` `a` / `c` `r` / `c` `f` | azione / rinomina / formatta |
+| Spazio, `c` `d` / `g` `l` | messaggio in questo punto / commit |
+| Spazio, `g` `g` / `g` `d` / `g` `h` | Lazygit / mostra le modifiche / cronologia di questo punto |
+| Spazio, `t` `t` / `t` `f` / `t` `a` | test in questo punto / tutti quelli del file / tutti quelli del progetto |
+| Spazio, `t` `l` / `t` `o` / `t` `s` | ripeti l’ultimo test / output / panoramica |
+| F9 o Spazio, `d` `b` | imposta e rimuovi un breakpoint, con condizione `d` `B` |
+| F5 o Spazio, `d` `c` | avvia il programma nel debugger, poi continua |
+| Spazio, `t` `d` | avvia nel debugger il test in questo punto |
+| Spazio, `d` `n` / `d` `i` / `d` `o` | riga successiva / entra nella funzione / esci dalla funzione |
+| Spazio, `d` `v` / `d` `u` / `d` `x` | valore sotto il cursore / apri e chiudi la vista / termina |
+| Spazio, `/` / `x` / `?` | commenta la riga / chiudi il buffer / cerca tra tutti i tasti |
+| Spazio, `w` / `q` | salva / chiudi |
+| Ctrl+H / J / K / L | passa da una finestra all’altra |
+| Ctrl+\ | apri e chiudi il terminale; al suo interno premi due volte Esc per scorrere e copiare |
+
+Le tue impostazioni vanno in `~/.config/noctra/nvim.lua`, per esempio `vim.g.format_on_save = true`.
+
+I language server si installano da soli in background al primo avvio. `:Mason` mostra l’avanzamento.
+Quelli per TypeScript, Python, Rust, Go, Java e Dart possono eseguire codice del progetto. Per questo alla prima apertura l’editor
+chiede se ti fidi del progetto. `:NoctraTrust` cambia la risposta in sì, `:NoctraTrust!` in no.
+
+### Test e debug
+
+Funziona con JavaScript e TypeScript (Vitest, Jest), Python (pytest, unittest), Go e Rust. ✓ e ✗ appaiono accanto al test, il messaggio nella riga
+con l’errore. Quando il programma si ferma, la vista mostra variabili, chiamate, breakpoint e output. La prima volta Noctra scarica il debugger.
+Test e programmi vengono eseguiti solo nei progetti di cui ti fidi.
+Funzionano anche F10 e F11: riga successiva ed entrata nella funzione. In GNOME Terminal e Ptyxis, F11 passa invece a schermo intero.
+
+## Comandi
+
+| Comando | Funzione |
+|---|---|
+| `noctra` | apri il menu |
+| `noctra help` / `noctra help argomento` | elenca tutti i comandi / guida su un argomento, per esempio `ai` o `git` |
+| `noctra guide` | guida con elenco degli argomenti |
+| `noctra project`, `p` | scegli un progetto e aprilo in tmux |
+| `noctra run`, `nr` | mostra ed esegui i task del progetto: `nr test`, `nr build`, `nr start` |
+| `noctra new` / `noctra new next shop` | nuovo progetto da un template |
+| `noctra ssh` / `noctra ssh web1` | scegli un server / connettiti con Noctra |
+| `noctra container` | scegli un container in esecuzione ed entraci con Noctra |
+| `noctra sync` / `noctra sync add .gitconfig` | mantieni le stesse impostazioni su altri computer / aggiungi un altro file |
+| `noctra ai`, `ai` | agente AI, vedi sotto |
+| `noctra commit`, `gcm` | fai proporre all’AI un messaggio di commit per le modifiche in staging |
+| `noctra theme` | cambia il tema con anteprima dal vivo, o direttamente: `noctra theme dawn` |
+| `noctra theme auto` | chiaro e scuro con il sistema |
+| `noctra motion on` / `noctra motion off` | attiva o disattiva le animazioni |
+| `noctra lang` | cambia la lingua |
+| `noctra stack` / `noctra stack rust` | mostra e aggiungi linguaggi di programmazione |
+| `noctra keys` | scorciatoie |
+| `noctra doctor` / `noctra doctor --fix` | controlla l’installazione / ripara ciò che trova |
+| `noctra bench` | misura il tempo di avvio della shell |
+| `noctra install` | completa o ripara l’installazione, opzioni con `--help` |
+| `noctra update` | scarica e installa la nuova versione |
+| `noctra restore` | elenca e ripristina i backup |
+| `noctra uninstall` | rimuovilo dalla tua configurazione |
+
+## Avviare e creare progetti
+
+`noctra run`, in breve `nr`, mostra tutto ciò che il progetto sa fare ed esegue quello che scegli. Con un nome parte subito: a seconda del
+progetto, `nr test` esegue per esempio `pnpm run test`, `cargo test` o `php artisan test`. Aggiungi semplicemente altri argomenti: `nr test --watch`.
+Noctra trova il package manager giusto dal lockfile. Sono inclusi i task di `package.json`, `composer.json`, `justfile` e `Makefile`.
+L’elenco legge soltanto i file, il codice del progetto viene eseguito quando scegli un task.
+
+`noctra new` crea un progetto con il template ufficiale del framework, più Git e la versione del linguaggio in `mise.toml`. Se manca il
+linguaggio, Noctra propone di configurarlo. Il progetto finisce nella tua prima cartella dei progetti, di solito `~/Projects`. I template arrivano da internet.
+Avvia un progetto Next.js appena creato con `nr dev`, perché lì `nr start` richiede prima `nr build`.
+
+## Server e container
+
+`noctra ssh web1` si connette come `ssh web1`, ma con il prompt, i colori e le scorciatoie di Noctra. Le opzioni di ssh continuano a funzionare,
+per esempio `noctra ssh -p 2222 io@web1`. Senza un nome scegli tra i server in `~/.ssh/config`.
+
+- **Sul server:** Noctra non installa nulla e non ha bisogno di root. I suoi file sono in `~/.cache/noctra-lean`, i tuoi file sul server restano invariati.
+- **Le impostazioni del server** vengono caricate per prime. Quelle per tmux e Vim restano, e così anche starship, Oh My Zsh e Powerlevel10k. Noctra sostituisce qualsiasi altro prompt, a meno che tu non imposti lì `NOCTRA_PROMPT=0`.
+- **`local.zsh` non viene mai trasferito**, perché può contenere segreti.
+- **tmux sul server:** anche lì Ctrl+A. Se sei già in tmux sul tuo computer, premi Ctrl+A due volte per quello interno.
+- **Rimuovere:** `noctra ssh --clean web1`
+- **Se non funziona**, per esempio con una shell con restrizioni, lì usa semplicemente `ssh`.
+
+`noctra container` fa lo stesso per i container in esecuzione di Podman e Docker. Nei container senza bash e zsh, come Alpine, il prompt è più semplice.
+
+Per i dev container, inserisci Noctra come dotfile in VS Code. Ogni nuovo dev container si avvia così con prompt, colori e scorciatoie:
+
+```json
+"dotfiles.repository": "alfavers/noctra"
+```
+
+## Più computer
+
+`noctra sync` mantiene uguali su tutti i computer tema, lingua, nome, linguaggi di programmazione, modello AI, `local.zsh` e le impostazioni di yazi e btop.
+
+1. **Primo computer:** `noctra sync`. Se hai effettuato l’accesso a GitHub con `gh`, Noctra crea lì il repository privato `noctra-sync`. Altrimenti: `noctra sync setup` con l’indirizzo di un repository Git vuoto.
+2. **Chiave:** `noctra sync key` la mostra. Conservala nel tuo gestore di password. Senza, nessuno può leggere i dati, nemmeno tu.
+3. **Altro computer:** anche lì `noctra sync`, poi incolla la chiave.
+
+Dopo basta `noctra sync` su ogni computer quando hai cambiato qualcosa.
+
+- **Cifrato:** `age` cifra tutto sul tuo computer. Il repository contiene un solo file illeggibile.
+- **Altri file:** `noctra sync add ~/.gitconfig` aggiunge file o cartelle della tua cartella home, `noctra sync remove` li toglie.
+- **Non vengono mai incluse** le chiavi AI e la memoria dell’AI. Noctra esclude i file tipici con chiavi private e password, anche nelle cartelle che hai aggiunto. Non riconosce le password in altri file.
+- **Modificato su due computer:** Noctra mostra la differenza e chiede. Tutto ciò che è stato sovrascritto lo trovi con `noctra restore`.
+- **L’eliminazione** non viene sincronizzata. Prima togli il file con `noctra sync remove`, poi eliminalo.
+- **Interrompere:** `noctra sync off`
+
+## Chiaro, scuro e alto contrasto
+
+`noctra theme auto` fa passare il tema da chiaro a scuro e viceversa con il sistema. Se il tuo tema attuale è scuro, resta quello per la modalità scura; se è chiaro, quello per la modalità chiara.
+Per sceglierli entrambi in una volta: `noctra theme auto dawn velvet`. Un tema fisso come `noctra theme night` termina il cambio automatico.
+
+- **Alto contrasto:** `contrast-dark` e `contrast-light`. Ogni colore del testo raggiunge almeno 7:1 (WCAG AAA) sullo sfondo e nelle righe modificate. Le parole evidenziate e le selezioni hanno almeno 4,5:1.
+- **Contrasto attivato nel sistema:** con `auto`, Noctra usa allora da solo i temi ad alto contrasto.
+- **Finestre aperte:** tmux, Neovim e kitty cambiano subito, le shell aperte al prossimo prompt.
+- **Come funziona:** Linux e macOS segnalano il cambio tramite un piccolo servizio configurato da `auto`. In WSL e senza un servizio, Noctra controlla ogni volta che si apre una shell.
+
+## Linguaggi di programmazione
+
+`noctra stack` mostra e aggiunge ambienti. Per un’altra versione in un singolo progetto, esegui lì `mise use node@24`.
+La versione viene registrata in `mise.toml` e si attiva quando entri nella cartella.
+
+| Ambiente | Contiene |
+|---|---|
+| `node`, `deno` | JavaScript e TypeScript, con pnpm e Bun o con Deno |
+| `python`, `ruby`, `php` | Python, Ruby, PHP con Composer |
+| `go`, `rust`, `zig`, `cpp` | Go, Rust, Zig, CMake e Ninja per C e C++. Il compilatore C è quello del sistema |
+| `java`, `kotlin`, `dotnet`, `swift` | Java, Kotlin con Gradle, .NET con C#, Swift |
+| `flutter` | Flutter e Dart |
+| `infra`, `cloud` | OpenTofu e Helm, kubectl, k9s e lazydocker |
+
+Neovim configura da solo i language server e i colori della sintassi per questi linguaggi. Riconosce i framework in `package.json`: Vue, Nuxt, Svelte, Astro,
+Angular, Tailwind CSS, Prisma, GraphQL e Biome. Il loro language server arriva con il primo progetto di cui ti fidi. React, Next.js, Django,
+Laravel, Rails e Spring usano il language server del loro linguaggio. Spazio, poi `cf` formatta con il Prettier del progetto, altrimenti con Biome, Ruff o il language server.
+
+## Animazioni
+
+In ogni terminale: una luce sul logo in una nuova scheda e nel menu, movimento in Neovim e nell’indicatore dell’AI. Solo kitty ha la scia del cursore.
+`noctra motion off` disattiva tutto, `noctra motion on` lo riattiva.
+Se non scegli tu, vale l’impostazione del tuo sistema per la riduzione del movimento. Le finestre di Neovim aperte si adeguano subito.
+
+## Terminali
+
+Noctra configura ciascuno di questi terminali che trova durante `noctra install`. Ne hai installato uno dopo? `noctra install --config-only`.
+
+| Terminale | Dopo l’installazione |
+|---|---|
+| kitty | niente da fare |
+| iTerm2 | l’installazione propone **Noctra** come predefinito, in seguito lo fa `noctra doctor --fix`. Poi riavvia iTerm2. I tuoi profili restano come sono |
+| Ghostty | ricarica la configurazione: Ctrl+Shift+, su Linux, Cmd+Shift+, su macOS. Lo stesso vale dopo un cambio di tema |
+| WezTerm, Alacritty | niente da fare, i cambi di tema hanno effetto subito |
+| GNOME Terminal | l’installazione propone **Noctra** come predefinito, in seguito lo fa `noctra doctor --fix`. I cambi di tema hanno effetto subito |
+| Ptyxis (Fedora), non come Flatpak | come GNOME Terminal, e Noctra cambia anche il font. In Ptyxis vale per tutti i profili |
+| Foot, Terminator | niente da fare, le nuove finestre usano Noctra. Se avevi già configurato Terminator, fai clic destro e scegli **Noctra** in Profili |
+| Konsole, Tilix, COSMIC Terminal | esegui `noctra doctor --fix` in quel terminale, poi apri una nuova scheda. Konsole mostra un nuovo tema solo dopo un riavvio |
+| Xfce Terminal 1.1 o successivo | come Konsole. Non ha profili, quindi Noctra modifica le impostazioni stesse e le ripristina quando disinstalli |
+| Terminale di macOS | come iTerm2, ma senza riavvio, se esegui l’installazione in questo terminale. Da macOS 26 in poi, le versioni precedenti non mostrano tutti i colori |
+| Windows Terminal | riavvialo e apri **Noctra (Ubuntu)** nell’elenco dei profili, vedi sotto |
+
+Se hai già una tua configurazione per WezTerm, o una tua sezione `[general]` in Alacritty, l’installazione mostra la riga che devi
+aggiungere. Converti prima un vecchio `alacritty.yml` con `alacritty migrate`. In questi terminali Ctrl+Shift+I apre l’AI come pannello laterale, nelle finestre strette sotto le 110 colonne nell’intera finestra.
+Foot supporta entrambe le scorciatoie; negli altri terminali Linux e in Windows Terminal usa Alt+I, nel Terminale di macOS `noctra ai side`. Fuori da tmux, Noctra apre per questo una sessione tmux, che termina con la shell.
+iTerm2 e il Terminale di macOS non sono ancora stati testati su un Mac.
+
+### Windows Terminal con WSL 2
+
+Noctra gira dentro WSL. Se non lo hai ancora, apri PowerShell come amministratore, esegui `wsl --install -d Ubuntu` e riavvia Windows.
+Poi in PowerShell, senza diritti di amministratore:
+
+```powershell
+irm https://raw.githubusercontent.com/alfavers/noctra/main/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+La prima riga scarica soltanto lo script, così puoi leggerlo prima. `Bypass` vale solo per questa singola chiamata. Se sei già dentro WSL, lì basta la normale installazione.
+
+- **Font:** se manca dopo il riavvio di Windows Terminal, disconnettiti da Windows e accedi di nuovo.
+- **Pannello laterale AI:** Alt+I, in tmux anche Ctrl+A, poi a.
+- **Appunti:** `y` in Neovim copia in Windows, Ctrl+Shift+V incolla da Windows.
+- **Chiavi API:** Windows le cifra per il tuo utente Windows. Sono salvate in `~/.config/noctra/keys`.
+- **Modalità automatica:** in WSL i comandi chiedono ancora conferma, lì la sandbox non è ancora abilitata.
+
+Questa procedura non è ancora stata testata su un vero computer Windows.
+
+## AI
+
+`noctra ai setup` configura il provider, `noctra ai` avvia la conversazione, `noctra ai "domanda"` esegue una singola richiesta.
+Le risposte appaiono paragrafo per paragrafo mentre vengono scritte. Ctrl+C interrompe l’agente. `noctra ai forget` elimina le chiavi salvate.
+
+**Pannello laterale:** Ctrl+Shift+I o Alt+I lo apre e lo chiude, in tmux anche Ctrl+A e poi a. `noctra ai side`
+fa lo stesso. L’agente continua a lavorare mentre il pannello è chiuso, solo `/exit` lo termina. Ogni progetto ha la propria conversazione.
+
+| Nella conversazione | Effetto |
+|---|---|
+| `/auto` | attiva e disattiva la modalità automatica |
+| `/undo` | annulla le modifiche ai file dell’ultima richiesta |
+| `/compact` | riassumi la conversazione; puoi aggiungere ciò che conta |
+| `/sessions` | mostra tutte le conversazioni di questo progetto con numero, data e modello |
+| `/resume [n.]` | riprendi l’ultima conversazione o quella scelta, provider e modello devono essere gli stessi |
+| `/rename [n.] nome` | rinomina questa conversazione o quella scelta |
+| `/delete n.` | elimina definitivamente una conversazione, dopo una conferma |
+| `/memory` | mostra le note |
+| `/remember testo` | memorizza per questo progetto, con `user:` davanti per tutti i progetti |
+| `/forget 2` | rimuovi la nota 2 |
+| `/new`, `/help`, `/exit` | nuova conversazione, aiuto, esci |
+
+**Modalità automatica:** l’agente salva le modifiche senza chiedere. I comandi girano in una sandbox senza rete su una vista copiata del
+progetto, poi vengono applicati i file modificati. `/undo` annulla anche questi. Ti viene comunque chiesta conferma
+
+- per i file che avviano programmi da soli, per esempio `mise.toml`, hook di Git o dotfile,
+- per più di 2000 file modificati o 100 MB in una volta,
+- se un comando fallisce nella sandbox o ha bisogno di altro, per esempio `npm install` o `git commit`. In quel caso non ne viene
+  applicato nulla, e decidi tu se può essere eseguito normalmente.
+
+La sandbox richiede Linux e Bubblewrap 0.11 o successivo. Senza, anche su macOS, ogni comando chiede conferma. Il codice scritto dall’agente
+viene eseguito con i tuoi permessi non appena tu o uno dei tuoi programmi lo avvia, per esempio un editor o un servizio che
+sorveglia i file. Guarda prima le modifiche con `gd`.
+
+**Memoria:** l’agente propone cosa vorrebbe memorizzare e lo salva solo con il tuo consenso. Le note sono
+file leggibili in `~/.config/noctra/memory`. Password e chiavi non vanno messe lì.
+
+**Le conversazioni lunghe** vengono riassunte automaticamente. Dopo ogni risposta vedi quanto è pieno il contesto. Tutte le conversazioni
+sono salvate in chiaro in `~/.local/state/noctra/ai`.
+
+## Personalizzare
+
+| Cosa | Dove |
+|---|---|
+| Alias, variabili, funzioni personali | `~/.config/noctra/local.zsh` |
+| Altre cartelle di progetti | `projects=/home/io/Projects:/srv/code` in `~/.config/noctra/settings.conf` |
+| kitty, tmux, Git | nel rispettivo file, sotto il blocco Noctra |
+| yazi | `~/.config/noctra/yazi/yazi.toml`; i plugin di `ya pkg` restano |
+| Disattivare la schermata di benvenuto | `export NOCTRA_WELCOME=0` in `~/.zshenv` |
+
+Le tue configurazioni per Neovim, yazi, btop e Lazygit hanno la precedenza su quelle di Noctra.
+
+## Se qualcosa si blocca
+
+| Problema | Soluzione |
+|---|---|
+| Errore poco chiaro | `noctra doctor` indica la causa e il comando |
+| I simboli appaiono come riquadri | scegli il font *JetBrainsMono Nerd Font* nel terminale; in kitty è già impostato |
+| Recuperare un vecchio file | `noctra restore` |
+| La shell si avvia lentamente | `noctra bench`, poi controlla `local.zsh` |

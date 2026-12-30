@@ -1,6 +1,6 @@
 # Manual – Noctra
 
-[Deutsch](manual.de.md) · English · [Français](manual.fr.md) · [Español](manual.es.md)
+[Deutsch](manual.de.md) · English · [Français](manual.fr.md) · [Español](manual.es.md) · [Italiano](manual.it.md) · [Português](manual.pt.md) · [Türkçe](manual.tr.md)
 
 ## Your first day
 
@@ -176,7 +176,7 @@ After that, `noctra sync` on each computer is enough whenever you have changed s
 
 ## Light, dark and high contrast
 
-`noctra theme auto` switches the theme between light and dark with the system. The theme you have now stays for its half of the day.
+`noctra theme auto` switches the theme between light and dark with the system. If your current theme is dark, it stays the dark one, a light one stays the light one.
 Choose both at once like this: `noctra theme auto dawn velvet`. A fixed theme such as `noctra theme night` ends the switching.
 
 - **High contrast:** `contrast-dark` and `contrast-light`. Every text colour reaches at least 7:1 (WCAG AAA) on the background and in changed lines. Highlighted words and selections have at least 4.5:1.
@@ -247,7 +247,7 @@ The first line only downloads the script, so you can read it first. `Bypass` app
 - **AI side panel:** Alt+I, in tmux also Ctrl+A, then a.
 - **Clipboard:** `y` in Neovim copies to Windows, Ctrl+Shift+V pastes from Windows.
 - **API keys:** Windows encrypts them for your Windows user. They are stored in `~/.config/noctra/keys`.
-- **Auto mode:** Commands still ask in WSL, the sandbox is not released there yet.
+- **Auto mode:** Commands still ask in WSL, the sandbox is not enabled there yet.
 
 This way has not been tested on a real Windows computer yet.
 

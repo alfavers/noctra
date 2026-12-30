@@ -288,7 +288,7 @@ Ohne Server zeigt Noctra eine Auswahl aus ~/.ssh/config.'
 MSG_container_usage='Aufruf: noctra container [Name]'
 MSG_help_sync='Einstellungen verschlüsselt mit deinen anderen Rechnern abgleichen'
 MSG_menu_sync='Abgleich'
-MSG_sync_usage='Aufruf: noctra sync                 abgleichen
+MSG_sync_usage='Aufruf: noctra sync           abgleichen
   noctra sync setup [Repo]    einrichten, ohne Angabe in einem privaten GitHub-Repo
   noctra sync add <Datei>     weitere Datei oder Ordner aufnehmen
   noctra sync remove <Datei>  wieder herausnehmen, die Datei bleibt

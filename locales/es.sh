@@ -288,7 +288,7 @@ Sin servidor, Noctra ofrece los de ~/.ssh/config.'
 MSG_container_usage='Uso: noctra container [nombre]'
 MSG_help_sync='Tus ajustes iguales en todos tus ordenadores, cifrados'
 MSG_menu_sync='Sincronizar'
-MSG_sync_usage='Uso: noctra sync                  sincronizar
+MSG_sync_usage='Uso: noctra sync               sincronizar
   noctra sync setup [repo]     configurar, sin nombre en un repositorio privado de GitHub
   noctra sync add <archivo>    añadir otro archivo o carpeta
   noctra sync remove <archivo> quitarlo, el archivo se conserva

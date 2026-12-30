@@ -153,7 +153,7 @@ cmd_new() { # [template] [name]
     read -r name || return 1
   fi
   # Allowed as a package name everywhere, and harmless as an argument.
-  if ! [[ $name =~ ^[a-z][a-z0-9]*(-[a-z0-9]+)*$ ]] || [ "${#name}" -gt 50 ]; then
+  if ! matches "$name" '^[a-z][a-z0-9]*(-[a-z0-9]+)*$' || [ "${#name}" -gt 50 ]; then
     err "$(t new_bad_name)"
     return 2
   fi

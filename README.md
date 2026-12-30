@@ -19,7 +19,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | Option | Wirkung |
 |---|---|
 | `--yes` | alle Fragen mit Ja beantworten |
-| `--lang de\|en\|fr\|es` | Sprache |
+| `--lang de\|en\|es\|fr\|it\|pt\|tr` | Sprache |
 | `--theme night\|aurora\|velvet\|ember\|dawn\|contrast-dark\|contrast-light` | Theme |
 | `--stacks node,python,go` | Programmiersprachen: `node`, `python`, `go`, `rust`, `java`, `flutter`, `cloud` |
 | `--name Hadi` | Name in der Begrüßung |
@@ -53,7 +53,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra restore` | Sicherungen auflisten und zurückspielen |
 | `noctra uninstall` | aus deiner Konfiguration entfernen |
 
-Ausführlich steht alles im Handbuch: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md)
+Ausführlich steht alles im Handbuch: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md) · [Italiano](docs/manual.it.md) · [Português](docs/manual.pt.md) · [Türkçe](docs/manual.tr.md)
 
 ![Editor, Diff, Lazygit und Dateimanager in einem Theme](docs/images/tools.png)
 

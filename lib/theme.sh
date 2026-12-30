@@ -10,7 +10,7 @@ theme_available() {
   done
 }
 
-theme_title() { printf '%s%s' "$(printf '%s' "$1" | cut -c1 | tr '[:lower:]' '[:upper:]')" "$(printf '%s' "$1" | cut -c2-)"; }
+theme_title() { printf '%s%s' "$(printf '%s' "$1" | cut -c1 | LC_ALL=C tr '[:lower:]' '[:upper:]')" "$(printf '%s' "$1" | cut -c2-)"; }
 
 # The 16 colours of the loaded theme in ANSI, in the order of their numbers.
 theme_ansi() {

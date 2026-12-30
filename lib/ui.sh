@@ -24,7 +24,7 @@ confirm() { # question
   read -r answer || return 1
   case $answer in
     # Whole words only: "stop" and "skip" are no consent.
-    [yY] | [yY]es | [jJ] | [jJ]a | [sS] | [sS]i | [sS]í | [oO] | [oO]ui) return 0 ;;
+    [yY] | [yY]es | [jJ] | [jJ]a | [sS] | [sS]i | [sS]í | [sS]ì | [sS]im | [oO] | [oO]ui | [eE] | [eE]vet) return 0 ;;
     *) return 1 ;;
   esac
 }

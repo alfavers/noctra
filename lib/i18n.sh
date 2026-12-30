@@ -27,7 +27,7 @@ i18n_system() {
   [ -z "$(conf_get lang)" ] || return 0
   case ${LC_ALL:-${LC_MESSAGES:-${LANG:-}}} in '' | C | C.* | POSIX) ;; *) return 0 ;; esac
   if [ "$OS" = macos ]; then
-    list=$(defaults read -g AppleLanguages 2>/dev/null | sed -n 's/^[^a-z]*\([a-z][a-z]*\).*/\1/p') || list=
+    list=$(defaults read -g AppleLanguages 2>/dev/null | LC_ALL=C sed -n 's/^[^a-z]*\([a-z][a-z]*\).*/\1/p') || list=
   elif is_wsl; then
     list=$(_powershell '(Get-UICulture).TwoLetterISOLanguageName' 2>/dev/null) || list=
   fi

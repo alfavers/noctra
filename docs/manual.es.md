@@ -1,6 +1,6 @@
 # Manual – Noctra
 
-[Deutsch](manual.de.md) · [English](manual.en.md) · [Français](manual.fr.md) · Español
+[Deutsch](manual.de.md) · [English](manual.en.md) · [Français](manual.fr.md) · Español · [Italiano](manual.it.md) · [Português](manual.pt.md) · [Türkçe](manual.tr.md)
 
 ## El primer día
 
@@ -176,7 +176,7 @@ Después basta con `noctra sync` en cada ordenador cuando hayas cambiado algo.
 
 ## Claro, oscuro y alto contraste
 
-`noctra theme auto` cambia el tema entre claro y oscuro con el sistema. El tema actual se queda para su mitad del día.
+`noctra theme auto` cambia el tema entre claro y oscuro con el sistema. Si tu tema actual es oscuro, se queda para el modo oscuro; si es claro, para el claro.
 Así eliges los dos a la vez: `noctra theme auto dawn velvet`. Un tema fijo como `noctra theme night` termina el cambio automático.
 
 - **Alto contraste:** `contrast-dark` y `contrast-light`. Cada color de texto alcanza al menos 7:1 (WCAG AAA) sobre el fondo y en las líneas modificadas. Las palabras resaltadas y las selecciones tienen al menos 4,5:1.

@@ -125,3 +125,13 @@ X
     [ "$status" -eq 2 ]
   done
 }
+
+@test "tasks may have letters of any language, but nothing that a shell or a terminal understands" {
+  printf '%s' '{"scripts":{"build":"true","prüfen":"true","été:x":"true","a;b":"true","-x":"true","a b":"true","$(x)":"true"}}' >package.json
+  for locale in en_US.UTF-8 C.UTF-8 tr_TR.UTF-8; do
+    locale -a | grep -qix "$(sed 's/UTF-8/utf-*8/' <<<"$locale")" || continue
+    out=$(LC_ALL=$locale noctra run </dev/null)
+    for name in build prüfen été:x; do grep -qF "$name" <<<"$out"; done
+    ! grep -F -e 'a;b' -e '-x' -e 'a b' -e '$(x)' <<<"$out"
+  done
+}

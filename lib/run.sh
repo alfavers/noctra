@@ -37,7 +37,7 @@ _task() { printf '%s\t%s\n' "$1" "$2"; } # name command
 _tasks_named() { # command prefix
   local name
   while IFS= read -r name; do
-    if [[ $name =~ ^[A-Za-z0-9_][A-Za-z0-9_.:@/+-]*$ ]]; then _task "$name" "$1 $name"; fi
+    if [[ $name =~ ^[[:alnum:]_][[:alnum:]_.:@/+-]*$ ]]; then _task "$name" "$1 $name"; fi
   done
 }
 
@@ -121,13 +121,13 @@ run_tasks() { # dir
       _task test "$tool manage.py test"
       _task migrate "$tool manage.py migrate"
     else
-      ! grep -qi fastapi "$dir/pyproject.toml" || _task start "$tool -m fastapi dev"
+      ! LC_ALL=C grep -qi fastapi "$dir/pyproject.toml" || _task start "$tool -m fastapi dev"
       if [ "$tool" = 'uv run python' ]; then
         # Programs the project defines itself: name = "module:function"
         awk '/^\[/ { inside = /^\[project\.scripts\]/; next } inside && / = / { gsub(/"/, "", $1); print $1 }' "$dir/pyproject.toml" |
           _tasks_named "uv run"
       fi
-      if [ -f "$dir/main.py" ] && ! grep -qi fastapi "$dir/pyproject.toml"; then _task start "$tool main.py"; fi
+      if [ -f "$dir/main.py" ] && ! LC_ALL=C grep -qi fastapi "$dir/pyproject.toml"; then _task start "$tool main.py"; fi
       ! grep -q pytest "$dir/pyproject.toml" || _task test "$tool -m pytest"
     fi
     if grep -qs ruff "$dir/pyproject.toml"; then
@@ -254,7 +254,7 @@ run_tasks() { # dir
   for file in GNUmakefile makefile Makefile; do
     [ -f "$dir/$file" ] || continue
     # Read and not asked: make runs parts of the file even when it only lists the targets.
-    awk '/^[A-Za-z0-9_][A-Za-z0-9_ -]*:([^=:]|$)/ { sub(/:.*/, ""); for (i = 1; i <= NF; i++) if (!seen[$i]++) print $i }' "$dir/$file" |
+    LC_ALL=C awk '/^[A-Za-z0-9_][A-Za-z0-9_ -]*:([^=:]|$)/ { sub(/:.*/, ""); for (i = 1; i <= NF; i++) if (!seen[$i]++) print $i }' "$dir/$file" |
       _tasks_named make
     break
   done

@@ -81,7 +81,7 @@ _theme_item() ( # name
   . "$NOCTRA_HOME/themes/$1.sh"
   printf '%s\t' "$1"
   for c in "$PINK" "$PURPLE" "$BLUE" "$CYAN" "$GREEN" "$YELLOW"; do printf '\e[38;2;%sm● ' "$(mix "$c" "$c" 0)"; done
-  printf '\e[0m %s\n' "$(printf '%s' "$1" | awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')"
+  printf '\e[0m %s\n' "$(printf '%s' "$1" | LC_ALL=C awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')"
 )
 
 # The running terminal changes its colours while you browse.
@@ -110,6 +110,9 @@ lang_name() {
     en) echo English ;;
     es) echo Español ;;
     fr) echo Français ;;
+    it) echo Italiano ;;
+    pt) echo Português ;;
+    tr) echo Türkçe ;;
     *) echo "$1" ;;
   esac
 }
@@ -140,11 +143,11 @@ _guide_file() {
   printf '%s' "$file"
 }
 
-guide_topics() { sed -n 's/^## \([a-z]*\) · \(.*\)/\1	\2/p' "$(_guide_file)"; }
+guide_topics() { sed -n 's/^## \([^ ]*\) · \(.*\)/\1	\2/p' "$(_guide_file)"; }
 
 guide_show() { # topic
   local text width=${FZF_PREVIEW_COLUMNS:-$(tput cols 2>/dev/null || echo 80)}
-  text=$(awk -v id="$1" '/^## / { on = $2 == id; if (on) sub(/^## [a-z]* · /, "## ") } on' "$(_guide_file)")
+  text=$(awk -v id="$1" '/^## / { on = $2 == id; if (on) sub(/^## [^ ]* · /, "## ") } on' "$(_guide_file)")
   if [ -z "$text" ]; then
     err "$(t guide_unknown "$1" "$(guide_topics | cut -f1 | tr '\n' ' ')")"
     return 2

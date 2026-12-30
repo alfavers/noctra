@@ -1,0 +1,313 @@
+# Kılavuz – Noctra
+
+[Deutsch](manual.de.md) · [English](manual.en.md) · [Français](manual.fr.md) · [Español](manual.es.md) · [Italiano](manual.it.md) · [Português](manual.pt.md) · Türkçe
+
+## İlk gününüz
+
+1. kitty’yi açın. Karşılama ekranı en önemli kısayolları gösterir.
+2. `noctra` yazın ve menüye bakın. Orada kısa bir **rehber** de var.
+3. `p` yazın ve bir proje seçin. Son kullanılanlar en üsttedir, ● şu anlama gelir: zaten çalışıyor. tmux, *code*, *shell* ve *git* pencereleriyle açılır.
+4. **Ctrl+A**, sonra **d** ile projeden çıkın. Her şey çalışmaya devam eder, `p` sizi geri götürür.
+
+## Shell
+
+| Girdi | Etki |
+|---|---|
+| Tab | arama ve önizlemeyle tamamlama |
+| → | gri öneriyi kabul et |
+| ↑ | yazdığınızla aynı şekilde başlayan son komut |
+| Ctrl+R | tüm geçmişte ara |
+| Ctrl+T / Alt+C | dosya ekle / klasöre geç |
+| Ctrl+X, Ctrl+E | komutu editörde düzenle |
+| Alt+A | açıklamayı komuta dönüştür (AI) |
+| `z ad` | sık girdiğiniz bir klasöre git |
+| `y` | dosya yöneticisi; çıktığınızda shell aynı klasöre geçer |
+| `ll`, `la`, `lt` | liste, gizli dosyalarla, ağaç olarak |
+| `b dosya` / `md dosya` | dosyayı renkli göster / Markdown’ı işleyerek göster |
+| `v dosya` / `btop` | editör / sistem monitörü |
+| `mkcd klasör` / `..` / `...` | klasör oluştur ve içine gir / bir düzey yukarı / iki düzey |
+
+Git kısayolları: `g` Git, `gs` durum, `ga` stage, `gd` diff, `gds` stage edilmiş diff, `gc` commit, `gcm` AI önerisiyle commit,
+`gl` geçmiş, `gp` push, `gpl` pull, `gsw` branch değiştir, `lg` Lazygit. `git dft` söz dizimine göre diff gösterir.
+
+`noctra` ve Tab tüm komutları gösterir. Tab; temaları, dilleri, ortamları ve yedekleri de tamamlar.
+
+## kitty
+
+| Tuşlar | Etki |
+|---|---|
+| Ctrl+Shift+T | aynı klasörde yeni sekme |
+| Ctrl+Shift+Enter | pencereyi böl |
+| Ctrl+Shift+Eksi / Ctrl+Shift+\ | alt alta / yan yana böl |
+| Ctrl+Shift+I veya Alt+I | AI yan panelini aç/kapat |
+| Alt+ok tuşları | pencereler arasında geçiş yap |
+| Ctrl+Shift+Z | pencereyi büyüt ve geri al |
+| Ctrl+Artı / Ctrl+Eksi | font boyutu, Ctrl+0 sıfırlar |
+
+## tmux
+
+Her kısayol **Ctrl+A** ile başlar.
+
+| Ardından | Etki |
+|---|---|
+| `c` / `1`–`9` | yeni pencere / pencere seç |
+| <code>&#124;</code> / `-` | yan yana / alt alta böl |
+| `h` `j` `k` `l` | bölmeler arasında geçiş yap, büyük harfle: boyutlandır |
+| `p` / `g` / `t` | üst katmanda proje / Lazygit / shell |
+| `a` | AI yan panelini aç/kapat |
+| `[`, sonra `v` ve `y` | kaydır, seç, kopyala |
+| `r` | yapılandırmayı yeniden yükle |
+
+## Neovim
+
+Boşluk tuşu kısa bir beklemeden sonra tüm komutların özetini açar.
+
+| Tuşlar | Etki |
+|---|---|
+| Boşluk, Boşluk | dosya bul |
+| Boşluk, `f` `g` | projede metin bul |
+| Boşluk, `f` `b` / `f` `r` | açık / son kullanılan dosyalar |
+| Boşluk, `f` `s` / `f` `d` | dosyadaki semboller / hatalar ve uyarılar |
+| Boşluk, `e` | dosya ağacı |
+| `gd` / `K` | tanıma git / dokümantasyon |
+| Boşluk, `c` `a` / `c` `r` / `c` `f` | eylem / yeniden adlandır / biçimlendir |
+| Boşluk, `c` `d` / `g` `l` | bu noktadaki mesaj / commit’ler |
+| Boşluk, `g` `g` / `g` `d` / `g` `h` | Lazygit / değişiklikleri göster / bu noktanın geçmişi |
+| Boşluk, `t` `t` / `t` `f` / `t` `a` | bu noktadaki test / dosyadaki tüm testler / projedeki tüm testler |
+| Boşluk, `t` `l` / `t` `o` / `t` `s` | son testi tekrarla / çıktı / genel bakış |
+| F9 veya Boşluk, `d` `b` | breakpoint koy ve kaldır, koşullu olarak `d` `B` |
+| F5 veya Boşluk, `d` `c` | programı hata ayıklayıcıda başlat, sonra devam ettir |
+| Boşluk, `t` `d` | bu noktadaki testi hata ayıklayıcıda başlat |
+| Boşluk, `d` `n` / `d` `i` / `d` `o` | sonraki satır / fonksiyonun içine / fonksiyonun dışına |
+| Boşluk, `d` `v` / `d` `u` / `d` `x` | imlecin altındaki değer / görünümü aç/kapat / durdur |
+| Boşluk, `/` / `x` / `?` | satırı yoruma al / buffer’ı kapat / tüm tuşlarda ara |
+| Boşluk, `w` / `q` | kaydet / kapat |
+| Ctrl+H / J / K / L | pencereler arasında geçiş yap |
+| Ctrl+\ | terminali aç/kapat; kaydırmak ve kopyalamak için içinde iki kez Esc’ye basın |
+
+Kendi ayarlarınızın yeri `~/.config/noctra/nvim.lua` dosyasıdır, örneğin `vim.g.format_on_save = true`.
+
+Dil sunucuları ilk başlatmada arka planda kendiliğinden kurulur. `:Mason` ilerlemeyi gösterir.
+TypeScript, Python, Rust, Go, Java ve Dart sunucuları projedeki kodu çalıştırabilir. Bu yüzden editör, ilk
+açılışta projeye güvenip güvenmediğinizi sorar. `:NoctraTrust` yanıtı evet, `:NoctraTrust!` hayır olarak değiştirir.
+
+### Testler ve hata ayıklama
+
+JavaScript ve TypeScript (Vitest, Jest), Python (pytest, unittest), Go ve Rust ile çalışır. ✓ ve ✗ testin yanında, mesaj ise hatanın olduğu
+satırda görünür. Program durduğunda görünüm; değişkenleri, çağrıları, breakpoint’leri ve çıktıyı gösterir. Noctra hata ayıklayıcıyı ilk seferinde indirir.
+Testler ve programlar yalnızca güvendiğiniz projelerde çalışır.
+F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal ve Ptyxis’te F11 bunun yerine tam ekrana geçer.
+
+## Komutlar
+
+| Komut | Amaç |
+|---|---|
+| `noctra` | menüyü aç |
+| `noctra help` / `noctra help konu` | tüm komutları listele / bir konunun rehberi, örneğin `ai` veya `git` |
+| `noctra guide` | konu listesiyle rehber |
+| `noctra project`, `p` | bir proje seç ve tmux içinde aç |
+| `noctra run`, `nr` | projenin görevlerini göster ve çalıştır: `nr test`, `nr build`, `nr start` |
+| `noctra new` / `noctra new next shop` | şablondan yeni proje |
+| `noctra ssh` / `noctra ssh web1` | sunucu seç / Noctra ile bağlan |
+| `noctra container` | çalışan bir konteyner seç ve Noctra ile içine gir |
+| `noctra sync` / `noctra sync add .gitconfig` | ayarları diğer bilgisayarlarda aynı tut / başka bir dosya ekle |
+| `noctra ai`, `ai` | AI ajanı, aşağıya bakın |
+| `noctra commit`, `gcm` | stage edilmiş değişiklikler için AI’ya commit mesajı önert |
+| `noctra theme` | temayı canlı önizlemeyle değiştir veya doğrudan: `noctra theme dawn` |
+| `noctra theme auto` | sisteme göre açık ve koyu |
+| `noctra motion on` / `noctra motion off` | animasyonları aç veya kapat |
+| `noctra lang` | dili değiştir |
+| `noctra stack` / `noctra stack rust` | programlama dillerini göster ve ekle |
+| `noctra keys` | kısayollar |
+| `noctra doctor` / `noctra doctor --fix` | kurulumu kontrol et / bulunan sorunları onar |
+| `noctra bench` | shell’in açılış süresini ölç |
+| `noctra install` | kurulumu tamamla veya onar, seçenekler için `--help` |
+| `noctra update` | yeni sürümü indir ve kur |
+| `noctra restore` | yedekleri listele ve geri yükle |
+| `noctra uninstall` | yapılandırmanızdan kaldır |
+
+## Proje çalıştırma ve oluşturma
+
+`noctra run`, kısaca `nr`, projenin yapabildiği her şeyi gösterir ve seçtiğinizi çalıştırır. Ad verirseniz hemen başlar: `nr test`, projeye
+göre örneğin `pnpm run test`, `cargo test` veya `php artisan test` çalıştırır. Diğer argümanları sonuna eklemeniz yeterli: `nr test --watch`.
+Noctra doğru paket yöneticisini lock dosyasından bulur. `package.json`, `composer.json`, `justfile` ve `Makefile` içindeki görevler de listededir.
+Liste yalnızca dosyaları okur, projenin kodu ancak siz bir görev seçince çalışır.
+
+`noctra new`, framework’ün resmî şablonuyla bir proje oluşturur; Git’i ve `mise.toml` içinde dilin sürümünü de ekler. Dil
+eksikse Noctra kurmayı önerir. Proje, ilk proje klasörünüze yerleşir, bu genellikle `~/Projects` olur. Şablonlar internetten gelir.
+Yeni bir Next.js projesini `nr dev` ile başlatın, çünkü orada `nr start` önce `nr build` bekler.
+
+## Sunucular ve konteynerler
+
+`noctra ssh web1`, `ssh web1` gibi bağlanır, ama Noctra’nın prompt’u, renkleri ve kısayollarıyla. ssh seçenekleri çalışmaya devam eder,
+örneğin `noctra ssh -p 2222 ben@web1`. Ad vermezseniz `~/.ssh/config` içindeki sunuculardan seçersiniz.
+
+- **Sunucuda:** Noctra hiçbir şey kurmaz ve root yetkisi istemez. Dosyaları `~/.cache/noctra-lean` içindedir, oradaki dosyalarınız değişmeden kalır.
+- **Sunucunun ayarları** önce yüklenir. tmux ve Vim için kendi ayarları kalır; starship, Oh My Zsh ve Powerlevel10k da öyle. Noctra, orada `NOCTRA_PROMPT=0` ayarlamadığınız sürece diğer tüm prompt’ların yerini alır.
+- **`local.zsh` asla aktarılmaz**, çünkü gizli bilgiler içerebilir.
+- **Sunucuda tmux:** Orada da Ctrl+A. Kendi bilgisayarınızda zaten tmux içindeyseniz içteki tmux için Ctrl+A’ya iki kez basın.
+- **Kaldırma:** `noctra ssh --clean web1`
+- **Çalışmazsa**, örneğin kısıtlı bir shell’de, orada doğrudan `ssh` kullanın.
+
+`noctra container` aynısını çalışan Podman ve Docker konteynerleri için yapar. Alpine gibi bash ve zsh içermeyen konteynerlerde prompt daha sadedir.
+
+Dev container’lar için VS Code’da Noctra’yı dotfiles olarak girin. Böylece her yeni dev container prompt, renkler ve kısayollarla başlar:
+
+```json
+"dotfiles.repository": "alfavers/noctra"
+```
+
+## Birden fazla bilgisayar
+
+`noctra sync` temayı, dili, adı, programlama dillerini, AI modelini, `local.zsh` dosyasını ve yazi ile btop ayarlarını tüm bilgisayarlarda aynı tutar.
+
+1. **İlk bilgisayar:** `noctra sync`. GitHub’da `gh` ile oturum açtıysanız Noctra orada `noctra-sync` adlı özel depoyu oluşturur. Aksi hâlde: boş bir Git deposunun adresiyle `noctra sync setup`.
+2. **Anahtar:** `noctra sync key` anahtarı gösterir. Anahtarı parola yöneticinizde saklayın. Anahtar olmadan verileri kimse okuyamaz, siz bile.
+3. **Başka bir bilgisayar:** Orada da `noctra sync`, ardından anahtarı yapıştırın.
+
+Bundan sonra, bir şey değiştirdiğinizde her bilgisayarda `noctra sync` yeterlidir.
+
+- **Şifreli:** `age` her şeyi bilgisayarınızda şifreler. Depoda yalnızca okunamayan tek bir dosya bulunur.
+- **Daha fazla dosya:** `noctra sync add ~/.gitconfig` ev dizininizden dosya veya klasör ekler, `noctra sync remove` çıkarır.
+- **Asla dahil edilmeyenler:** AI anahtarları ve AI’nın belleği. Noctra, özel anahtar ve parola içeren tipik dosyaları eklediğiniz klasörlerde bile dışarıda bırakır. Diğer dosyalardaki parolaları tanımaz.
+- **İki bilgisayarda değiştirilmişse:** Noctra farkı gösterir ve sorar. Üzerine yazılan her şeyi `noctra restore` ile bulursunuz.
+- **Silme işlemleri** eşitlenmez. Dosyayı önce `noctra sync remove` ile çıkarın, sonra silin.
+- **Durdurma:** `noctra sync off`
+
+## Açık, koyu ve yüksek kontrast
+
+`noctra theme auto` temayı sistemle birlikte açık ve koyu arasında değiştirir. Şu anki temanız koyuysa koyu mod için, açıksa açık mod için kullanılmaya devam eder.
+İkisini birden şöyle seçersiniz: `noctra theme auto dawn velvet`. `noctra theme night` gibi sabit bir tema geçişi sona erdirir.
+
+- **Yüksek kontrast:** `contrast-dark` ve `contrast-light`. Her metin rengi, arka planda ve değişen satırlarda en az 7:1 oranına (WCAG AAA) ulaşır. Vurgulanan sözcükler ve seçimler en az 4,5:1 oranındadır.
+- **Sistemde kontrast açıksa:** `auto` ile Noctra kontrast temalarını kendiliğinden kullanır.
+- **Açık pencereler:** tmux, Neovim ve kitty hemen, açık shell’ler bir sonraki prompt’ta değişir.
+- **Nasıl çalışır:** Linux ve macOS, değişikliği `auto` tarafından kurulan küçük bir servis aracılığıyla bildirir. WSL’de ve servis yoksa Noctra her shell açılışında kontrol eder.
+
+## Programlama dilleri
+
+`noctra stack` ortamları gösterir ve ekler. Bir projede başka bir sürüm için orada `mise use node@24` çalıştırın.
+Sürüm `mise.toml` dosyasına kaydedilir ve klasöre girdiğinizde etkinleşir.
+
+| Ortam | İçerik |
+|---|---|
+| `node`, `deno` | JavaScript ve TypeScript, pnpm ve Bun ile veya Deno ile |
+| `python`, `ruby`, `php` | Python, Ruby, Composer ile PHP |
+| `go`, `rust`, `zig`, `cpp` | Go, Rust, Zig, C ve C++ için CMake ve Ninja. C derleyicisi sistemden gelir |
+| `java`, `kotlin`, `dotnet`, `swift` | Java, Gradle ile Kotlin, C# ile .NET, Swift |
+| `flutter` | Flutter ve Dart |
+| `infra`, `cloud` | OpenTofu ve Helm, kubectl, k9s ve lazydocker |
+
+Neovim bunlar için dil sunucularını ve söz dizimi renklerini kendisi kurar. Framework’leri `package.json` dosyasından tanır: Vue, Nuxt, Svelte, Astro,
+Angular, Tailwind CSS, Prisma, GraphQL ve Biome. Bunların dil sunucusu, güvendiğiniz ilk projeyle birlikte gelir. React, Next.js, Django,
+Laravel, Rails ve Spring kendi dillerinin dil sunucusunu kullanır. Boşluk, sonra `cf` projenin Prettier’ı ile, yoksa Biome, Ruff veya dil sunucusuyla biçimlendirir.
+
+## Animasyonlar
+
+Her terminalde: yeni sekmede ve menüde logonun üzerinden geçen bir ışık, Neovim’de hareket ve AI göstergesi. İmleç izi yalnızca kitty’de vardır.
+`noctra motion off` her şeyi kapatır, `noctra motion on` yeniden açar.
+Kendiniz seçim yapmadıysanız sisteminizin azaltılmış hareket ayarı geçerlidir. Açık Neovim pencereleri hemen uyum sağlar.
+
+## Terminaller
+
+Noctra, `noctra install` sırasında bulduğu bu terminallerin her birini ayarlar. Birini sonradan mı kurdunuz? `noctra install --config-only`.
+
+| Terminal | Kurulumdan sonra |
+|---|---|
+| kitty | yapılacak bir şey yok |
+| iTerm2 | kurulum **Noctra** profilini varsayılan olarak önerir, sonradan bunu `noctra doctor --fix` yapar. Ardından iTerm2’yi yeniden başlatın. Profilleriniz olduğu gibi kalır |
+| Ghostty | yapılandırmayı yeniden yükleyin: Linux’ta Ctrl+Shift+, tuşları, macOS’ta Cmd+Shift+, tuşları. Aynısı tema değişikliğinden sonra da geçerlidir |
+| WezTerm, Alacritty | yapılacak bir şey yok, tema değişiklikleri hemen etkili olur |
+| GNOME Terminal | kurulum **Noctra** profilini varsayılan yapmayı önerir, sonradan bunu `noctra doctor --fix` yapar. Tema değişiklikleri hemen etkili olur |
+| Ptyxis (Fedora), Flatpak sürümü hariç | GNOME Terminal gibi, Noctra ayrıca fontu da değiştirir. Font, Ptyxis’te tüm profiller için geçerlidir |
+| Foot, Terminator | yapılacak bir şey yok, yeni pencereler Noctra kullanır. Terminator’ı daha önce ayarladıysanız sağ tıklayın ve Profiller altında **Noctra** profilini seçin |
+| Konsole, Tilix, COSMIC Terminal | o terminalde `noctra doctor --fix` çalıştırın, sonra yeni bir sekme açın. Konsole yeni temayı ancak yeniden başlatıldıktan sonra gösterir |
+| Xfce Terminal 1.1 veya üzeri | Konsole gibi. Profilleri yoktur, bu yüzden Noctra ayarların kendisini değiştirir ve kaldırma sırasında eski hâline getirir |
+| macOS Terminal | iTerm2 gibi, ama kurulumu bu terminalde çalıştırırsanız yeniden başlatma gerekmez. macOS 26 ve sonrası için, eski sürümler tüm renkleri göstermez |
+| Windows Terminal | yeniden başlatın ve profil listesinden **Noctra (Ubuntu)** profilini açın, aşağıya bakın |
+
+WezTerm için kendi yapılandırmanız veya Alacritty’de kendi `[general]` bölümünüz zaten varsa kurulum, eklemeniz gereken satırı
+gösterir. Eski bir `alacritty.yml` dosyasını önce `alacritty migrate` ile dönüştürün. Bu terminallerde Ctrl+Shift+I AI’yı yan panel olarak, 110 sütundan dar pencerelerde ise tüm pencerede açar.
+Foot ikisini de tanır; diğer Linux terminallerinde ve Windows Terminal’de Alt+I, macOS Terminal’de `noctra ai side` kullanın. tmux dışında Noctra bunun için shell ile birlikte sona eren bir tmux oturumu açar.
+iTerm2 ve macOS Terminal henüz bir Mac üzerinde test edilmedi.
+
+### WSL 2 ile Windows Terminal
+
+Noctra WSL içinde çalışır. WSL henüz yoksa PowerShell’i yönetici olarak açın, `wsl --install -d Ubuntu` çalıştırın ve Windows’u yeniden başlatın.
+Ardından PowerShell’de, yönetici hakları olmadan:
+
+```powershell
+irm https://raw.githubusercontent.com/alfavers/noctra/main/install.ps1 -OutFile install.ps1
+powershell -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+İlk satır betiği yalnızca indirir, böylece önce okuyabilirsiniz. `Bypass` yalnızca bu tek çağrı için geçerlidir. Zaten WSL içindeyseniz orada normal kurulum yeterlidir.
+
+- **Font:** Windows Terminal’i yeniden başlattıktan sonra eksikse Windows oturumunu kapatıp yeniden açın.
+- **AI yan paneli:** Alt+I, tmux içinde ayrıca Ctrl+A, sonra a.
+- **Pano:** Neovim’de `y` Windows’a kopyalar, Ctrl+Shift+V Windows’tan yapıştırır.
+- **API anahtarları:** Windows bunları Windows kullanıcınız için şifreler. `~/.config/noctra/keys` içinde saklanırlar.
+- **Otomatik mod:** Komutlar WSL’de yine onay ister, sandbox orada henüz kullanıma açılmadı.
+
+Bu yol henüz gerçek bir Windows bilgisayarında test edilmedi.
+
+## AI
+
+`noctra ai setup` sağlayıcıyı kurar, `noctra ai` sohbeti başlatır, `noctra ai "soru"` tek bir görev çalıştırır.
+Yanıtlar yazıldıkça paragraf paragraf görünür. Ctrl+C ajanı durdurur. `noctra ai forget` kayıtlı anahtarları siler.
+
+**Yan panel:** Ctrl+Shift+I veya Alt+I paneli açar ve kapatır, tmux içinde ayrıca Ctrl+A ve sonra a. `noctra ai side`
+aynısını yapar. Panel kapalıyken ajan çalışmaya devam eder, onu yalnızca `/exit` sonlandırır. Her projenin kendi sohbeti vardır.
+
+| Sohbette | Etki |
+|---|---|
+| `/auto` | otomatik modu aç/kapat |
+| `/undo` | son görevdeki dosya değişikliklerini geri al |
+| `/compact` | sohbeti özetle; önemli olanı ekleyebilirsiniz |
+| `/sessions` | bu projenin tüm sohbetlerini numara, tarih ve modelle göster |
+| `/resume [no.]` | son veya seçilen sohbete devam et, sağlayıcı ve model aynı olmalı |
+| `/rename [no.] ad` | bu veya seçilen sohbeti yeniden adlandır |
+| `/delete no.` | bir sohbeti onay aldıktan sonra kalıcı olarak sil |
+| `/memory` | notları göster |
+| `/remember metin` | bu proje için hatırla, başında `user:` ile tüm projeler için |
+| `/forget 2` | 2 numaralı notu sil |
+| `/new`, `/help`, `/exit` | yeni sohbet, yardım, çıkış |
+
+**Otomatik mod:** Ajan değişiklikleri sormadan kaydeder. Komutlar, ağ erişimi olmayan bir sandbox içinde projenin kopya görünümü
+üzerinde çalışır, ardından değişen dosyalar aktarılır. `/undo` bunları da geri alır. Şu durumlarda yine size sorulur:
+
+- kendiliğinden program başlatan dosyalarda, örneğin `mise.toml`, Git hook’ları veya dotfiles,
+- tek seferde 2000’den fazla değişen dosyada veya 100 MB’ın üzerinde,
+- bir komut sandbox içinde başarısız olursa veya daha fazlasını gerektirirse, örneğin `npm install` veya `git commit`. Bu durumda
+  ondan hiçbir şey aktarılmaz ve normal çalışıp çalışamayacağına siz karar verirsiniz.
+
+Sandbox için Linux ve Bubblewrap 0.11 veya üzeri gerekir. Yoksa, macOS’ta da olduğu gibi, her komut onay ister. Ajanın yazdığı kod,
+siz veya programlarınızdan biri onu başlattığı anda sizin yetkilerinizle çalışır, örneğin bir editör veya dosyaları
+izleyen bir servis. Önce `gd` ile değişikliklere bakın.
+
+**Bellek:** Ajan hatırlamak istediği şeyi önerir ve yalnızca onayınızla kaydeder. Notlar,
+`~/.config/noctra/memory` içindeki okunabilir dosyalardır. Parolalar ve anahtarlar oraya ait değildir.
+
+**Uzun sohbetler** otomatik olarak özetlenir. Her yanıttan sonra bağlamın ne kadar dolu olduğunu görürsünüz. Tüm sohbetler
+`~/.local/state/noctra/ai` içinde şifrelenmeden saklanır.
+
+## Özelleştirme
+
+| Ne | Nerede |
+|---|---|
+| Alias’lar, değişkenler, kendi fonksiyonlarınız | `~/.config/noctra/local.zsh` |
+| Daha fazla proje klasörü | `~/.config/noctra/settings.conf` içinde `projects=/home/ben/Projects:/srv/code` |
+| kitty, tmux, Git | ilgili dosyada, Noctra bloğunun altında |
+| yazi | `~/.config/noctra/yazi/yazi.toml`; `ya pkg` ile kurulan eklentiler korunur |
+| Karşılama ekranını kapatma | `~/.zshenv` içinde `export NOCTRA_WELCOME=0` |
+
+Neovim, yazi, btop ve Lazygit için kendi yapılandırmalarınız Noctra’nınkilerden önceliklidir.
+
+## Bir şey takılırsa
+
+| Sorun | Çözüm |
+|---|---|
+| Belirsiz hata | `noctra doctor` nedeni ve komutu söyler |
+| Simgeler kutu olarak görünüyor | terminalde *JetBrainsMono Nerd Font* fontunu seçin; kitty’de zaten ayarlıdır |
+| Eski bir dosyayı geri getirme | `noctra restore` |
+| Shell yavaş açılıyor | `noctra bench`, ardından `local.zsh` dosyasını kontrol edin |

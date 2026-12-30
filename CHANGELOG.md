@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.20.0 – 30.12.2026
+
+- Neue Sprachen: Italienisch, Portugiesisch und Türkisch, für Oberfläche, Handbuch und Anleitung
+- Behoben: Mit türkischen Systemeinstellungen fand `noctra run` Aufgaben wie `build` nicht, und in der Anleitung fehlten Themen
+- Behoben: Mit türkischen Systemeinstellungen erkannte `noctra sync` Namen wie `ID_RSA` nicht als privaten Schlüssel
+
 ## 1.19.0 – 30.12.2026
 
 - `noctra theme auto`: hell und dunkel mit dem System, mit je einem Theme deiner Wahl

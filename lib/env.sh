@@ -1,7 +1,7 @@
 # shellcheck shell=bash disable=SC2034
 # Paths, versions and settings.
 
-NOCTRA_VERSION=1.19.0
+NOCTRA_VERSION=1.20.0
 # shellcheck disable=SC2034
 NOCTRA_COMMANDS='install update uninstall doctor theme motion lang stack project run new ssh container sync ai commit bench keys guide restore'
 
@@ -52,6 +52,12 @@ conf_set() { # key value
   printf '%s=%s\n' "$1" "$2" >>"$tmp"
   mv "$tmp" "$SETTINGS"
 }
+
+# In a Turkish environment [a-z] leaves out the "i", so patterns must not depend on the language of the user.
+matches() ( # text pattern
+  LC_ALL=C
+  [[ $1 =~ $2 ]]
+)
 
 # Reads all input: with pipefail an early exit would fail the writing side.
 in_list() { grep -xF -- "$1" >/dev/null; }

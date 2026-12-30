@@ -20,7 +20,7 @@ All tools go into your home directory. Root is only used for missing system pack
 
 `noctra` opens the menu, `noctra run` starts, tests and builds any project, `noctra new` creates one from more than 20 templates, `noctra guide` a guide with examples, `noctra keys` the shortcuts and `noctra help` lists all commands.
 
-Everything in detail is in the manual: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md)
+Everything in detail is in the manual: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md) · [Italiano](docs/manual.it.md) · [Português](docs/manual.pt.md) · [Türkçe](docs/manual.tr.md)
 
 ![Editor, diff, Lazygit and file manager in one theme](docs/images/tools.png)
 

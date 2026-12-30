@@ -18,7 +18,7 @@ teardown() { TMUX_TMPDIR=$HOME tmux -L light kill-server 2>/dev/null || true; }
 }
 
 @test "every theme and language produces valid welcome data" {
-  for lang in de en es fr; do
+  for lang in $(cd "$ROOT/locales" && ls | cut -d. -f1); do
     noctra lang "$lang"
     for theme in aurora dawn ember night velvet; do
       noctra theme "$theme"
@@ -237,7 +237,8 @@ EOF
 @test "in every width the greeting has one line each and the light leaves the logo alone" {
   command -v tmux >/dev/null || skip "needs tmux"
   export LC_ALL=C.UTF-8 TMUX_TMPDIR=$HOME
-  for lang in de fr; do
+  # The languages with the longest texts, and one with other letters.
+  for lang in de fr pt tr; do
     noctra install --config-only --lang "$lang" --theme night --name 'Maximiliane Mustermann'
     for width in 64 70 79 88 97 130; do
       tmux -L light -f /dev/null new-session -d -s "$lang$width" -x "$width" -y 32 \

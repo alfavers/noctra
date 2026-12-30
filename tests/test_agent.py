@@ -556,6 +556,13 @@ print(bytes.fromhex(text).decode() if "PtrToString" in script else text.encode()
                 self.assertFalse(agent.turn(provider, self.space, "x"))
         self.assertEqual(provider.system, system)
 
+    def test_secrets_are_recognised_in_every_language(self):
+        for text in ("password: x1", "Passwort ist x1", "contraseña es x1", "le mot de passe est x1", "la password è x1",
+                     "senha: x1", "a senha é x1", "parola: x1", "parolam: x1", "şifre: x1"):
+            self.assertTrue(agent.LOOKS_SECRET.search(text), text)
+        for text in ("Commits in English", "parola yöneticisi kullan", "use the password manager"):
+            self.assertFalse(agent.LOOKS_SECRET.search(text), text)
+
     def test_memory_refuses_secrets(self):
         for text in ("Passwort: hunter2", "api_key=abc", "sk-" + "a1" * 12, "ghp_" + "a1" * 12,
                      "-----BEGIN KEY", "x" * 301, "", "\u202e"):

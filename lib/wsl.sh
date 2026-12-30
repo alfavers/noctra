@@ -28,7 +28,7 @@ _windows_data() {
 }
 
 _fragment_file() { # data folder
-  printf '%s/Microsoft/Windows Terminal/Fragments/Noctra-WSL/%s.json' "$1" "$(printf '%s' "$WSL_DISTRO_NAME" | tr -c 'A-Za-z0-9._-' _)"
+  printf '%s/Microsoft/Windows Terminal/Fragments/Noctra-WSL/%s.json' "$1" "$(printf '%s' "$WSL_DISTRO_NAME" | LC_ALL=C tr -c 'A-Za-z0-9._-' _)"
 }
 
 _json_text() { printf '%s' "$1" | sed 's/[\\"]/\\&/g'; }

@@ -66,7 +66,7 @@ MSG_install_usage='Usage: install.sh [options]
   --lang <code>      language
   --theme <name>     theme
   --stacks <a,b>     programming languages
-  --name <name>     name in the greeting
+  --name <name>      name in the greeting
   --config-only      configuration only, no downloads
   --no-tools         skip developer tools (undo: --tools)
   --no-desktop       skip font and terminal
@@ -288,7 +288,7 @@ Without a server, Noctra offers those in ~/.ssh/config.'
 MSG_container_usage='Usage: noctra container [name]'
 MSG_help_sync='Keep your settings the same on all your computers, encrypted'
 MSG_menu_sync='Sync'
-MSG_sync_usage='Usage: noctra sync                 synchronise
+MSG_sync_usage='Usage: noctra sync            synchronise
   noctra sync setup [repo]    set up, without a name in a private GitHub repository
   noctra sync add <file>      add another file or folder
   noctra sync remove <file>   take it out again, the file stays

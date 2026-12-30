@@ -46,7 +46,8 @@ _sync_refused() { # path below the home folder
 }
 
 _sync_refused_name() { # path below the home folder
-  set -- "$1" "$(printf '%s' "$1" | tr '[:upper:]' '[:lower:]')"
+  # In Turkish the small letter of "I" is not "i", so not in the language of the user.
+  set -- "$1" "$(printf '%s' "$1" | LC_ALL=C tr '[:upper:]' '[:lower:]')"
   case "/$2" in
     */../* | */.. | */./* | *//* | *[[:cntrl:]]*) return 0 ;;
     */.git/* | */.gnupg/* | */.password-store/* | */.aws/* | */.kube/* | */.docker/config.json | */gh/hosts.yml) return 0 ;;
@@ -429,7 +430,7 @@ sync_setup() { # [url]
     fi
   fi
   # "name::address" would start a program of that name.
-  if [[ $url == -* || $url =~ ^[A-Za-z0-9+.-]+:: ]]; then
+  if [[ $url == -* ]] || matches "$url" '^[A-Za-z0-9+.-]+::'; then
     err "$(t sync_need_url)"
     return 2
   fi

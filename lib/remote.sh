@@ -141,7 +141,7 @@ _ssh_is_login() { # ssh arguments
 
 # False if the configuration of the server asks for something else than a shell in a terminal.
 _ssh_wants_shell() { # ssh arguments
-  ssh -G "$@" 2>/dev/null </dev/null | awk '{ value = tolower($2) }
+  ssh -G "$@" 2>/dev/null </dev/null | LC_ALL=C awk '{ value = tolower($2) }
     tolower($1) == "remotecommand" && value != "none" { other = 1 }
     tolower($1) == "sessiontype" && value != "default" { other = 1 }
     tolower($1) == "requesttty" && value ~ /^(no|false)$/ { other = 1 }
@@ -166,7 +166,7 @@ ssh_hosts() {
       # The pattern may name several files.
       { compgen -G "$file" || true; } | while IFS= read -r file; do [ ! -f "$file" ] || cat "$file"; done
     done
-  } | tr -d '"\r' | awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!=]/ && $i !~ /^-/ && !seen[$i]++) print $i }'
+  } | tr -d '"\r' | LC_ALL=C awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!=]/ && $i !~ /^-/ && !seen[$i]++) print $i }'
 }
 
 cmd_ssh() {
@@ -216,7 +216,7 @@ container_list() {
   for engine in podman docker; do
     has "$engine" || continue
     # The package podman-docker calls podman a second time.
-    [ "$engine" = podman ] || ! has podman || ! docker --version 2>/dev/null | grep -qi podman || continue
+    [ "$engine" = podman ] || ! has podman || ! docker --version 2>/dev/null | LC_ALL=C grep -qi podman || continue
     "$engine" ps --format "$engine	{{.Names}}	{{.Image}}" 2>/dev/null || true
   done
 }
@@ -255,7 +255,7 @@ cmd_container() { # [name]
   engine=${line%%	*}
   # Dev containers name their user and folder in a label.
   user=$("$engine" inspect --format '{{index .Config.Labels "devcontainer.metadata"}}' "$name" 2>/dev/null |
-    grep -oE '"remoteUser" *: *"[A-Za-z0-9_.-]+"' | tail -n 1 | sed 's/.*"\([^"]*\)"$/\1/') || user=
+    LC_ALL=C grep -oE '"remoteUser" *: *"[A-Za-z0-9_.-]+"' | tail -n 1 | sed 's/.*"\([^"]*\)"$/\1/') || user=
   folder=$("$engine" inspect --format '{{index .Config.Labels "devcontainer.local_folder"}}' "$name" 2>/dev/null) || folder=
   case $folder in /*) folder=/workspaces/$(basename "$folder") ;; *) folder= ;; esac
   set -- exec -i

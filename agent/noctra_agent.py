@@ -727,8 +727,8 @@ def shorten(text):
     return f"{text[:half]}\n[... {len(text) - MAX_OUTPUT} characters left out ...]\n{text[-half:]}"
 
 
-YES = {"y", "yes", "j", "ja", "s", "si", "sí", "o", "oui"}
-ALL = {"a", "all", "alle", "todos", "toutes"}
+YES = {"y", "yes", "j", "ja", "s", "si", "sí", "sì", "sim", "o", "oui", "e", "evet"}
+ALL = {"a", "all", "alle", "todos", "toutes", "tutte", "todas", "tümü", "hepsi"}
 
 
 def write_private(file, text):
@@ -751,7 +751,7 @@ def project_key(root):
 
 LOOKS_SECRET = re.compile(
     r"(?i)\b(sk|pk|ghp|gho|github_pat|glpat|xox[abp]|AKIA)[-_]?[\w-]{16,}|-----BEGIN|\b[\w+=-]{40,}\b"
-    r"|(password|passwort|passwd|secret|token|api[ _-]?key|contraseña|mot de passe)\s*(is|ist|es|est|[:=])\s*\S")
+    r"|(password|passwort|passwd|secret|token|api[ _-]?key|contraseña|mot de passe|senha|parola\w*|şifre\w*)\s*(is|ist|es|est|è|é|[:=])\s*\S")
 
 
 class Memory:

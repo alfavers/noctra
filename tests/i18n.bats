@@ -81,8 +81,42 @@ placeholders() {
 
 @test "the list of languages of macOS is understood" {
   mkdir "$HOME/fake"
-  printf '#!/bin/sh\nprintf "(\\n    \\"tr-TR\\",\\n    \\"es-MX\\",\\n    \\"en-US\\"\\n)\\n"\n' >"$HOME/fake/defaults"
+  printf '#!/bin/sh\nprintf "(\\n    \\"nl-NL\\",\\n    \\"es-MX\\",\\n    \\"en-US\\"\\n)\\n"\n' >"$HOME/fake/defaults"
   chmod +x "$HOME/fake/defaults"
   # shellcheck disable=SC2016
   PATH=$HOME/fake:$PATH LC_ALL=C bash -euc '. "$1/lib/env.sh"; NOCTRA_HOME=$1 OS=macos; . "$1/lib/i18n.sh"; [ "$(i18n_system)" = es ]' - "$ROOT"
+}
+
+@test "Turkish system settings change neither names nor what stays private" {
+  locale -a | grep -qix 'tr_TR.utf-*8' || skip "needs the Turkish locale"
+  export LC_ALL=tr_TR.UTF-8
+  noctra help | grep -q 'Kullanım'
+  # shellcheck disable=SC2016
+  bash -euc '. "$1/lib/env.sh"; NOCTRA_HOME=$1; . "$1/lib/theme.sh"; . "$1/lib/sync.sh"
+    _sync_refused_name .ssh/ID_RSA; _sync_refused_name .aws/CREDENTIALS; [ "$(theme_title ink)" = Ink ]' - "$ROOT"
+  # There [a-z] of grep, sed and bash has no "i".
+  mkdir "$HOME/web"
+  echo '{"scripts":{"build":"true","lint":"true"}}' >"$HOME/web/package.json"
+  (cd "$HOME/web" && noctra run </dev/null) | grep -q build
+  mkdir -p "$HOME/.config/foot"
+  printf '[key-bindings]\nspawn-terminal=Control+Shift+I\n' >"$HOME/.config/foot/foot.ini"
+  noctra install --config-only --yes
+  ! grep 5790 "$HOME/.cache/noctra/theme/foot.ini"
+  # shellcheck disable=SC2016
+  bash -euc '. "$1/lib/env.sh"; NOCTRA_HOME=$1; NOCTRA_LANG=tr; . "$1/lib/hub.sh"
+    matches info-app "^[a-z][a-z0-9]*(-[a-z0-9]+)*\$"; ! matches Ş "^[a-z]"
+    [ "$(guide_topics | wc -l)" -eq "$(grep -c "^## " "$1/guide/tr.md")" ]' - "$ROOT"
+}
+
+@test "every language has a name, a yes of its own and a link in every manual" {
+  for file in "$ROOT"/locales/*.sh; do
+    lang=$(basename "$file" .sh)
+    # shellcheck disable=SC2016
+    name=$(bash -c '. "$1/lib/hub.sh"; lang_name "$2"' - "$ROOT" "$lang")
+    [ "$name" != "$lang" ]
+    for manual in "$ROOT"/docs/manual.*.md; do sed -n 3p "$manual" | grep -qF "$name"; done
+    for readme in "$ROOT"/README*.md; do grep -qF "[$name](docs/manual.$lang.md)" "$readme"; done
+    hint=$(sed -n "s/^MSG_yes_no_hint='\[\(.\).*/\1/p" "$file")
+    grep -qi "| \[$hint$(printf '%s' "$hint" | tr '[:lower:]' '[:upper:]')\] |" "$ROOT/lib/ui.sh" || grep -qF "    [${hint}$(printf '%s' "$hint" | tr '[:lower:]' '[:upper:]')] |" "$ROOT/lib/ui.sh"
+  done
 }
