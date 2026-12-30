@@ -1,19 +1,21 @@
 """Where the gadgets get their values from. Standard library only, Python 3.9+, Linux and macOS.
 
 Rules:
-- Nothing here needs root, and nothing leaves the computer except by the gadgets that say so: weather, github and
-  agenda with a calendar on the internet.
+- Nothing here needs root, and nothing leaves the computer except by the gadgets that say so: weather, github, status
+  and agenda with a calendar on the internet.
 - Everything a program or a server answers is untrusted text: clean() removes what could control the terminal.
 - A sensor that does not exist returns None, then its gadget is not shown.
 """
 import ctypes
 import datetime
+import functools
 import hashlib
 import http.client
 import json
 import os
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import threading
@@ -41,7 +43,7 @@ SETTINGS = CONFIG / "settings.conf"
 # Names in the order of the dashboard. The second value: on without a choice of the user.
 GADGETS = {"cat": True, "sky": True, "clock": True, "weather": True, "agenda": True, "cpu": True, "memory": True, "network": True, "gpu": True, "battery": True,
            "disk": True, "focus": True, "todo": True, "media": True, "git": True, "calendar": True, "top": True,
-           "containers": True, "world": True, "github": False}
+           "containers": True, "world": True, "github": False, "status": True}
 
 
 # ── Files and programs ───────────────────────────────────────────────
@@ -122,9 +124,10 @@ def enabled(conf=None):
 
 
 def switch(names, on):
-    chosen = _choices(settings())
+    # A name that is not known right now may be a program of the user that is only away for a moment.
+    chosen = {name: sign == "+" for sign, name in re.findall(r"([+-])(\w+)", settings().get("gadgets_set", ""))}
     chosen.update((name, on) for name in names)
-    setting("gadgets_set", ",".join(("+" if on else "-") + name for name, on in chosen.items() if GADGETS[name] != on))
+    setting("gadgets_set", ",".join(("+" if on else "-") + name for name, on in chosen.items() if GADGETS.get(name) != on))
 
 
 # ── Values that take a moment ────────────────────────────────────────
@@ -155,6 +158,8 @@ def _key(name):
     if name == "agenda":
         # Without the addresses themselves: they open the calendar for everybody who knows them.
         return hashlib.sha256(read(CALENDARS, "").encode()).hexdigest()
+    if name in KEYS:
+        return KEYS[name]()
     return settings().get("weather_place", "") if name == "weather" else ""
 
 
@@ -476,9 +481,23 @@ WEATHER = "https://api.open-meteo.com/v1/forecast?"
 PLACES = "https://geocoding-api.open-meteo.com/v1/search?"
 
 
+@functools.lru_cache(None)
+def trusted():
+    """Whom to believe on the internet. A Python that does not come from Apple misses some of the roots that macOS knows."""
+    context = ssl.create_default_context()
+    if MAC:
+        # The public roots of the system, not the keychain of the user.
+        roots = run("/usr/bin/security", "find-certificate", "-a", "-p", "/System/Library/Keychains/SystemRootCertificates.keychain")
+        try:
+            context.load_verify_locations(cadata=roots or "")
+        except (ssl.SSLError, ValueError):
+            pass
+    return context
+
+
 def _get(address):
     request = urllib.request.Request(address, headers={"User-Agent": "noctra"})
-    with urllib.request.urlopen(request, timeout=8) as answer:
+    with urllib.request.urlopen(request, timeout=8, context=trusted()) as answer:
         return json.loads(answer.read(1_000_000))
 
 
@@ -616,7 +635,7 @@ def calendar_read(address, end):
 
 def _download(address, end, result):
     try:
-        opener = urllib.request.build_opener(_OnlySafe)
+        opener = urllib.request.build_opener(_OnlySafe, urllib.request.HTTPSHandler(context=trusted()))
         data = bytearray()
         with opener.open(urllib.request.Request(address, headers={"User-Agent": "noctra"}), timeout=8) as answer:
             while len(data) <= BIGGEST and time.monotonic() < end:
@@ -667,6 +686,8 @@ def _agenda():
 
 # Seconds between two calls, and the call.
 SLOW = {"agenda": (900, _agenda), "weather": (1800, _weather), "git": (600, _git), "containers": (20, _containers), "github": (600, _github)}
+# What a stored value belongs to. If it has changed, the value is of no use any more.
+KEYS = {}
 
 
 # ── Focus timer and tasks ────────────────────────────────────────────
@@ -707,10 +728,15 @@ def focus_wait(end, message):
     done = state.get("done")
     count = done.get(today, 0) if isinstance(done, dict) else 0
     write(FOCUS, json.dumps({"end": 0, "minutes": state.get("minutes"), "done": {today: count + 1}}))
+    tell(message, "alarm-symbolic")
+
+
+def tell(message, icon):
+    """A notification of the desktop."""
     if MAC:
         run("/usr/bin/osascript", "-e", "on run {a}", "-e", 'display notification a with title "Noctra" sound name "Glass"', "-e", "end run", message)
     elif shutil.which("notify-send"):
-        run("notify-send", "--app-name=Noctra", "--icon=alarm-symbolic", "Noctra", message)
+        run("notify-send", "--app-name=Noctra", f"--icon={icon}", "--", "Noctra", message)
 
 
 def todos():

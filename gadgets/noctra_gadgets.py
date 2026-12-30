@@ -4,11 +4,15 @@
   noctra_gadgets.py dash [--once] | cat | bar <width> | welcome <width> | list | items | preview <name>
                     toggle <name> | switch on|off <name...> | places <name> | place <latitude;longitude;name>
                     world <zones...> | focus [minutes|stop] | todo [...] | refresh <name> | focus-wait <end>
+                    status [...] | new <name> | test <name>
 """
 import calendar
 import ctypes
 import datetime
+import hashlib
+import json
 import locale
+import math
 import os
 import re
 import select
@@ -24,8 +28,10 @@ import urllib.parse
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import own
 import scene
 import sensors
+import status
 from sensors import HOME, clean
 
 NOW = datetime.datetime.now
@@ -271,7 +277,7 @@ def fine_wanted(battery=None):
 class Data:
     """The values of all gadgets. In the dashboard every source has a thread of its own, so a slow one holds up nobody."""
     EVERY = {"rates": 1, "memory": 2, "temperature": 3, "gpu": 2, "battery": 10, "disk": 30, "media": 2, "top": 2, "weather": 30, "agenda": 20,
-             "git": 30, "containers": 5, "github": 60}
+             "git": 30, "containers": 5, "github": 60, "status": 15}
 
     def __init__(self, stored=True):
         self.rates, self.processes, self.value = sensors.Rates(stored), sensors.Processes(), {}
@@ -290,7 +296,8 @@ class Data:
 
     def needed(self, name):
         users = {"rates": ("cpu", "network", "cat"), "temperature": ("cpu",), "battery": ("battery", "cat"), "media": ("media", "cat"),
-                 "weather": ("weather",) if sensors._place(CONF) else (), "agenda": ("agenda",) if sensors.CALENDARS.exists() else ()}.get(name, (name,))
+                 "weather": ("weather",) if sensors._place(CONF) else (), "agenda": ("agenda",) if sensors.CALENDARS.exists() else (),
+                 "status": ("status",) if status.FILE.exists() else ()}.get(name, (name,))
         return any(user in self.on for user in users)
 
     def once(self, names, wait=False):
@@ -402,6 +409,14 @@ def short(name, data):
         return ["󰄱", "yellow", str(len(sensors.todos())), "fg_dim"]
     if name == "github" and (data.get("github") or {}).get("review"):
         return ["󰊤", "orange", str(len(data.get("github")["review"])), "fg"]
+    if name == "status":
+        # Good news is no news.
+        count = sum(one["state"] == "bad" for one in (data.get("status") or {}).values())
+        return ["󰒎", "red", t("st_count", count), "red"] if count else None
+    if name in OWN:
+        lines = (data.get(name) or {}).get("lines") or [""]
+        tone, text = own_colour(lines[0].replace("\t", " "))
+        return [OWN[name]["icon"], "accent", cut(text, 30), "fg_dim" if tone == "fg" else tone] if text and not text.startswith(":") else None
     if name == "disk" and data.get("disk"):
         _, used, total, _ = data.get("disk")[0]
         return ["󰋊", "red", f"{round(used / total * 100)}%", "red"] if used / total >= 0.9 else None
@@ -430,8 +445,8 @@ def long(name, data):
     return short(name, data)
 
 
-BAR = ("cat", "focus", "agenda", "weather", "cpu", "memory", "battery", "github", "todo", "network", "gpu", "disk", "media")
-WELCOME = ("cat", "weather", "agenda", "cpu", "memory", "battery", "disk", "todo", "git", "github", "containers")
+BAR = ("cat", "focus", "agenda", "status", "weather", "cpu", "memory", "battery", "github", "todo", "network", "gpu", "disk", "media")
+WELCOME = ("cat", "weather", "agenda", "status", "cpu", "memory", "battery", "disk", "todo", "git", "github", "containers")
 SOURCES = {"cat": ("rates", "battery", "media"), "cpu": ("rates",), "network": ("rates",)}
 
 
@@ -699,6 +714,71 @@ def card_github(d, w):
     return lines
 
 
+def status_line(one, w):
+    """One website or repository."""
+    state, why = one["state"], one["why"]
+    tone = {"ok": "green", "bad": "red", "wait": "yellow"}.get(state, "muted")
+    days = one.get("days", 999)
+    if state == "ok" and days < 14:
+        tone, text = "yellow", t("st_cert", max(days, 0))
+    elif why.isdigit():
+        text = f"{one['ms']} ms" if state == "ok" else why
+    else:
+        text = t(f"st_{why}")
+    return between(ink(tone, "● ") + ink("fg", one["name"]), ink(tone if tone != "green" else "fg_dim", text), w)
+
+
+def card_status(d, w):
+    if not status.FILE.exists():
+        return None
+    data = d.get("status")
+    if data is None:
+        return [ink("fg_dim", t("g_wait"))]
+    # Trouble comes first.
+    order = {"bad": 0, "wait": 1}
+    rows = sorted(data.values(), key=lambda one: order.get(one["state"], 2))
+    return [status_line(one, w) for one in rows[:12]] + ([ink("muted", f"+{len(rows) - 12}")] if len(rows) > 12 else [])
+
+
+def own_colour(text):
+    found = re.match(r":(red|orange|yellow|green|cyan|blue|purple|pink|muted)(?: +|$)", text)
+    return (found[1], text[found.end():]) if found else ("fg", text)
+
+
+def own_line(text, w):
+    """One line of a program of the user: a bar, a curve or text."""
+    found = re.match(r":(bar|graph) +(.*)", text)
+    if found:
+        values = []
+        for word in found[2].split()[:1000]:
+            try:
+                values.append(min(max(float(word), -1e300), 1e300))
+            except ValueError:
+                continue
+        values = [value for value in values if not math.isnan(value)]
+        if values:
+            if found[1] == "bar":
+                return [bar(values[0] / 100, w)]
+            # A few values fill the whole width, of many the last ones count.
+            count = w * 2
+            if len(values) < count:
+                values = [values[i * len(values) // count] for i in range(count)]
+            return graph([max(value, 0) for value in values], w, 2)
+    tone, rest = own_colour(text)
+    left, _, right = rest.partition("\t")
+    return [between(ink(tone, left), ink("fg_dim", cut(right, w // 2)), w) if right else ink(tone, cut(left, w))]
+
+
+def card_own(name, d, w):
+    data = d.get(name)
+    if not data:
+        # Deleted, or not safe any more, while the dashboard is open.
+        return [ink("fg_dim", t("g_wait"))] if name not in OWN or own.safe(OWN[name]["file"]) else None
+    if not data["ok"]:
+        return [ink("yellow", part) for part in wrap(t("own_failed", name), w)]
+    return [row for text in data["lines"] for row in own_line(text, w)] or None
+
+
 def wrap(text, w):
     lines = [""]
     for word in text.split():
@@ -710,16 +790,42 @@ def wrap(text, w):
 
 CARDS = {"clock": card_clock, "weather": card_weather, "agenda": card_agenda, "cpu": card_cpu, "memory": card_memory, "network": card_network, "gpu": card_gpu,
          "battery": card_battery, "disk": card_disk, "focus": card_focus, "todo": card_todo, "media": card_media, "git": card_git,
-         "calendar": card_calendar, "top": card_top, "containers": card_containers, "world": card_world, "github": card_github}
+         "calendar": card_calendar, "top": card_top, "containers": card_containers, "world": card_world, "github": card_github,
+         "status": card_status}
 SIGN = {"cat": "󰄛", "sky": "󰖘", "clock": "󰥔", "weather": "󰖕", "agenda": "󰃰", "cpu": "󰻠", "memory": "󰍛", "network": "󰛳", "gpu": "󰢮", "battery": "󰁹", "disk": "󰋊",
-        "focus": "󰔛", "todo": "󰄱", "media": "󰎈", "git": "󰊢", "calendar": "󰃭", "top": "󰓅", "containers": "󰡨", "world": "󰇧", "github": "󰊤"}
+        "focus": "󰔛", "todo": "󰄱", "media": "󰎈", "git": "󰊢", "calendar": "󰃭", "top": "󰓅", "containers": "󰡨", "world": "󰇧", "github": "󰊤", "status": "󰒎"}
+
+
+# ── Gadgets of the user ──────────────────────────────────────────────
+OWN = {}
+
+
+def adopt():
+    """Programs of the user become gadgets like all the others."""
+    global BAR, WELCOME
+    for name, about in own.found({*sensors.GADGETS, *Data.EVERY, "all", "bar", "welcome", "quality"}).items():
+        file = about["file"]
+        OWN[name] = about
+        sensors.GADGETS[name] = True
+        sensors.SLOW[name] = (about["every"], lambda file=file: own.value(file))
+        sensors.KEYS[name] = lambda file=file: own.version(file)
+        Data.EVERY[name] = min(max(about["every"] // 4, 2), 30)
+        CARDS[name] = lambda d, w, name=name: card_own(name, d, w)
+        SIGN[name] = about["icon"]
+        if about["bar"]:
+            BAR += (name,)
+        if about["greeting"]:
+            WELCOME += (name,)
+
+
+def title(name):
+    return OWN[name]["title"] if name in OWN else t("g_" + name)
 
 
 def frame(name, lines, w):
-    title = f"{SIGN[name]} {t('g_' + name)}"
-    title = cut(title, w - 6)
+    title_ = cut(f"{SIGN[name]} {title(name)}", w - 6)
     edge = lambda text: ink("bg_sel", text)  # noqa: E731
-    return [edge("╭─ ") + ink("accent", title, True) + edge(" " + "─" * (w - width(title) - 5) + "╮"),
+    return [edge("╭─ ") + ink("accent", title_, True) + edge(" " + "─" * (w - width(title_) - 5) + "╮"),
             *(edge("│ ") + pad(fit(text, w - 4), w - 4) + edge(" │") for text in lines), edge("╰" + "─" * (w - 2) + "╯")]
 
 
@@ -841,7 +947,7 @@ class Dashboard:
         rows = []
         for i, name in enumerate(self.names[first:first + h - 6], first):
             mark = ink("green", "●") if name in self.data.on else ink("muted", "○")
-            text = f"{SIGN[name]}  {t('g_' + name)}"
+            text = f"{SIGN[name]}  {title(name)}"
             rows.append(f"{ink('accent', '▌') if i == self.edit else ' '} {mark} " + ink("fg" if i == self.edit else "fg_dim", cut(text, size_ - 10), i == self.edit))
         box = [ink("accent", "╭─ ") + ink("accent", t("menu_gadgets"), True) + ink("accent", " " + "─" * (size_ - width(t("menu_gadgets")) - 5) + "╮"),
                *(ink("accent", "│ ") + pad(row, size_ - 4) + ink("accent", " │") for row in rows), ink("accent", "╰" + "─" * (size_ - 2) + "╯")]
@@ -980,7 +1086,7 @@ def dash(arguments, full=False):
 def listing(arguments):
     on = sensors.enabled(CONF)
     for name in sensors.GADGETS:
-        print(f"{'●' if name in on else '○'} {name:<11} {t('g_' + name)}")
+        print(f"{'●' if name in on else '○'} {name:<11} {title(name)}")
     for key in ("bar", "welcome"):
         print(f"{'●' if CONF.get('gadgets_' + key) != 'off' and CONF.get('gadgets') != 'off' else '○'} {key:<11} {t('g_' + key)}")
     return 0
@@ -994,18 +1100,20 @@ def items(arguments):
     quality = CONF.get("gadgets_quality", "auto")
     print(f"quality\t{ink('accent', '◆')}  {ink('accent', '󰍹')}  {t('quality_' + quality if quality in ('high', 'eco') else 'quality_auto')}")
     for name, sign, active in rows:
-        print(f"{name}\t{ink('green', '●') if active else ink('muted', '○')}  {ink('accent', sign)}  {t('g_' + name)}")
+        print(f"{name}\t{ink('green', '●') if active else ink('muted', '○')}  {ink('accent', sign)}  {title(name)}")
     return 0
 
 
 def preview(arguments):
     name = arguments[0] if arguments else ""
     w = min(int(os.environ.get("FZF_PREVIEW_COLUMNS") or 60) - 2, 64)
-    print(f"\n {ink('fg_dim', cut(t('gd_' + name), 400)) if w < 20 else (chr(10) + ' ').join(ink('fg_dim', part) for part in wrap(t('gd_' + name), w - 2))}\n")
+    text = t("own_about", str(OWN[name]["file"])) if name in OWN else t("gd_" + name)
+    print("\n" + "\n".join(" " + ink("fg_dim", part) for part in ([cut(text, 400)] if w < 20 else wrap(text, w - 2))) + "\n")
     data = Data()
-    # Looking at an entry must not ask anybody: what needs the network stays silent until it is switched on.
-    data.on = [gadget for gadget in sensors.GADGETS if gadget in sensors.enabled(CONF) or gadget not in ("github", "weather", "agenda")]
-    if name in ("github", "weather", "agenda") and name not in data.on:
+    # Looking at an entry must not ask anybody: what needs the network, or is a program of the user, stays silent until it is switched on.
+    asks = ("github", "weather", "agenda", "status", *OWN)
+    data.on = [gadget for gadget in sensors.GADGETS if gadget in sensors.enabled(CONF) or gadget not in asks]
+    if name in asks and name not in data.on:
         return 0
     if name in ("all", "cat", "sky", "quality"):
         data.on = [gadget for gadget in ("cat", "sky", "weather") if gadget in data.on] if name in ("all", "quality") else [name]
@@ -1213,6 +1321,108 @@ def agenda(arguments):
     return 0
 
 
+def status_command(arguments):
+    what, rows = arguments[0] if arguments else "", status.entries()
+    if what == "add" and len(arguments) < 2 and sys.stdin.isatty():
+        # Typed here, an address with a secret stays out of the history of the shell.
+        try:
+            arguments = ["add", input(f"  {t('st_ask')} ")]
+        except EOFError:
+            return 1
+    if what == "add" and len(arguments) > 1:
+        target = status.understand(arguments[1])
+        if target is None or len(rows) >= status.MOST and target not in [row[1] for row in rows]:
+            print(t("st_invalid", status.MOST), file=sys.stderr)
+            return 2
+        name = clean(" ".join(arguments[2:]), 40) or status.shown(target)
+        status.entries_write([row for row in rows if row[1] != target] + [["", target, name]])
+        print("  ✓ " + t("st_added", name))
+    elif what == "remove" and len(arguments) == 2 and arguments[1].isdigit():
+        place = int(arguments[1])
+        if not 1 <= place <= len(rows):
+            print(t("st_unknown", place), file=sys.stderr)
+            return 2
+        gone = rows.pop(place - 1)
+        if rows:
+            status.entries_write(rows)
+        else:
+            status.FILE.unlink(missing_ok=True)
+            (sensors.CACHE / "status.json").unlink(missing_ok=True)
+        print("  ✓ " + t("st_removed", gone[2]))
+        return 0
+    elif what == "list" and len(arguments) == 1:
+        for i, (_, target, name) in enumerate(rows, 1):
+            print(f"  {i:>2} {name}  {status.shown(target)}")
+        if not rows:
+            print("  " + t("st_empty"))
+        return 0
+    elif arguments:
+        print(t("st_usage"), file=sys.stderr)
+        return 2
+    if not status.entries():
+        print("  " + t("st_empty"))
+        return 0
+    # Asked here and now, even if somebody else is just asking too. Whoever asks sees the answer and needs no notification.
+    key, data = sensors.KEYS["status"](), status.check()
+    now = time.time()
+    sensors.write(sensors.CACHE / "status.json", json.dumps({"key": key, "tried": now, "time": now, "value": data}))
+    w = min(shutil.get_terminal_size((80, 24)).columns - 4, 70)
+    for one in data.values():
+        text = status_line(one, w)
+        print("  " + (text if sys.stdout.isatty() else re.sub(r"\x1b\[[0-9;]*m", "", text)))
+    # For scripts: 1 is trouble, 3 is not known.
+    states = {one["state"] for one in data.values()}
+    return 1 if "bad" in states else 3 if states & {"offline", "unknown"} else 0
+
+
+def status_tell(name, fine):
+    if CONF.get("notify") != "off":
+        sensors.tell(t("st_up" if fine else "st_gone", name), "emblem-ok-symbolic" if fine else "dialog-warning-symbolic")
+
+
+def own_new(arguments):
+    name = arguments[0] if arguments else ""
+    if not own.NAME.fullmatch(name) or name not in OWN and (name in sensors.GADGETS or name in Data.EVERY or name in ("all", "bar", "welcome", "quality")):
+        print(t("own_name"), file=sys.stderr)
+        return 2
+    if own.path(name):
+        print(t("own_exists", str(own.path(name))), file=sys.stderr)
+        return 1
+    print("  ✓ " + t("own_new", str(own.create(name)), name))
+    return 0
+
+
+def own_test(arguments):
+    """Runs it now and shows everything, also what went wrong."""
+    name = arguments[0] if arguments else ""
+    file = own.path(name)
+    if file is None:
+        print(t("own_missing", clean(name, 40), str(own.FOLDER)), file=sys.stderr)
+        return 2
+    if name not in OWN:
+        print(t("own_name") if own.safe(file) else t("own_rights", str(file)), file=sys.stderr)
+        return 1
+    code, text, errors = own.ask(own.safe(file) or file)
+    data = Data()
+    data.value[name] = {"ok": True, "lines": own.tidy(text)}
+    w = min(shutil.get_terminal_size((80, 24)).columns - 2, 44)
+    if code == 0:
+        for row in frame(name, card_own(name, data, w - 4) or [ink("fg_dim", t("own_empty"))], w):
+            print(" " + (row if sys.stdout.isatty() else re.sub(r"\x1b\[[0-9;]*m", "", row)))
+    for part in own.tidy(errors):
+        print("  " + part.replace("\t", " "), file=sys.stderr)
+    if code != 0:
+        print("  ✗ " + (t("own_slow", own.SECONDS) if code is None else t("own_code", code)), file=sys.stderr)
+        return 1
+    return 0
+
+
+sensors.SLOW["status"] = (300, lambda: status.check(tell=status_tell))
+# Without the addresses themselves, one may hold a secret.
+sensors.KEYS["status"] = lambda: hashlib.sha256(sensors.read(status.FILE, "").encode()).hexdigest()
+adopt()
+
+
 def main():
     command, arguments = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if command in ("bar", "welcome"):
@@ -1235,7 +1445,8 @@ def main():
         sensors.forget_weather()
         return 0
     commands = {"dash": dash, "cat": lambda a: dash(a, True), "list": listing, "items": items, "preview": preview, "card": card, "toggle": toggle,
-                "switch": switch, "places": places, "world": world, "focus": focus, "todo": todo, "agenda": agenda}
+                "switch": switch, "places": places, "world": world, "focus": focus, "todo": todo, "agenda": agenda,
+                "status": status_command, "new": own_new, "test": own_test}
     if command not in commands:
         print(__doc__, file=sys.stderr)
         return 2

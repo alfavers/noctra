@@ -122,6 +122,8 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra focus 25` / `noctra focus stop` | minuteur avec une notification à la fin |
 | `noctra todo Text` / `noctra todo done 1` | noter une tâche / la terminer |
 | `noctra agenda` / `noctra agenda add` | les rendez-vous des deux prochaines semaines / ajouter un calendrier |
+| `noctra status` / `noctra status add propriétaire/projet` | état de tes sites et de ta CI / surveiller un site ou un projet GitHub |
+| `noctra gadgets new cafe` / `noctra gadgets test cafe` | créer ton propre gadget / l’essayer |
 | `noctra notify 30` / `noctra notify off` | notification pour les commandes de plus de 30 secondes / la désactiver |
 | `noctra lang` | changer de langue |
 | `noctra stack` / `noctra stack rust` | afficher et ajouter des langages de programmation |
@@ -226,9 +228,20 @@ Un chat y habite. Il court quand le processeur a beaucoup à faire, danse sur la
 - **Météo :** seulement après `noctra gadgets city Paris`. Open-Meteo.com reçoit alors le nom pour la recherche, puis seulement la position arrondie à un kilomètre environ. `noctra gadgets city off` la supprime, `noctra gadgets unit f` affiche les degrés Fahrenheit. Données : Open-Meteo.com, CC BY 4.0.
 - **Rendez-vous :** `noctra agenda add` demande un fichier de calendrier, un dossier de tels fichiers ou l’adresse privée d’un calendrier (iCal, `https://…`), comme en proposent Google, Outlook, iCloud et Nextcloud. Noctra le lit toutes les 15 minutes et n’y change jamais rien. L’adresse est comme un mot de passe : elle reste dans `~/.config/noctra/calendars.txt`, toi seul peux lire ce fichier, et `noctra sync` le laisse de côté. tmux montre seulement l’heure du prochain rendez-vous, jamais son titre.
 - **GitHub :** désactivé au départ. `noctra gadgets on github` montre les pull requests ouvertes avec votre connexion `gh`.
+- **État :** `noctra status add example.com` surveille un site web, `noctra status add propriétaire/projet` la CI d’un projet GitHub avec ton `gh` connecté, même si la CI tourne ailleurs et ne fait que prévenir GitHub. Noctra demande toutes les 5 minutes tant que tmux avec sa barre ou le tableau de bord est ouvert. Si quelque chose tombe en panne, il regarde une deuxième fois avant d’envoyer une notification, et prévient à nouveau quand cela remarche. La carte avertit aussi 14 jours avant la fin d’un certificat. `noctra status` se termine avec le code 1 si quelque chose est en panne et avec 3 s’il n’a pas pu le savoir, pratique dans les scripts. Les adresses restent dans `~/.config/noctra/status.txt` sur cet ordinateur.
 - **Horloge mondiale :** `noctra gadgets world America/New_York Asia/Tokyo`.
 - Toutes les autres valeurs restent sur votre ordinateur. Certaines n’existent pas partout : la musique seulement sous Linux, la température du processeur pas sous macOS.
 - Les gadgets ont besoin de `python3`. Avec `noctra motion off`, l’image reste immobile.
+
+## Tes propres gadgets
+
+`noctra gadgets new cafe` crée un petit programme dans `~/.config/noctra/gadgets`, `noctra gadgets test cafe` le lance et montre la carte et toutes les erreurs. Le langage est libre.
+
+- Ce qu’il affiche devient la carte. La première ligne est aussi le texte court pour tmux et l’accueil. Une tabulation place le reste d’une ligne à droite.
+- `:green Texte` colore une ligne (red, orange, yellow, green, cyan, blue, purple, pink, muted), `:bar 70` dessine une barre en pour cent, `:graph 1 4 2 8` une courbe.
+- Des commentaires en haut du fichier décident de l’affichage : `noctra-title`, `noctra-icon`, `noctra-every` (`30s`, `5m`, `1h`), `noctra-bar: on` pour tmux et `noctra-greeting: on` pour l’accueil.
+- Un tel programme tourne avec tes droits, n’ajoute donc que ce que tu connais. Noctra ne lance que des programmes qui t’appartiennent et que personne d’autre ne peut modifier, et les arrête après 20 secondes. `noctra sync` ne les copie pas.
+- Sans texte, pas de carte. `noctra gadgets off cafe` le désactive, et un tableau de bord ouvert trouve un nouveau gadget après un redémarrage.
 
 ## Notifications
 

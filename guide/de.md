@@ -70,6 +70,7 @@ Gelesene Dateien gehen an den gewählten Anbieter. Dateien mit Geheimnissen sind
 - `noctra dash` öffnet das Dashboard mit Wetter, Rechner und Katze. `noctra gadgets` schaltet jedes Teil ein und aus, `noctra gadgets city Hamburg` wählt den Ort.
 - `noctra focus 25` misst eine Fokuszeit, `noctra todo Text` merkt sich eine Aufgabe.
 - `noctra agenda add` holt deinen Kalender dazu, `noctra agenda` zeigt ihn. `noctra notify 30` meldet, wenn ein langer Befehl fertig ist.
+- `noctra status add example.com` überwacht eine Webseite oder mit `besitzer/projekt` eine CI. `noctra gadgets new kaffee` legt ein eigenes Gadget an.
 - `noctra stack` richtet Programmiersprachen ein.
 - Eigene Zsh-Einstellungen gehören nach `~/.config/noctra/local.zsh`.
 - `noctra sync` bringt deine Einstellungen verschlüsselt auf andere Rechner.

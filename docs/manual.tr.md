@@ -122,6 +122,8 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra focus 25` / `noctra focus stop` | sonunda bildirim veren odak sayacı |
 | `noctra todo Text` / `noctra todo done 1` | görev yaz / bitir |
 | `noctra agenda` / `noctra agenda add` | önümüzdeki iki haftanın randevuları / takvim ekle |
+| `noctra status` / `noctra status add sahip/proje` | sitelerinin ve CI’nin durumu / bir siteyi veya GitHub projesini izle |
+| `noctra gadgets new kahve` / `noctra gadgets test kahve` | kendi gadget’ını oluştur / dene |
 | `noctra notify 30` / `noctra notify off` | 30 saniyeden uzun komutlar için bildirim / kapat |
 | `noctra lang` | dili değiştir |
 | `noctra stack` / `noctra stack rust` | programlama dillerini göster ve ekle |
@@ -226,9 +228,20 @@ Orada bir kedi yaşar. İşlemci çok çalışınca koşar, müzikle dans eder, 
 - **Hava:** yalnızca `noctra gadgets city Ankara` komutundan sonra. Open-Meteo.com arama için adı, sonra yalnızca yaklaşık bir kilometreye yuvarlanmış konumu alır. `noctra gadgets city off` konumu siler, `noctra gadgets unit f` Fahrenheit gösterir. Veriler: Open-Meteo.com, CC BY 4.0.
 - **Randevular:** `noctra agenda add` bir takvim dosyası, böyle dosyaların olduğu bir klasör veya bir takvimin özel adresini (iCal, `https://…`) sorar; Google, Outlook, iCloud ve Nextcloud bunu sunar. Noctra onu 15 dakikada bir okur ve içinde hiçbir şeyi değiştirmez. Adres parola gibidir: `~/.config/noctra/calendars.txt` içinde kalır, bu dosyayı yalnızca sen okuyabilirsin ve `noctra sync` onu dışarıda bırakır. tmux yalnızca sonraki randevunun saatini gösterir, başlığını asla.
 - **GitHub:** başta kapalıdır. `noctra gadgets on github`, `gh` oturumunuzla açık pull request’leri gösterir.
+- **Durum:** `noctra status add example.com` bir siteyi, `noctra status add sahip/proje` ise oturum açtığın `gh` ile bir GitHub projesinin CI sonucunu izler; CI başka yerde çalışıp GitHub’a yalnızca sonucu bildirse de olur. Noctra, çubuğuyla tmux veya panel açık olduğu sürece 5 dakikada bir sorar. Bir şey bozulursa bildirim göndermeden önce ikinci kez bakar, yeniden çalışınca da haber verir. Kart, bir sertifika bitmeden 14 gün önce de uyarır. Bir sorun varsa `noctra status` 1 koduyla, durum anlaşılamazsa 3 koduyla biter, bu betiklerde işe yarar. Adresler bu bilgisayarda `~/.config/noctra/status.txt` içinde kalır.
 - **Dünya saati:** `noctra gadgets world America/New_York Asia/Tokyo`.
 - Diğer tüm değerler bilgisayarınızda kalır. Bazıları her yerde yoktur: müzik yalnızca Linux’ta, işlemci sıcaklığı macOS’ta yok.
 - Araçlar için `python3` gerekir. `noctra motion off` ile görüntü durur.
+
+## Kendi gadget’ların
+
+`noctra gadgets new kahve` `~/.config/noctra/gadgets` içinde küçük bir program oluşturur, `noctra gadgets test kahve` onu çalıştırır, kartı ve tüm hataları gösterir. Programlama dili serbesttir.
+
+- Yazdığı metin karta dönüşür. İlk satır aynı zamanda tmux ve karşılama için kısa metindir. Sekme karakteri satırın kalanını sağa taşır.
+- `:green Metin` bir satırı renklendirir (red, orange, yellow, green, cyan, blue, purple, pink, muted), `:bar 70` yüzde çubuğu, `:graph 1 4 2 8` eğri çizer.
+- Dosyanın başındaki yorumlar görünümü belirler: `noctra-title`, `noctra-icon`, `noctra-every` (`30s`, `5m`, `1h`), tmux için `noctra-bar: on` ve karşılama için `noctra-greeting: on`.
+- Böyle bir program senin haklarınla çalışır, bu yüzden yalnızca bildiğini ekle. Noctra yalnızca sana ait olan ve başka kimsenin değiştiremediği programları başlatır ve 20 saniye sonra durdurur. `noctra sync` onları kopyalamaz.
+- Çıktı yoksa kart da yoktur. `noctra gadgets off kahve` onu kapatır; açık bir panel yeni gadget’ı yeniden başlatınca bulur.
 
 ## Bildirimler
 

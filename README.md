@@ -45,6 +45,8 @@ All tools go into your home directory. Root is only used for missing system pack
 | `noctra focus 25` | focus timer |
 | `noctra todo Text` | write down a task |
 | `noctra agenda` | your appointments, `noctra agenda add`: calendar file or the private address of a calendar |
+| `noctra status add example.com` | watches your websites, `noctra status add owner/project`: the CI of a GitHub project |
+| `noctra gadgets new coffee` | a gadget of your own: any program, what it prints becomes a card |
 | `noctra notify 30` | notification when a command took longer than 30 seconds and you are looking at something else, `off` switches it off |
 | `noctra theme` | change the theme with a live preview, `noctra theme auto`: light and dark with the system |
 | `noctra motion off` | switch animations off |

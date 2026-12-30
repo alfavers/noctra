@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.23.0 – 30.12.2026
+
+- `noctra status`: überwacht Webseiten (Antwort, Tempo, Ende des Zertifikats) und die CI von GitHub-Projekten, auch eine CI, die auf dem eigenen Rechner läuft und GitHub nur das Ergebnis meldet. Störungen zuerst im Dashboard und in tmux, dazu eine Benachrichtigung, wenn etwas ausfällt und wenn es wieder läuft
+- Eigene Gadgets: ein beliebiges Programm in `~/.config/noctra/gadgets`, seine Ausgabe wird zur Karte, auf Wunsch mit Farben, Balken und Kurven, auch in tmux und unter der Begrüßung. `noctra gadgets new kaffee` legt eines an, `noctra gadgets test kaffee` zeigt es mit allen Fehlern
+
 ## 1.22.0 – 30.12.2026
 
 - Benachrichtigung, wenn ein Befehl länger als 20 Sekunden gedauert hat und sein Fenster nicht im Blick ist, in jedem Terminal, in tmux und über SSH. `noctra notify 60` ändert die Zeit, `noctra notify off` schaltet sie aus. Genannt wird nur das Programm, nie Optionen oder Dateinamen

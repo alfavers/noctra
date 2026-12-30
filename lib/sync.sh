@@ -140,7 +140,7 @@ _sync_known() { # folder path
     settings/lang) i18n_available | in_list "$value" ;;
     settings/theme_light | settings/theme_dark) theme_available | in_list "$value" ;;
     settings/motion | settings/theme_auto | settings/gadgets | settings/gadgets_bar | settings/gadgets_welcome | settings/notify) [ "$value" = on ] || [ "$value" = off ] ;;
-    settings/gadgets_set) matches "$value" '^[a-z,+-]*$' ;;
+    settings/gadgets_set) matches "$value" '^[a-z0-9_,+-]*$' ;;
     settings/notify_after) matches "$value" '^[1-9][0-9]{0,4}$' ;;
     settings/gadgets_quality) printf 'auto\nhigh\neco\n' | in_list "$value" ;;
     settings/weather_unit) [ "$value" = c ] || [ "$value" = f ] ;;

@@ -148,14 +148,15 @@ _noctra_complete() {
       (( CURRENT == 3 )) && items=(add list remove)
       ;;
     gadgets)
-      items=(clock weather agenda cpu memory network gpu battery disk focus todo media git calendar top containers world github cat sky)
+      items=(clock weather agenda cpu memory network gpu battery disk focus todo media git calendar top containers world github status cat sky ${XDG_CONFIG_HOME:-$HOME/.config}/noctra/gadgets/[a-z]*(N*:t:r))
       case $words[3] in
         on | off) ;;
         bar | welcome) items=(on off) ;;
         quality) items=(auto high eco) ;;
-        *) (( CURRENT == 3 )) && items=(on off bar welcome city world unit quality list) || items=() ;;
+        *) (( CURRENT == 3 )) && items=(on off bar welcome city world unit quality list new test) || items=() ;;
       esac
       ;;
+    status) (( CURRENT == 3 )) && items=(add list remove) ;;
     focus) items=(25 50 stop status) ;;
     todo) (( CURRENT == 3 )) && items=(done) ;;
     doctor) items=(--fix) ;;

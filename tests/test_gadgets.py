@@ -11,6 +11,7 @@ import tempfile
 import threading
 import time
 import unittest
+import unittest.mock
 from pathlib import Path
 
 HOME = tempfile.TemporaryDirectory()
@@ -22,8 +23,10 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "gadgets"))
 import agenda  # noqa: E402
 import noctra_gadgets as g  # noqa: E402
+import own  # noqa: E402
 import scene  # noqa: E402
 import sensors  # noqa: E402
+import status  # noqa: E402
 
 RUN = sensors.run
 HOURS = [f"2026-12-{day}T{hour:02d}:00" for day in (30, 31) for hour in range(24)]
@@ -43,7 +46,7 @@ class Gadgets(unittest.TestCase):
         sensors.SETTINGS.unlink(missing_ok=True)
         for file in sensors.CACHE.glob("*"):
             file.unlink()
-        for file in (sensors.FOCUS, sensors.TODO, sensors.CALENDARS):
+        for file in (sensors.FOCUS, sensors.TODO, sensors.CALENDARS, status.FILE):
             file.unlink(missing_ok=True)
         g.CONF = {}
         self.background, self.asked = [], []
@@ -205,6 +208,279 @@ class Gadgets(unittest.TestCase):
         self.assertNotIn("abc123", out.getvalue() + sensors.read(sensors.CACHE / "agenda.json"))
         with self.assertRaises(OSError):
             sensors._OnlySafe().redirect_request(None, None, 302, "", {}, "http://calendar.example.org/")
+
+    # ── Websites and CI ──────────────────────────────────────────────
+    def server(self, answers):
+        """Answers one request after the other with these codes. None: hangs up."""
+        import http.server
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                code = answers.pop(0) if len(answers) > 1 else answers[0]
+                if code is not None:
+                    self.send_response(code)
+                    if code == 302:
+                        self.send_header("Location", "file:///etc/passwd")
+                    self.end_headers()
+
+            def log_message(self, *_):
+                pass
+        web = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=web.serve_forever, args=(0.05,), daemon=True).start()
+        self.addCleanup(web.server_close)
+        self.addCleanup(web.shutdown)
+        return f"http://127.0.0.1:{web.server_port}/"
+
+    def test_what_can_be_watched(self):
+        for text, target in (("example.com", "https://example.com"), ("alf/noctra", "alf/noctra"), ("https://github.com/alf/noctra.git", "alf/noctra"),
+                             ("localhost:3000/x", "http://localhost:3000/x"), ("http://intern:80", "http://intern:80"), ("example.com/a/b", "https://example.com/a/b"),
+                             ("https://müller.example/ä", "https://müller.example/ä"), ("nonsense", None), ("ftp://example.com", None), ("", None),
+                             ("https://me:secret@example.com", None), ("https://[x", None), ("https://a.b/x y", None), ("file:///etc/passwd", None),
+                             ("https://example.com:99999", None), ("-x/y", None), ("a/b\nc", None)):
+            self.assertEqual(status.understand(text), target, text)
+        self.assertEqual(status._plain("https://müller.example:8443/ä?q=ö&a=%20"), "https://xn--mller-kva.example:8443/%C3%A4?q=%C3%B6&a=%20")
+
+    def test_websites(self):
+        for code, state in ((200, "ok"), (401, "ok"), (404, "bad"), (503, "bad"), (None, "bad"), (302, "bad")):
+            self.assertEqual(status.site(self.server([code]))["state"], state, code)
+        self.assertEqual(status.site("http://127.0.0.1:1/")["why"], "down")
+        with unittest.mock.patch("socket.getaddrinfo", side_effect=__import__("socket").gaierror(1, "x")):
+            self.assertEqual(status.site("https://example.com")["state"], "offline")
+
+    def test_a_mac_adds_the_roots_of_the_system(self):
+        import ssl
+        some = "".join(ssl.DER_cert_to_PEM_cert(der) for der in ssl.create_default_context().get_ca_certs(True)[:2])
+        for roots in (some, "", None, "nonsense"):
+            sensors.run = lambda *a, **k: self.asked.append(a) or roots
+            sensors.trusted.cache_clear()
+            with unittest.mock.patch.object(sensors, "MAC", True):
+                context = sensors.trusted()
+            self.assertEqual((context.verify_mode, context.check_hostname), (ssl.CERT_REQUIRED, True))
+        self.assertTrue(all("SystemRootCertificates" in asked[-1] for asked in self.asked))
+        sensors.trusted.cache_clear()
+
+    def test_ci(self):
+        sensors.run = lambda *a, **k: self.asked.append(a) or answer
+        for state, expected in (('{"state":"SUCCESS"}', "ok"), ('{"state":"ERROR"}', "bad"), ('{"state":"PENDING"}', "wait"), ("null", "none")):
+            answer = '{"data":{"repository":{"defaultBranchRef":{"target":{"statusCheckRollup":%s}}}}}' % state
+            self.assertEqual(status.repository("a/b")["state"], expected)
+        for answer in (None, "x", "[]", '{"data":{"repository":null}}', '{"data":{"repository":{"defaultBranchRef":null}}}'):
+            self.assertEqual(status.repository("a/b")["state"], "unknown")
+
+    def test_a_change_is_told_once(self):
+        states, told = {}, []
+        with unittest.mock.patch.object(status, "_site_twice", lambda target: dict(states[target])), \
+                unittest.mock.patch.object(status, "repository", lambda target: dict(states[target])):
+            rows = [["1", "https://a.example", "A"], ["2", "x/y", "CI"]]
+
+            def look(site, ci):
+                states.update({"https://a.example": {"state": site, "why": "down", "ms": 1}, "x/y": {"state": ci, "why": f"ci_{ci}"}})
+                now = status.check(rows, lambda *a: told.append(a))
+                sensors.write(sensors.CACHE / "status.json", json.dumps({"value": now}))
+                result, told[:] = list(told), []
+                return result
+            self.assertEqual(look("bad", "ok"), [])
+            self.assertEqual(look("ok", "wait"), [("A", True)])
+            self.assertEqual(look("offline", "unknown"), [])
+            self.assertEqual(look("ok", "bad"), [("CI", False)])
+            self.assertEqual(look("ok", "wait"), [])
+            self.assertEqual(look("bad", "ok"), [("A", False), ("CI", True)])
+            self.assertEqual(look("bad", "ok"), [])
+
+    def test_no_connection_is_no_failure(self):
+        for target, public in (("https://a.example", True), ("http://localhost:3000", False), ("http://192.168.1.2", False), ("http://nas.fritz.box", False),
+                               ("http://intern:80", False), ("https://1.1.1.1", True), ("a/b", True)):
+            self.assertEqual(status.is_public(target), public, target)
+        down, off, fine = ({"state": state, "why": why, "ms": 1} for state, why in (("bad", "down"), ("offline", "offline"), ("ok", "200")))
+        nobody = {"state": "unknown", "why": "ci_unknown"}
+        for states, expected in (((off, fine, None, None), ["offline", "ok"]), ((off, down, None, None), ["offline", "bad"]), ((down, fine, None, None), ["bad", "ok"]),
+                                 ((down, None, down, nobody), ["offline", "offline", "unknown"]), ((off, None, fine, None), ["bad", "ok"]),
+                                 ((off, None, None, {"state": "ok", "why": "ci_ok"}), ["bad", "ok"])):
+            targets = ("https://a.example", "http://localhost:1", "https://b.example", "x/y")
+            answers = {target: state for target, state in zip(targets, states) if state}
+            with unittest.mock.patch.object(status, "_site_twice", lambda target: dict(answers[target])), \
+                    unittest.mock.patch.object(status, "repository", lambda target: dict(answers[target])):
+                now = status.check([[target, target, target] for target in answers])
+            self.assertEqual([one["state"] for one in now.values()], expected)
+        # Two websites on one server that says no: that is a failure. Without any answer it is one after a while.
+        rows, told = [["1", "https://a.example", "A"], ["2", "https://b.example", "B"]], []
+        answer = fine
+
+        def look():
+            with unittest.mock.patch.object(status, "_site_twice", lambda target: dict(answer)):
+                now = status.check(rows, lambda *a: told.append(a))
+            sensors.write(sensors.CACHE / "status.json", json.dumps({"value": now}))
+            return [one["state"] for one in now.values()]
+        look()
+        answer = {**down, "heard": True}
+        self.assertEqual((look(), told), (["bad"] * 2, [("A", False), ("B", False)]))
+        answer = fine
+        look()
+        told.clear()
+        answer = down
+        self.assertEqual([look()[0] for _ in range(4)], ["offline", "offline", "bad", "bad"])
+        self.assertEqual(told, [("A", False), ("B", False)])
+        self.assertTrue(status.site("http://127.0.0.1:1/")["heard"])
+        self.assertTrue(status.site(self.server([None]))["heard"])
+
+    def test_a_file_written_by_hand(self):
+        sensors.write(status.FILE, "https://[x\nhttps:///x\tA\n\na.example\n x/y \tMine\nhttps://github.com/c/d\n")
+        self.assertEqual([row[1:] for row in status.entries()], [["https://a.example", "a.example"], ["x/y", "Mine"], ["c/d", "c/d"]])
+
+    def test_status_on_screen(self):
+        self.addCleanup(setattr, status, "PAUSE", status.PAUSE)
+        status.PAUSE = 0.05
+        address = self.server([200])
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            self.assertEqual(g.status_command([]), 0)
+            self.assertEqual(g.status_command(["add", address + "?token=secret", "Shop"]), 0)
+            self.assertEqual(g.status_command(["list"]), 0)
+            self.assertEqual(g.status_command(["add", "http://127.0.0.1:1/"]), 1)
+            self.assertEqual(g.status_command(["add", "nonsense"]), 2)
+            # Somebody else is just asking: the answer still has to be the true one.
+            (sensors.CACHE / "status.lock").touch()
+            self.assertEqual(g.status_command([]), 1)
+            (sensors.CACHE / "status.lock").unlink()
+            self.assertEqual(g.status_command(["remove", "7"]), 2)
+        self.assertNotIn("secret", out.getvalue() + "".join(file.read_text() for file in sensors.CACHE.glob("*")))
+        self.assertEqual(status.FILE.stat().st_mode & 0o777, 0o600)
+        data = g.Data()
+        data.value["status"] = sensors.refresh("status")
+        self.assertEqual(g.short("status", data)[2], "1 down")
+        for w in (20, 36, 60):
+            card = [plain(row) for row in g.card_status(data, w)]
+            self.assertTrue(card[0].startswith("● 127.0.0"), card)
+            self.assertTrue(all(g.width(row) <= w for row in card))
+        with contextlib.redirect_stdout(out):
+            g.status_command(["remove", "1"])
+            g.status_command(["remove", "1"])
+        self.assertFalse(status.FILE.exists())
+
+    # ── Gadgets of the user ──────────────────────────────────────────
+    def program(self, name, text, rights=0o700):
+        own.FOLDER.mkdir(mode=0o700, parents=True, exist_ok=True)
+        file = own.FOLDER / name
+        file.write_text("#!/bin/sh\n" + text)
+        file.chmod(rights)
+        self.addCleanup(file.unlink, missing_ok=True)
+        return file
+
+    def test_only_safe_programs_are_run(self):
+        self.program("good.sh", "# noctra-title: Fine\x1b[31m\n# noctra-every: 5m\n# noctra-bar: on\n")
+        self.program("open", "", 0o722)
+        self.program("text", "", 0o600)
+        self.program("cpu", "")
+        self.program("Big", "")
+        found = own.found(set(sensors.GADGETS))
+        self.assertEqual(list(found), ["good"])
+        self.assertEqual((found["good"]["title"], found["good"]["every"], found["good"]["bar"], found["good"]["greeting"]), ("Fine[31m", 300, True, False))
+        own.FOLDER.chmod(0o777)
+        self.assertEqual(own.found(set()), {})
+        own.FOLDER.chmod(0o700)
+
+    def test_nobody_else_can_put_a_program_there(self):
+        folder = Path(HOME.name) / "elsewhere"
+        folder.mkdir()
+        target = folder / "x"
+        target.write_text("#!/bin/sh\necho hi\n")
+        target.chmod(0o755)
+        link = self.program("linked", "")
+        link.unlink()
+        link.symlink_to(target)
+        self.assertEqual(own.safe(link), os.path.realpath(target))
+        self.assertEqual(own.value(link)["lines"], ["hi"])
+        for place in (folder, target, sensors.CONFIG):
+            before = place.stat().st_mode & 0o7777
+            place.chmod(0o777)
+            self.assertIsNone(own.safe(link), place)
+            self.assertIsNone(own.value(link))
+            place.chmod(before)
+        # A link to a folder, that lies where others may put another one.
+        (folder / "way").symlink_to(target.parent)
+        link.unlink()
+        link.symlink_to(folder / "way" / "x")
+        self.assertEqual(own.safe(link), os.path.realpath(target))
+        aside = Path(HOME.name) / "aside"
+        aside.mkdir()
+        (aside / "way").symlink_to(folder)
+        link.unlink()
+        link.symlink_to(aside / "way" / "x")
+        self.assertIsNotNone(own.safe(link))
+        aside.chmod(0o777)
+        self.assertIsNone(own.safe(link))
+        aside.chmod(0o700)
+        real = os.lstat
+        with unittest.mock.patch.object(own.os, "lstat", lambda place: unittest.mock.Mock(st_uid=os.getuid() + 1, st_mode=real(place).st_mode)):
+            self.assertIsNone(own.safe(link))
+        link.unlink()
+        link.symlink_to(link)
+        self.assertIsNone(own.safe(link))
+        link.unlink()
+        link.symlink_to(target)
+        with unittest.mock.patch.object(own, "_private_group", lambda number: False):
+            target.chmod(0o775)
+            self.assertIsNone(own.safe(link))
+        with unittest.mock.patch.object(own, "_private_group", lambda number: True):
+            self.assertIsNotNone(own.safe(link))
+        with unittest.mock.patch.object(own, "_owners", lambda: {os.getuid() + 1}):
+            self.assertIsNone(own.safe(link))
+        # Data beside the program does not hide it.
+        link.with_name("linked.json").write_text("{}")
+        self.assertEqual(own.path("linked"), link)
+        link.with_name("linked.json").unlink()
+
+    def test_programs_that_misbehave(self):
+        begin = time.monotonic()
+        self.assertEqual(own.value(self.program("a", "sleep 30 & echo hi")), {"ok": True, "lines": ["hi"]})
+        self.assertLess(time.monotonic() - begin, 3)
+        self.assertEqual(own.value(self.program("b", "echo x; exit 3")), {"ok": False, "lines": []})
+        code, text, _ = own.ask(self.program("c", "yes"), 0.7)
+        self.assertEqual((code, len(text)), (None, own.LETTERS))
+        self.assertEqual(own.ask(self.program("d", "(sleep 20; echo late) & wait"), 0.5)[0], None)
+        self.assertEqual(own.ask(self.program("e", "exec >&- 2>&-; sleep 0.3"), 5)[0], 0)
+        self.assertLess(time.monotonic() - begin, 6)
+        self.assertEqual(own.tidy("\x1b[31mred\x1b[0m\x1b]0;title\x07\tright\tmore\r\n\x1bPbad\n\n"), ["red\tright more", "Pbad"])
+        broken = own.FOLDER / "f"
+        broken.write_text("#!/nowhere/program\n")
+        broken.chmod(0o700)
+        self.assertEqual(own.ask(broken)[0], 126)
+        broken.unlink()
+
+    def test_a_gadget_of_the_user_is_like_all_the_others(self):
+        self.program("tea", "# noctra-title: Tea # 1\n# noctra-bar: on\nprintf ':green 5 cups # 1\\tnow\\n:bar 70\\n:graph 1 -2 nan inf 1e999 x\\n:bar\\n'")
+        kept = [dict(part) for part in (sensors.GADGETS, sensors.SLOW, sensors.KEYS, g.Data.EVERY, g.CARDS, g.SIGN, g.OWN)], g.BAR, g.WELCOME
+        try:
+            g.adopt()
+            data = g.Data()
+            self.assertIn("tea", data.on)
+            data.once(["tea"], True)
+            self.assertEqual(g.short("tea", data)[2:], ["5 cups # 1 now", "green"])
+            self.assertIn("5 cups ## 1 now", "".join(g.line(g.BAR, data, 200, g.short, g.tmux_paint)))
+            for w in (10, 36):
+                card = g.CARDS["tea"](data, w)
+                self.assertEqual(len(card), 5)
+                self.assertTrue(all(g.width(row) <= w for row in card), card)
+            self.assertIn("Tea # 1", plain(g.frame("tea", card, 40)[0]))
+            self.assertEqual(plain(g.own_line(":graph 4 4 0", 9)[0]), "⣿" * 6 + "⠀" * 3)
+            sensors.switch(["tea"], False)
+            self.assertNotIn("tea", sensors.enabled())
+            gone = sensors.GADGETS.pop("tea")
+            sensors.switch(["cpu"], False)
+            sensors.GADGETS["tea"] = gone
+            self.assertNotIn("tea", sensors.enabled())
+            (own.FOLDER / "tea").chmod(0o600)
+            data.value["tea"] = None
+            self.assertIsNone(g.CARDS["tea"](data, 40))
+            (own.FOLDER / "tea").chmod(0o700)
+            data.value["tea"] = {"ok": False, "lines": []}
+            self.assertIn("noctra gadgets test tea", " ".join(map(plain, g.CARDS["tea"](data, 40))))
+            self.assertIsNone(g.short("tea", data))
+        finally:
+            for part, before in zip((sensors.GADGETS, sensors.SLOW, sensors.KEYS, g.Data.EVERY, g.CARDS, g.SIGN, g.OWN), kept[0]):
+                part.clear()
+                part.update(before)
+            g.BAR, g.WELCOME = kept[1:]
 
     def test_no_city_no_request(self):
         self.assertIsNone(sensors.refresh("weather"))

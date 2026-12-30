@@ -122,6 +122,8 @@ Funzionano anche F10 e F11: riga successiva ed entrata nella funzione. In GNOME 
 | `noctra focus 25` / `noctra focus stop` | timer con una notifica alla fine |
 | `noctra todo Text` / `noctra todo done 1` | annota un’attività / segnala come fatta |
 | `noctra agenda` / `noctra agenda add` | gli appuntamenti delle prossime due settimane / aggiungere un calendario |
+| `noctra status` / `noctra status add proprietario/progetto` | stato dei tuoi siti e della tua CI / controllare un sito o un progetto GitHub |
+| `noctra gadgets new caffe` / `noctra gadgets test caffe` | creare un gadget tuo / provarlo |
 | `noctra notify 30` / `noctra notify off` | notifica per i comandi oltre i 30 secondi / disattivarla |
 | `noctra lang` | cambia la lingua |
 | `noctra stack` / `noctra stack rust` | mostra e aggiungi linguaggi di programmazione |
@@ -226,9 +228,20 @@ Lì vive un gatto. Corre quando il processore ha molto da fare, balla con la mus
 - **Meteo:** solo dopo `noctra gadgets city Roma`. Open-Meteo.com riceve allora il nome per la ricerca e poi solo la posizione, arrotondata a circa un chilometro. `noctra gadgets city off` la cancella, `noctra gadgets unit f` mostra i gradi Fahrenheit. Dati: Open-Meteo.com, CC BY 4.0.
 - **Appuntamenti:** `noctra agenda add` chiede un file di calendario, una cartella con questi file o l’indirizzo privato di un calendario (iCal, `https://…`), come lo offrono Google, Outlook, iCloud e Nextcloud. Noctra lo legge ogni 15 minuti e non vi cambia mai nulla. L’indirizzo è come una password: resta in `~/.config/noctra/calendars.txt`, solo tu puoi leggere questo file e `noctra sync` lo esclude. tmux mostra solo l’ora del prossimo appuntamento, mai il titolo.
 - **GitHub:** all’inizio è disattivato. `noctra gadgets on github` mostra le pull request aperte tramite il tuo accesso `gh`.
+- **Stato:** `noctra status add example.com` controlla un sito web, `noctra status add proprietario/progetto` la CI di un progetto GitHub con il tuo `gh` connesso, anche se la CI gira altrove e comunica a GitHub solo il risultato. Noctra chiede ogni 5 minuti finché tmux con la sua barra o la dashboard è aperta. Se qualcosa si guasta, guarda una seconda volta prima di inviare una notifica, e avvisa di nuovo quando funziona. La scheda avverte anche 14 giorni prima che scada un certificato. `noctra status` termina con il codice 1 se qualcosa non funziona e con 3 se non è riuscito a saperlo, comodo negli script. Gli indirizzi restano in `~/.config/noctra/status.txt` su questo computer.
 - **Orologio mondiale:** `noctra gadgets world America/New_York Asia/Tokyo`.
 - Tutti gli altri valori restano sul tuo computer. Alcuni non esistono ovunque: la musica solo su Linux, la temperatura del processore non su macOS.
 - I gadget richiedono `python3`. Con `noctra motion off` l’immagine resta ferma.
+
+## Gadget tuoi
+
+`noctra gadgets new caffe` crea un piccolo programma in `~/.config/noctra/gadgets`, `noctra gadgets test caffe` lo avvia e mostra la scheda e tutti gli errori. Il linguaggio è libero.
+
+- Ciò che scrive diventa la scheda. La prima riga è anche il testo breve per tmux e il saluto. Un tabulatore porta il resto di una riga a destra.
+- `:green Testo` colora una riga (red, orange, yellow, green, cyan, blue, purple, pink, muted), `:bar 70` disegna una barra in percentuale, `:graph 1 4 2 8` una curva.
+- I commenti all’inizio del file decidono come appare: `noctra-title`, `noctra-icon`, `noctra-every` (`30s`, `5m`, `1h`), `noctra-bar: on` per tmux e `noctra-greeting: on` per il saluto.
+- Un programma così gira con i tuoi permessi, quindi aggiungi solo ciò che conosci. Noctra avvia solo programmi che ti appartengono e che nessun altro può modificare, e li ferma dopo 20 secondi. `noctra sync` non li copia.
+- Senza testo non c’è scheda. `noctra gadgets off caffe` lo disattiva, e una dashboard aperta trova un nuovo gadget dopo un riavvio.
 
 ## Notifiche
 

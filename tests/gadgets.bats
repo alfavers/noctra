@@ -37,6 +37,31 @@ load helper
   [ "$status" -eq 2 ]
 }
 
+@test "a gadget of your own: created, tested, shown, switched off" {
+  run noctra gadgets new Tea
+  [ "$status" -eq 2 ]
+  run noctra gadgets new cpu
+  [ "$status" -eq 2 ]
+  noctra gadgets new tea
+  run noctra gadgets new tea
+  [ "$status" -eq 1 ]
+  noctra gadgets test tea | grep -q 'Hello'
+  noctra gadgets list | grep -q '^● tea *Tea$'
+  COLUMNS=100 noctra dash --once >/dev/null
+  noctra gadgets off tea
+  noctra gadgets list | grep -q '^○ tea'
+  printf '#!/bin/sh\necho why >&2; exit 4\n' >"$HOME/.config/noctra/gadgets/tea"
+  run noctra gadgets test tea
+  [ "$status" -eq 1 ]
+  [[ $output == *why*4* ]]
+  chmod o+w "$HOME/.config/noctra/gadgets/tea"
+  run noctra gadgets test tea
+  [ "$status" -eq 1 ]
+  [[ $output != *why* ]]
+  run noctra gadgets test nothing
+  [ "$status" -eq 2 ]
+}
+
 @test "without python3 only the gadgets are missing" {
   mkdir "$HOME/few"
   for tool in bash sh cat sed grep mkdir mktemp mv rm rmdir ln readlink dirname basename uname cut tr awk git date head tail sort cksum id getent hostname tput stat ls cp chmod cmp find env xcode-select defaults osascript sw_vers sleep; do

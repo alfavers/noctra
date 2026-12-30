@@ -128,6 +128,10 @@ cmd_gadgets() {
       _gadget world "$@"
       return
       ;;
+    new:1 | test:1)
+      _gadget "$what" "$1"
+      return
+      ;;
     *)
       err "$(t gadgets_usage)"
       return 2

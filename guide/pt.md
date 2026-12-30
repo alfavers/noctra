@@ -70,6 +70,7 @@ Os arquivos que o agente lê vão para o provedor que você escolheu. Arquivos c
 - `noctra dash` abre o painel com tempo, computador e gato. `noctra gadgets` liga ou desliga cada parte, `noctra gadgets city Recife` escolhe a cidade.
 - `noctra focus 25` mede uma sessão de foco, `noctra todo Texto` guarda uma tarefa.
 - `noctra agenda add` junta o teu calendário, `noctra agenda` mostra-o. `noctra notify 30` avisa quando um comando longo termina.
+- `noctra status add example.com` vigia um site ou, com `dono/projeto`, uma CI. `noctra gadgets new cafe` cria um gadget teu.
 - `noctra stack` instala linguagens de programação.
 - Suas próprias configurações do Zsh ficam em `~/.config/noctra/local.zsh`.
 - `noctra sync` leva suas configurações para outros computadores, criptografadas.

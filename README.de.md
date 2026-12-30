@@ -47,6 +47,8 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra focus 25` | Fokus-Timer |
 | `noctra todo Text` | Aufgabe notieren |
 | `noctra agenda` | deine Termine, `noctra agenda add`: Kalenderdatei oder private Adresse eines Kalenders |
+| `noctra status add example.com` | überwacht deine Webseiten, `noctra status add besitzer/projekt`: die CI eines GitHub-Projekts |
+| `noctra gadgets new kaffee` | ein eigenes Gadget: ein beliebiges Programm, seine Ausgabe wird zur Karte |
 | `noctra notify 30` | Benachrichtigung, wenn ein Befehl länger als 30 Sekunden gedauert hat und du woanders bist, `off` schaltet sie aus |
 | `noctra lang` | Sprache wechseln |
 | `noctra stack rust` | Programmiersprache hinzufügen |

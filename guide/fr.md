@@ -70,6 +70,7 @@ Les fichiers lus sont envoyés au fournisseur choisi. Les fichiers contenant des
 - `noctra dash` ouvre le tableau de bord avec météo, ordinateur et chat. `noctra gadgets` active ou désactive chaque partie, `noctra gadgets city Paris` choisit la ville.
 - `noctra focus 25` lance une session de concentration, `noctra todo Texte` note une tâche.
 - `noctra agenda add` ajoute ton calendrier, `noctra agenda` l’affiche. `noctra notify 30` prévient quand une longue commande est terminée.
+- `noctra status add example.com` surveille un site ou, avec `propriétaire/projet`, une CI. `noctra gadgets new cafe` crée ton propre gadget.
 - `noctra stack` installe des langages de programmation.
 - Vos réglages Zsh vont dans `~/.config/noctra/local.zsh`.
 - `noctra sync` apporte vos réglages, chiffrés, sur d’autres ordinateurs.
