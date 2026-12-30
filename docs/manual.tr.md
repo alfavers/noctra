@@ -55,6 +55,7 @@ Her kısayol **Ctrl+A** ile başlar.
 | `h` `j` `k` `l` | bölmeler arasında geçiş yap, büyük harfle: boyutlandır |
 | `p` / `g` / `t` | üst katmanda proje / Lazygit / shell |
 | `a` | AI yan panelini aç/kapat |
+| `i` | kedi ve havalı pano |
 | `[`, sonra `v` ve `y` | kaydır, seç, kopyala |
 | `r` | yapılandırmayı yeniden yükle |
 
@@ -116,6 +117,10 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra theme` | temayı canlı önizlemeyle değiştir veya doğrudan: `noctra theme dawn` |
 | `noctra theme auto` | sisteme göre açık ve koyu |
 | `noctra motion on` / `noctra motion off` | animasyonları aç veya kapat |
+| `noctra dash` / `noctra cat` | tüm araçlarla canlı pano / yalnızca kedi, tam pencere |
+| `noctra gadgets` / `noctra gadgets city Ankara` | araçları aç veya kapat / hava için şehir |
+| `noctra focus 25` / `noctra focus stop` | sonunda bildirim veren odak sayacı |
+| `noctra todo Text` / `noctra todo done 1` | görev yaz / bitir |
 | `noctra lang` | dili değiştir |
 | `noctra stack` / `noctra stack rust` | programlama dillerini göster ve ekle |
 | `noctra keys` | kısayollar |
@@ -207,6 +212,20 @@ Laravel, Rails ve Spring kendi dillerinin dil sunucusunu kullanır. Boşluk, son
 Her terminalde: yeni sekmede ve menüde logonun üzerinden geçen bir ışık, Neovim’de hareket ve AI göstergesi. İmleç izi yalnızca kitty’de vardır.
 `noctra motion off` her şeyi kapatır, `noctra motion on` yeniden açar.
 Kendiniz seçim yapmadıysanız sisteminizin azaltılmış hareket ayarı geçerlidir. Açık Neovim pencereleri hemen uyum sağlar.
+
+## Araçlar
+
+`noctra dash` veya Ctrl+A, sonra `i` panoyu açar: saat, hava, işlemci, bellek, ağ, ekran kartı, pil, depolama, odak, görevler, müzik, commit’leriniz, takvim, yoğun programlar, konteynerler, dünya saati ve GitHub. Küçük değerler tmux’un üstünde ve karşılamanın altında da görünür.
+
+Orada bir kedi yaşar. İşlemci çok çalışınca koşar, müzikle dans eder, siz odaklanırken birlikte çalışır, gece uyur, pil boşalınca yorulur ve commit’ten sonra zıplar. Arkasında şehrinizin gerçek havası görünür: yağmur, kar, sis veya fırtına; şehir yoksa mevsim.
+
+- **Açma ve kapama:** `noctra gadgets` hepsini gösterir, panoda `e` tuşuna basın. Doğrudan: `noctra gadgets off cat media`, tmux için `noctra gadgets bar off`, karşılama için `noctra gadgets welcome off`, hepsi için `noctra gadgets off`.
+- **İnce veya tasarruflu:** `noctra gadgets quality high` kedi ve gökyüzünü iki kat çözünürlükle ve daha akıcı çizer, `eco` daha büyük noktalarla ve daha az işlemle. `auto` ince olanı, pilde ve SSH ile tasarruflu olanı seçer. Panoda `h` tuşu değiştirir.
+- **Hava:** yalnızca `noctra gadgets city Ankara` komutundan sonra. Open-Meteo.com arama için adı, sonra yalnızca yaklaşık bir kilometreye yuvarlanmış konumu alır. `noctra gadgets city off` konumu siler, `noctra gadgets unit f` Fahrenheit gösterir. Veriler: Open-Meteo.com, CC BY 4.0.
+- **GitHub:** başta kapalıdır. `noctra gadgets on github`, `gh` oturumunuzla açık pull request’leri gösterir.
+- **Dünya saati:** `noctra gadgets world America/New_York Asia/Tokyo`.
+- Diğer tüm değerler bilgisayarınızda kalır. Bazıları her yerde yoktur: müzik yalnızca Linux’ta, işlemci sıcaklığı macOS’ta yok.
+- Araçlar için `python3` gerekir. `noctra motion off` ile görüntü durur.
 
 ## Terminaller
 

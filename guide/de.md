@@ -67,6 +67,8 @@ Gelesene Dateien gehen an den gewählten Anbieter. Dateien mit Geheimnissen sind
 - `noctra theme` wechselt das Theme mit Vorschau, `noctra lang` die Sprache.
 - `noctra theme auto` wechselt mit dem System zwischen hell und dunkel, `noctra theme contrast-dark` hat besonders hohen Kontrast.
 - `noctra motion off` schaltet alle Animationen ab, `noctra motion on` wieder ein.
+- `noctra dash` öffnet das Dashboard mit Wetter, Rechner und Katze. `noctra gadgets` schaltet jedes Teil ein und aus, `noctra gadgets city Hamburg` wählt den Ort.
+- `noctra focus 25` misst eine Fokuszeit, `noctra todo Text` merkt sich eine Aufgabe.
 - `noctra stack` richtet Programmiersprachen ein.
 - Eigene Zsh-Einstellungen gehören nach `~/.config/noctra/local.zsh`.
 - `noctra sync` bringt deine Einstellungen verschlüsselt auf andere Rechner.

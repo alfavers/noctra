@@ -55,6 +55,7 @@ Jedes Kürzel beginnt mit **Strg+A**.
 | `h` `j` `k` `l` | Bereich wechseln, groß geschrieben: Größe ändern |
 | `p` / `g` / `t` | Projekt / Lazygit / Shell als Overlay |
 | `a` | KI-Seitenleiste auf und zu |
+| `i` | Dashboard mit Katze und Wetter |
 | `[`, dann `v` und `y` | blättern, markieren, kopieren |
 | `r` | Konfiguration neu laden |
 
@@ -116,6 +117,10 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra theme` | Theme mit Live-Vorschau wechseln, oder direkt: `noctra theme dawn` |
 | `noctra theme auto` | hell und dunkel mit dem System |
 | `noctra motion on` / `noctra motion off` | Animationen ein- oder ausschalten |
+| `noctra dash` / `noctra cat` | Live-Dashboard mit allen Gadgets / nur die Katze, im ganzen Fenster |
+| `noctra gadgets` / `noctra gadgets city Hamburg` | Gadgets ein- und ausschalten / Ort für das Wetter |
+| `noctra focus 25` / `noctra focus stop` | Fokus-Timer mit Benachrichtigung am Ende |
+| `noctra todo Text` / `noctra todo done 1` | Aufgabe notieren / erledigen |
 | `noctra lang` | Sprache wechseln |
 | `noctra stack` / `noctra stack rust` | Programmiersprachen zeigen und hinzufügen |
 | `noctra keys` | Tastenkürzel |
@@ -207,6 +212,20 @@ Laravel, Rails und Spring laufen über den Sprachserver ihrer Sprache. Leertaste
 In jedem Terminal: ein Licht über dem Logo beim Öffnen und im Menü, Bewegung in Neovim und die Anzeige der KI. Die Cursor-Spur kann nur kitty.
 `noctra motion off` schaltet alles ab, `noctra motion on` wieder ein.
 Ohne eigene Wahl gilt die Einstellung deines Systems für weniger Bewegung. Offene Neovim-Fenster folgen sofort.
+
+## Gadgets
+
+`noctra dash` oder Strg+A, dann `i` öffnet das Dashboard: Uhr, Wetter, Prozessor, Arbeitsspeicher, Netzwerk, Grafikkarte, Akku, Speicherplatz, Fokus, Aufgaben, Musik, deine Commits, Kalender, fleißige Programme, Container, Weltuhr und GitHub. Kleine Werte stehen auch oben in tmux und unter der Begrüßung.
+
+Dort wohnt eine Katze. Sie rennt, wenn der Prozessor viel zu tun hat, tanzt zu Musik, arbeitet im Fokus mit, schläft nachts, wird bei leerem Akku müde und springt nach einem Commit. Hinter ihr siehst du das echte Wetter deines Orts mit Regen, Schnee, Nebel oder Gewitter, ohne Ort die Jahreszeit.
+
+- **Ein und aus:** `noctra gadgets` zeigt alle zum Umschalten, im Dashboard die Taste `e`. Direkt geht es mit `noctra gadgets off cat media`, `noctra gadgets bar off` für tmux, `noctra gadgets welcome off` für die Begrüßung und `noctra gadgets off` für alles.
+- **Fein oder sparsam:** `noctra gadgets quality high` zeichnet Katze und Himmel mit doppelter Auflösung und flüssiger, `eco` mit größeren Punkten und weniger Rechenzeit. `auto` nimmt fein, auf Akku und über SSH sparsam. Im Dashboard wechselt die Taste `h`.
+- **Wetter:** erst nach `noctra gadgets city Hamburg`. Open-Meteo.com erhält dann den Namen für die Suche und danach nur die auf etwa einen Kilometer gerundete Position. `noctra gadgets city off` löscht sie, `noctra gadgets unit f` zeigt Fahrenheit. Wetterdaten: Open-Meteo.com, CC BY 4.0.
+- **GitHub:** ist anfangs aus. `noctra gadgets on github` zeigt offene Pull Requests über dein angemeldetes `gh`.
+- **Weltuhr:** `noctra gadgets world America/New_York Asia/Tokyo`.
+- Alle anderen Werte bleiben auf deinem Rechner. Manches gibt es nicht überall: Musik nur unter Linux, die Temperatur des Prozessors nicht unter macOS.
+- Die Gadgets brauchen `python3`. Mit `noctra motion off` steht das Bild still.
 
 ## Terminals
 

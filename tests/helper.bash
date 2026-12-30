@@ -18,6 +18,16 @@ setup() {
   cd "$HOME" || return 1
 }
 
+# A new shell may still count commits in the background. It must be done before its home folder goes away.
+background_done() {
+  for _ in $(seq 50); do
+    ls "$HOME"/.cache/noctra/gadgets/*.lock >/dev/null 2>&1 || break
+    sleep 0.1
+  done
+}
+
+teardown() { background_done; }
+
 noctra() { "$ROOT/bin/noctra" "$@"; }
 
 # Content checksum of all user files, without the directories Noctra owns.

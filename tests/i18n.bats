@@ -61,7 +61,7 @@ placeholders() {
     for word in $commands; do grep -q "noctra $word" "$file" || { echo "$file: $word"; return 1; }; done
     for word in $slash; do grep -qF "\`$word" "$file" || { echo "$file: $word"; return 1; }; done
   done
-  for word in $commands; do grep -q "noctra $word" "$ROOT/README.md" || { echo "README: $word"; return 1; }; done
+  for word in $commands; do grep -q "noctra $word" "$ROOT/README.md" && grep -q "noctra $word" "$ROOT/README.de.md" || { echo "README: $word"; return 1; }; done
   for link in $(grep -ohE '\]\([^)#:]+' "$ROOT"/README*.md | cut -c3-); do [ -e "$ROOT/$link" ] || { echo "$link"; return 1; }; done
 }
 

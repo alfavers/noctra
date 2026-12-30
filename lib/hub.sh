@@ -177,6 +177,7 @@ _hub_items() {
   while read -r cmd icon; do
     printf '%s\t\e[35m%s\e[0m  %s\n' "$cmd" "$icon" "$(t "menu_$cmd")"
   done <<EOF
+dash 󰕮
 project 󰉋
 run 󰐊
 new 󰝒
@@ -186,6 +187,7 @@ ai 󱙺
 guide 󰋖
 theme 󰏘
 motion 󰑮
+gadgets 󰄛
 lang 󰗊
 stack 󰏗
 keys 󰌌
@@ -205,6 +207,8 @@ hub_card() { # entry
   case $1 in
     theme) theme_sample "$(conf_get theme night)" ;;
     motion) printf '  %s\n\n  %s%s%s\n' "$(cmd_motion)" "$C_DIM" "$(t motion_card)" "$C_RESET" ;;
+    dash) if gadgets_python; then FZF_PREVIEW_COLUMNS=${FZF_PREVIEW_COLUMNS:-60} _gadget card; else t gadgets_python; fi ;;
+    gadgets) if gadgets_python; then _gadget items | cut -f2 | sed 's/^/  /'; else t gadgets_python; fi ;;
     keys) cmd_keys ;;
     run)
       if item=$(run_root); then
@@ -281,6 +285,14 @@ cmd_hub() {
     case $choice in
       theme) theme_pick ;;
       motion) cmd_motion toggle ;;
+      dash | gadgets)
+        # They have a screen of their own, so there is nothing to read afterwards.
+        if gadgets_python; then
+          "$NOCTRA_HOME/bin/noctra" "$choice" || true
+          continue
+        fi
+        t gadgets_python
+        ;;
       lang) lang_pick ;;
       stack) stack_pick ;;
       guide)

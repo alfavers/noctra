@@ -146,7 +146,7 @@ install_config() { noctra install --config-only --yes --lang en --theme "${1:-ni
   chmod +x "$HOME/bad/python3"
   sed 's/^PATH=.*NOCTRA_BIN.*/&\nOS=macos/' "$ROOT/lib/env.sh" >"$HOME/env.sh"
   # shellcheck disable=SC2016
-  PATH=$HOME/bad:$PATH bash -euc '. "$2/env.sh"; NOCTRA_HOME=$1; for l in env i18n ui theme terminals wsl hub gnome linux apple motion; do [ "$l" = env ] || . "$1/lib/$l.sh"; done
+  PATH=$HOME/bad:$PATH bash -euc '. "$2/env.sh"; NOCTRA_HOME=$1; for l in env i18n ui theme terminals wsl hub gnome linux apple motion gadgets; do [ "$l" = env ] || . "$1/lib/$l.sh"; done
     i18n_load; OS=macos; theme_render night' - "$ROOT" "$HOME"
   [ -s "$HOME/.cache/noctra/theme/palette.lua" ]
   ! ls "$HOME"/.cache/noctra/theme/*.terminal

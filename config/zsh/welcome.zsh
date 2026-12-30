@@ -47,6 +47,7 @@ _noctra_welcome() {
     line+="${_noctra_colors[key]} ${key} $reset ${_noctra_colors[muted]}$_noctra_t[k_$key]$reset  "
   done
   print -r -- "$line"
+  _noctra_gadgets_line
 
   # The lines must not be wrapped, or the logo is not where the light looks for it.
   setopt local_options extended_glob
@@ -58,6 +59,63 @@ _noctra_welcome() {
   add-zle-hook-widget line-init _noctra_light_start
   add-zle-hook-widget line-pre-redraw _noctra_light_key
   add-zle-hook-widget line-finish _noctra_light_stop
+}
+
+# One more line stays free for the gadgets. A program in the background says what belongs there, nobody waits for it.
+_noctra_gadgets_line() {
+  typeset -gi _noctra_gadgets_row=0 _noctra_gadgets_from=0 _noctra_gadgets_ready=0 _noctra_gadgets_columns=COLUMNS
+  local conf=${XDG_CONFIG_HOME:-$HOME/.config}/noctra/settings.conf
+  local -a set
+  [[ -r $conf ]] && set=("${(@f)$(<$conf)}")
+  (( $set[(Ie)gadgets=off] || $set[(Ie)gadgets_welcome=off] )) && return
+  (( $+commands[python3] && LINES >= 19 )) || return 0
+  # On a new Mac this is only a window that offers to install the developer tools.
+  [[ $OSTYPE == darwin* && $commands[python3] == /usr/bin/python3 && ! -e /Library/Developer/CommandLineTools/usr/bin/python3 &&
+    ! -d /Applications/Xcode.app ]] && return
+  print
+  _noctra_gadgets_row=1
+  exec {_noctra_gadgets_from}< <(python3 $NOCTRA_HOME/gadgets/noctra_gadgets.py welcome $COLUMNS 2>/dev/null </dev/null)
+  autoload -Uz add-zle-hook-widget
+  add-zle-hook-widget line-init _noctra_gadgets_start
+}
+
+_noctra_gadgets_start() {
+  # A second prompt, for example after Ctrl+C: the free line is somewhere else now.
+  (( _noctra_gadgets_ready++ )) && { _noctra_gadgets_end; return 0 }
+  zle -F $_noctra_gadgets_from _noctra_gadgets_show
+  add-zle-hook-widget line-pre-redraw _noctra_gadgets_key
+  add-zle-hook-widget line-finish _noctra_gadgets_end
+}
+
+# Typing is fine as long as it stays in one line. After anything else nobody knows where the free line is.
+_noctra_gadgets_key() {
+  [[ $LASTWIDGET == (|_noctra_gadgets*|_noctra_light*|*line-init*|*self-insert*|*delete-char*) && $BUFFER != *$'\n'* ]] || _noctra_gadgets_end
+}
+
+_noctra_gadgets_show() {
+  setopt local_options extended_glob
+  local text prompt=$PROMPT line
+  local -i up
+  read -r -u $1 text 2>/dev/null
+  _noctra_gadgets_end
+  [[ -n $text ]] && (( COLUMNS == _noctra_gadgets_columns )) || return 0
+  [[ -o prompt_subst ]] && prompt=${(e)PROMPT}
+  prompt=${${(%)prompt}//$'\e['[0-9;]#m/}
+  up=$(( 1 + ${#${prompt//[^$'\n']/}} ))
+  for line in "${(@f)prompt}"; do (( ${(m)#line} <= COLUMNS )) || return 0; done
+  # The last one also carries what is typed.
+  (( ${(m)#line} + ${(m)#BUFFER} < COLUMNS && LINES > up + 1 )) || return 0
+  print -rn -- $'\e7\r\e['$up$'A\e[2C'"$text"$'\e8' >$TTY
+}
+
+_noctra_gadgets_end() {
+  (( _noctra_gadgets_from )) || return 0
+  zle -F $_noctra_gadgets_from
+  exec {_noctra_gadgets_from}<&-
+  _noctra_gadgets_from=0
+  add-zle-hook-widget -d line-init _noctra_gadgets_start
+  add-zle-hook-widget -d line-pre-redraw _noctra_gadgets_key
+  add-zle-hook-widget -d line-finish _noctra_gadgets_end
 }
 autoload -Uz add-zsh-hook
 add-zsh-hook precmd _noctra_welcome
@@ -84,7 +142,7 @@ _noctra_light_start() {
   local prompt=$PROMPT line
   [[ -o prompt_subst ]] && prompt=${(e)PROMPT}
   prompt=${${(%)prompt}//$'\e['[0-9;]#m/}
-  _noctra_up=$(( 4 + ${#${prompt//[^$'\n']/}} ))
+  _noctra_up=$(( 4 + _noctra_gadgets_row + ${#${prompt//[^$'\n']/}} ))
   # A prompt that is wrapped or higher than the window leaves the logo as it is.
   for line in "${(@f)prompt}"; do (( ${(m)#line} <= COLUMNS )) || _noctra_up=LINES; done
   (( LINES > _noctra_up + $#_noctra_logo + 1 )) || { _noctra_light_end; return 0 }

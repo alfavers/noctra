@@ -1,10 +1,10 @@
 # Noctra
 
-Das Terminal für alle, die bauen: Zsh, kitty, tmux, Neovim, ein KI-Agent und über 30 Entwicklerwerkzeuge in einem Guss.
-Nutzt du lieber GNOME Terminal, Ptyxis, iTerm2, das Terminal von macOS, Ghostty, WezTerm, Alacritty, Foot, Konsole, Tilix, Terminator, Xfce Terminal, COSMIC Terminal oder Windows Terminal, bekommen sie dasselbe Theme.
-Ein Skript richtet alles ein. [English version](README.en.md)
+The terminal for people who build: Zsh, kitty, tmux, Neovim, an AI agent and more than 30 developer tools that fit together.
+If you prefer GNOME Terminal, Ptyxis, iTerm2, the macOS Terminal, Ghostty, WezTerm, Alacritty, Foot, Konsole, Tilix, Terminator, Xfce Terminal, COSMIC Terminal or Windows Terminal, they get the same theme.
+One script sets everything up. [Deutsche Version](README.de.md)
 
-![Menü](docs/images/menu.png)
+![Menu](docs/images/menu.png)
 
 ## Installation
 
@@ -12,87 +12,100 @@ Ein Skript richtet alles ein. [English version](README.en.md)
 git clone https://github.com/alfavers/noctra.git && cd noctra && ./install.sh
 ```
 
-Danach kitty öffnen. Voraussetzung ist Linux oder macOS mit `git` und `curl`. Unter Windows läuft Noctra in WSL 2, die Schritte
-stehen im [Handbuch](docs/manual.de.md#windows-terminal-mit-wsl-2). Auf echtem Windows ist es noch nicht erprobt.
-Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Systempakete und die Login-Shell gebraucht, und der Befehl wird vorher angezeigt.
+Then open kitty. You need Linux or macOS with `git` and `curl`. On Windows, Noctra runs in WSL 2, see the
+[manual](docs/manual.en.md#windows-terminal-with-wsl-2). It has not been tried on real Windows yet.
+All tools go into your home directory. Root is only used for missing system packages and the login shell, and the command is shown first.
 
-| Option | Wirkung |
+| Option | Effect |
 |---|---|
-| `--yes` | alle Fragen mit Ja beantworten |
-| `--lang de\|en\|es\|fr\|it\|pt\|tr` | Sprache |
-| `--theme night\|aurora\|velvet\|ember\|dawn\|contrast-dark\|contrast-light` | Theme |
-| `--stacks node,python,go` | Programmiersprachen: `node`, `python`, `go`, `rust`, `java`, `flutter`, `cloud` |
-| `--name Hadi` | Name in der Begrüßung |
-| `--no-desktop` | ohne kitty und Schrift, etwa für Server |
-| `--config-only` | nur die Konfiguration, ohne Downloads |
+| `--yes` | answer every question with yes |
+| `--lang de\|en\|es\|fr\|it\|pt\|tr` | language |
+| `--theme night\|aurora\|velvet\|ember\|dawn\|contrast-dark\|contrast-light` | theme |
+| `--stacks node,python,go` | programming languages: `node`, `python`, `go`, `rust`, `java`, `flutter`, `cloud` |
+| `--name Hadi` | name in the greeting |
+| `--no-desktop` | without kitty and the font, for example on a server |
+| `--config-only` | only the configuration, without downloads |
 
-## Bedienung
+## Use
 
-`noctra` öffnet das Menü. Alles geht auch direkt:
+`noctra` opens the menu. Everything also works directly:
 
-| Befehl | Zweck |
+| Command | Purpose |
 |---|---|
-| `noctra ai` | KI-Agent im aktuellen Projekt |
-| `noctra project` oder `p` | Projekt wählen, tmux mit Editor, Shell und Lazygit öffnen |
-| `noctra run test` oder `nr test` | Projekt starten, testen oder bauen, egal in welcher Sprache |
-| `noctra new next shop` | neues Projekt aus einer von über 20 Vorlagen |
-| `noctra ssh web1` | auf einen Server, mit Prompt, Farben und Kürzeln |
-| `noctra container` | dasselbe für laufende Container |
-| `noctra sync` | Einstellungen verschlüsselt mit anderen Rechnern abgleichen |
-| `noctra guide` | Anleitung mit Beispielen |
-| `noctra theme` | Theme mit Live-Vorschau wechseln, `noctra theme auto`: hell und dunkel mit dem System |
-| `noctra motion off` | Animationen abschalten |
-| `noctra lang` | Sprache wechseln |
-| `noctra stack rust` | Programmiersprache hinzufügen |
-| `noctra commit` | Commit-Nachricht vorschlagen lassen |
-| `noctra keys` | Tastenkürzel |
-| `noctra doctor --fix` | Installation prüfen und Fehler beheben |
-| `noctra bench` | Startzeit messen |
-| `noctra install` | Einrichtung ergänzen oder reparieren |
-| `noctra update` | aktualisieren |
-| `noctra restore` | Sicherungen auflisten und zurückspielen |
-| `noctra uninstall` | aus deiner Konfiguration entfernen |
+| `noctra ai` | AI agent in the current project |
+| `noctra project` or `p` | pick a project, open tmux with editor, shell and Lazygit |
+| `noctra run test` or `nr test` | start, test or build a project, whatever its language |
+| `noctra new next shop` | new project from one of more than 20 templates |
+| `noctra ssh web1` | to a server, with prompt, colours and shortcuts |
+| `noctra container` | the same for running containers |
+| `noctra sync` | keep settings the same on other computers, encrypted |
+| `noctra guide` | guide with examples |
+| `noctra dash` | live dashboard with weather, computer, tasks and a cat, `noctra cat`: only the cat |
+| `noctra gadgets` | switch each gadget on or off, `noctra gadgets city Hamburg`: city for the weather, `noctra gadgets quality high` or `eco`: fine or economical |
+| `noctra focus 25` | focus timer |
+| `noctra todo Text` | write down a task |
+| `noctra theme` | change the theme with a live preview, `noctra theme auto`: light and dark with the system |
+| `noctra motion off` | switch animations off |
+| `noctra lang` | change the language |
+| `noctra stack rust` | add a programming language |
+| `noctra commit` | let the AI suggest a commit message |
+| `noctra keys` | shortcuts |
+| `noctra doctor --fix` | check the installation and repair it |
+| `noctra bench` | measure the start time |
+| `noctra install` | complete or repair the setup |
+| `noctra update` | update |
+| `noctra restore` | list backups and bring them back |
+| `noctra uninstall` | remove Noctra from your configuration |
 
-Ausführlich steht alles im Handbuch: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md) · [Italiano](docs/manual.it.md) · [Português](docs/manual.pt.md) · [Türkçe](docs/manual.tr.md)
+Everything in detail is in the manual: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md) · [Italiano](docs/manual.it.md) · [Português](docs/manual.pt.md) · [Türkçe](docs/manual.tr.md)
 
-![Editor, Diff, Lazygit und Dateimanager in einem Theme](docs/images/tools.png)
+![Editor, diff, Lazygit and file manager in one theme](docs/images/tools.png)
 
-![Night, Aurora, Velvet und Dawn](docs/images/themes.png)
+![Night, Aurora, Velvet and Dawn](docs/images/themes.png)
 
-## KI-Agent
+`noctra theme auto` follows the light and dark mode of the system. Two more themes have high contrast (WCAG AAA).
 
-`noctra ai setup` wählt Anbieter und Modell: **Claude**, **OpenAI**, **Mistral** oder deine vorhandene Anmeldung bei
-**Claude Code**. API-Schlüssel liegen im Schlüsselbund des Systems oder in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`
-und `MISTRAL_API_KEY`, nie im Klartext in einer Datei von Noctra. In WSL verschlüsselt sie Windows.
+## Gadgets
 
-![KI-Seitenleiste neben dem Editor](docs/images/side.png)
+![Dashboard with cat, weather and computer](docs/images/dash.png)
+
+`noctra dash` shows clock, weather, processor, memory, network, battery, focus timer, tasks, music, your commits, calendar and more.
+Small values are also in tmux and below the greeting. The cat knows what is going on, and behind it rain or snow falls as it does
+where you are. `noctra gadgets` switches each one on or off, and you choose between a fine and an economical picture. The weather comes from Open-Meteo.com, only after you name a city.
+
+## AI agent
+
+`noctra ai setup` selects **Claude**, **OpenAI**, **Mistral** or your existing **Claude Code** login. API keys stay in the
+system keyring or in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `MISTRAL_API_KEY`. In WSL, Windows encrypts them.
+
+![AI side panel next to the editor](docs/images/side.png)
 
 ![Agent](docs/images/agent.png)
 
-- Strg+Umschalt+I oder Alt+I öffnet ihn als Seitenleiste. Er arbeitet weiter, wenn sie zu ist.
-- Er hat ein Gedächtnis und fasst lange Gespräche zusammen.
-- Jedes Gespräch bleibt gespeichert. `/sessions` zeigt alle zum Öffnen, Umbenennen und Löschen.
-- Im Auto-Modus (`/auto`) arbeitet er selbstständig. Seine Befehle laufen dann in einer Sandbox ohne Netz (nur Linux).
-- Der Agent liest nur im Projektordner. Dateien wie `.env` und private Schlüssel sind gesperrt.
-- Jede Änderung siehst du als Diff, jeden Befehl im Klartext. Beides braucht deine Zustimmung, außer im Auto-Modus.
-- Ein bestätigter Befehl läuft mit deinen Rechten und ist nicht auf den Projektordner beschränkt.
-- Gelesene Inhalte gehen an den gewählten Anbieter. Dort gelten dessen Bedingungen und Preise.
-- **Alt+A** macht aus Text in der Eingabezeile einen Befehl, ohne ihn auszuführen.
+- Ctrl+Shift+I or Alt+I opens it as a side panel. It keeps working while the panel is closed.
+- It has a memory and summarizes long conversations.
+- Every conversation is saved. `/sessions` shows them all to open, rename and delete.
+- In auto mode (`/auto`) it works on its own. Its commands then run in a sandbox without network (Linux only).
+- The agent only reads inside the project folder. Files such as `.env` and private keys are blocked.
+- Every change is shown as a diff and every command in plain text. Both need your consent, except in auto mode.
+- A confirmed command runs with your permissions and is not limited to the project folder.
+- Content the agent reads is sent to the provider you chose. Its terms and prices apply.
+- **Alt+A** turns text in the command line into a command without running it.
 
-## Eigene Anpassungen
+## Your own settings
 
-Noctra schreibt nur einen markierten Block an den Anfang deiner Dateien. Alles darunter gehört dir und hat Vorrang.
-Eigene Zsh-Einstellungen gehören nach `~/.config/noctra/local.zsh`. Hast du ein eigenes `~/.config/nvim`, bleibt es aktiv.
+Noctra only writes a marked block at the top of your files. Everything below it is yours and wins.
+Put your own Zsh settings into `~/.config/noctra/local.zsh`. If you have your own `~/.config/nvim`, it stays active.
 
-## Entwicklung
+## Development
 
-`just check` führt alle Prüfungen aus. `./install.sh --dev` benutzt den Checkout direkt.
-Eine neue Sprache ist eine Datei in `locales/`, ein neues Theme eine Datei in `themes/`; die Tests prüfen beides.
+`just check` runs every check. `./install.sh --dev` uses the checkout directly.
+A new language is one file in `locales/`, a new theme one file in `themes/`; the tests check both.
 
-Dokumente: [Handbuch](docs/manual.de.md) · [Änderungen](CHANGELOG.md)
+Documents: [Manual](docs/manual.en.md) · [Changes, in German](CHANGELOG.md)
 
-## Lizenz
+## License
 
-Copyright 2026 Hadi Mortazavi. Es gilt die [PolyForm Internal Use License 1.0.0](LICENSE.md): Du darfst Noctra benutzen und für
-dich oder deine Firma anpassen, aber nicht weitergeben, auch nicht verändert. Zusätzlich ist die private Nutzung zu denselben
-Bedingungen erlaubt. Der Quelltext ist einsehbar, Noctra ist aber keine Open-Source-Software.
+Copyright 2026 Hadi Mortazavi. The [PolyForm Internal Use License 1.0.0](LICENSE.md) applies: you may use Noctra and adapt it for
+yourself or your company, but you may not distribute it, changed or unchanged. In addition, personal use is permitted under the
+same terms. The source is available to read, but Noctra is not open source software.

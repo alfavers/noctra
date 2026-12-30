@@ -55,6 +55,7 @@ Todo atalho começa com **Ctrl+A**.
 | `h` `j` `k` `l` | trocar de painel, em maiúsculas: redimensionar |
 | `p` / `g` / `t` | projeto / Lazygit / shell em sobreposição |
 | `a` | abrir e fechar o painel lateral de IA |
+| `i` | painel com gato e tempo |
 | `[`, depois `v` e `y` | rolar, selecionar, copiar |
 | `r` | recarregar a configuração |
 
@@ -116,6 +117,10 @@ F10 e F11 também funcionam: próxima linha e entrar na função. No GNOME Termi
 | `noctra theme` | trocar o tema com pré-visualização ao vivo, ou diretamente: `noctra theme dawn` |
 | `noctra theme auto` | claro e escuro com o sistema |
 | `noctra motion on` / `noctra motion off` | ativar ou desativar as animações |
+| `noctra dash` / `noctra cat` | painel ao vivo com todos os gadgets / só o gato, na janela inteira |
+| `noctra gadgets` / `noctra gadgets city Recife` | ligar ou desligar gadgets / cidade para o tempo |
+| `noctra focus 25` / `noctra focus stop` | temporizador com um aviso no fim |
+| `noctra todo Text` / `noctra todo done 1` | anotar uma tarefa / marcar como feita |
 | `noctra lang` | trocar o idioma |
 | `noctra stack` / `noctra stack rust` | mostrar e adicionar linguagens de programação |
 | `noctra keys` | atalhos |
@@ -207,6 +212,20 @@ Laravel, Rails e Spring usam o servidor da respectiva linguagem. Espaço, depois
 Em todos os terminais: uma luz sobre o logo em uma nova aba e no menu, movimento no Neovim e no indicador da IA. Só o kitty tem o rastro do cursor.
 `noctra motion off` desativa tudo, `noctra motion on` ativa de novo.
 Se você não escolher nada, vale a configuração do seu sistema para movimento reduzido. Janelas abertas do Neovim acompanham na hora.
+
+## Gadgets
+
+`noctra dash` ou Ctrl+A e depois `i` abre o painel: relógio, tempo, processador, memória, rede, placa de vídeo, bateria, armazenamento, foco, tarefas, música, seus commits, calendário, programas ativos, contêineres, relógio mundial e GitHub. Pequenos valores também aparecem no topo do tmux e abaixo da saudação.
+
+Ali vive um gato. Ele corre quando o processador tem muito a fazer, dança com a música, trabalha com você durante o foco, dorme à noite, fica cansado com a bateria vazia e pula depois de um commit. Atrás dele você vê o tempo real da sua cidade com chuva, neve, neblina ou trovoada, e sem cidade a estação do ano.
+
+- **Ligar e desligar:** `noctra gadgets` mostra todos, no painel pressione `e`. Direto: `noctra gadgets off cat media`, `noctra gadgets bar off` para o tmux, `noctra gadgets welcome off` para a saudação e `noctra gadgets off` para tudo.
+- **Fina ou econômica:** `noctra gadgets quality high` desenha o gato e o céu com o dobro da resolução e mais fluidez, `eco` com pontos maiores e menos processamento. `auto` usa a fina, e a econômica na bateria e por SSH. No painel, a tecla `h` alterna.
+- **Tempo:** só depois de `noctra gadgets city Recife`. O Open-Meteo.com recebe então o nome para a pesquisa e depois só a posição, arredondada para cerca de um quilômetro. `noctra gadgets city off` a apaga, `noctra gadgets unit f` mostra Fahrenheit. Dados: Open-Meteo.com, CC BY 4.0.
+- **GitHub:** desligado no início. `noctra gadgets on github` mostra os pull requests abertos pelo seu login do `gh`.
+- **Relógio mundial:** `noctra gadgets world America/New_York Asia/Tokyo`.
+- Todos os outros valores ficam no seu computador. Alguns não existem em todo lugar: música só no Linux, a temperatura do processador não no macOS.
+- Os gadgets precisam de `python3`. Com `noctra motion off` a imagem fica parada.
 
 ## Terminais
 

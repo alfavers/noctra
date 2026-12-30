@@ -1,5 +1,18 @@
 # Änderungen
 
+## 1.21.0 – 30.12.2026
+
+- `noctra dash` oder Strg+A, dann `i`: Live-Dashboard mit Uhr, Wetter, Prozessor, Arbeitsspeicher, Netzwerk, Grafikkarte, Akku, Speicherplatz, Musik, eigenen Commits, Kalender, fleißigen Programmen, Containern, Weltuhr und GitHub
+- Eine Katze wohnt im Dashboard: Sie rennt bei viel Last, tanzt zu Musik, arbeitet im Fokus mit, schläft nachts und freut sich über Commits. `noctra cat` zeigt sie im ganzen Fenster
+- Hinter ihr regnet, schneit oder gewittert es wie am gewählten Ort, ohne Ort sieht man die Jahreszeit
+- Zwei Darstellungen: `noctra gadgets quality high` mit doppelter Auflösung und mehr Bildern, `eco` sparsam, `auto` passend zu Netzteil, Akku und SSH
+- Kleine Werte stehen auch in der Leiste von tmux und unter der Begrüßung im neuen Tab
+- `noctra gadgets` schaltet jedes Gadget ein und aus, auch Leiste, Begrüßung oder alles zusammen
+- Das Wetter kommt von Open-Meteo.com, erst nach `noctra gadgets city Hamburg`
+- `noctra focus 25` misst eine Fokuszeit und meldet sich am Ende, `noctra todo` führt eine kurze Aufgabenliste
+- Die englische README ist jetzt die Startseite und so ausführlich wie die deutsche (`README.de.md`)
+- Behoben: Öffneten sich mehrere Shells gleichzeitig zum ersten Mal, konnte eine die halb geschriebene Datei der anderen lesen
+
 ## 1.20.1 – 30.12.2026
 
 Der erste Test auf einem echten Mac (macOS 27, Apple Silicon):

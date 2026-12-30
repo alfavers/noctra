@@ -40,7 +40,8 @@ _noctra_init() {
   [[ -r $file ]] && read -r first <$file
   if [[ $first != "# $bin" || $bin -nt $file ]]; then
     { print -r -- "# $bin"; "$@" } >$file.$$ && mv -f $file.$$ $file || { rm -f $file.$$; return 0 }
-    zcompile $file 2>/dev/null
+    # In one step as well: another new shell may read the file at this moment.
+    zcompile $file.$$.zwc $file 2>/dev/null && mv -f $file.$$.zwc $file.zwc || rm -f $file.$$.zwc $file.zwc
   fi
   source $file
 }
@@ -141,6 +142,17 @@ _noctra_complete() {
   case $words[2] in
     theme) items=($NOCTRA_HOME/themes/*.sh(N:t:r)); (( CURRENT == 3 )) && items+=(auto) ;;
     motion) items=(on off) ;;
+    gadgets)
+      items=(clock weather cpu memory network gpu battery disk focus todo media git calendar top containers world github cat sky)
+      case $words[3] in
+        on | off) ;;
+        bar | welcome) items=(on off) ;;
+        quality) items=(auto high eco) ;;
+        *) (( CURRENT == 3 )) && items=(on off bar welcome city world unit quality list) || items=() ;;
+      esac
+      ;;
+    focus) items=(25 50 stop status) ;;
+    todo) (( CURRENT == 3 )) && items=(done) ;;
     doctor) items=(--fix) ;;
     run) (( CURRENT == 3 )) && items=(${(f)"$(noctra _tasks 2>/dev/null)"}) ;;
     new) (( CURRENT == 3 )) && items=(${(f)"$(noctra _templates)"}) ;;

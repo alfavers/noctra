@@ -67,6 +67,8 @@ Files the agent reads go to the provider you chose. Files with secrets are block
 - `noctra theme` changes the theme with a preview, `noctra lang` the language.
 - `noctra theme auto` switches between light and dark with the system, `noctra theme contrast-dark` has especially high contrast.
 - `noctra motion off` switches all animations off, `noctra motion on` on again.
+- `noctra dash` opens the dashboard with weather, computer and cat. `noctra gadgets` switches each part on or off, `noctra gadgets city Hamburg` picks the city.
+- `noctra focus 25` times a focus session, `noctra todo Text` keeps a task.
 - `noctra stack` sets up programming languages.
 - Your own Zsh settings belong in `~/.config/noctra/local.zsh`.
 - `noctra sync` brings your settings to other computers, encrypted.

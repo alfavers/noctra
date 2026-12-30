@@ -67,6 +67,8 @@ Los archivos leídos se envían al proveedor elegido. Los archivos con secretos 
 - `noctra theme` cambia el tema con vista previa, `noctra lang` el idioma.
 - `noctra theme auto` cambia entre claro y oscuro con el sistema, `noctra theme contrast-dark` tiene un contraste muy alto.
 - `noctra motion off` desactiva todas las animaciones, `noctra motion on` las activa de nuevo.
+- `noctra dash` abre el panel con tiempo, ordenador y gato. `noctra gadgets` activa o desactiva cada parte, `noctra gadgets city Madrid` elige la ciudad.
+- `noctra focus 25` mide un rato de concentración, `noctra todo Texto` guarda una tarea.
 - `noctra stack` instala lenguajes de programación.
 - Tus ajustes de Zsh van en `~/.config/noctra/local.zsh`.
 - `noctra sync` lleva tus ajustes cifrados a otros ordenadores.

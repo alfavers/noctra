@@ -67,6 +67,8 @@ Os arquivos que o agente lê vão para o provedor que você escolheu. Arquivos c
 - `noctra theme` troca o tema com pré-visualização, `noctra lang` o idioma.
 - `noctra theme auto` alterna entre claro e escuro com o sistema, `noctra theme contrast-dark` tem contraste especialmente alto.
 - `noctra motion off` desativa todas as animações, `noctra motion on` ativa de novo.
+- `noctra dash` abre o painel com tempo, computador e gato. `noctra gadgets` liga ou desliga cada parte, `noctra gadgets city Recife` escolhe a cidade.
+- `noctra focus 25` mede uma sessão de foco, `noctra todo Texto` guarda uma tarefa.
 - `noctra stack` instala linguagens de programação.
 - Suas próprias configurações do Zsh ficam em `~/.config/noctra/local.zsh`.
 - `noctra sync` leva suas configurações para outros computadores, criptografadas.
