@@ -51,6 +51,7 @@ All tools go into your home directory. Root is only used for missing system pack
 | `noctra gadgets new coffee` | a gadget of your own: any program, what it prints becomes a card |
 | `noctra notify 30` | notification when a command took longer than 30 seconds and you are looking at something else, `off` switches it off |
 | `noctra theme` | change the theme with a live preview, `noctra theme auto`: light and dark with the system |
+| `noctra theme new` | design your own theme, Noctra checks the contrast |
 | `noctra motion off` | switch animations off |
 | `noctra lang` | change the language |
 | `noctra stack rust` | add a programming language |
@@ -70,6 +71,10 @@ Everything in detail is in the manual: [Deutsch](docs/manual.de.md) · [English]
 ![Night, Aurora, Velvet and Dawn](docs/images/themes.png)
 
 `noctra theme auto` follows the light and dark mode of the system. Two more themes have high contrast (WCAG AAA).
+
+![The assistant for your own theme with preview and contrast](docs/images/theme-new.png)
+
+`noctra theme new` designs your own theme: you choose background and accent, Noctra finds the other colours and checks that everything stays readable. `noctra theme import` reads themes of kitty, Ghostty and Windows Terminal.
 
 ## Gadgets
 

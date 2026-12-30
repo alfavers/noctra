@@ -17,7 +17,7 @@ _backup_dir() {
   BACKUP_DIR=$dir
 }
 
-backup_file() { # absolute path
+backup_file() { # absolute path [file with the old content]
   local rel
   [ -e "$1" ] || return 0
   _backup_dir || return 1
@@ -26,7 +26,7 @@ backup_file() { # absolute path
     *) rel=_root$1 ;;
   esac
   [ ! -e "$BACKUP_DIR/$rel" ] || return 0
-  mkdir -p "$(dirname "$BACKUP_DIR/$rel")" && cp -pL "$1" "$BACKUP_DIR/$rel"
+  mkdir -p "$(dirname "$BACKUP_DIR/$rel")" && cp -pL "${2:-$1}" "$BACKUP_DIR/$rel"
 }
 
 _backup_files() { # backup directory -> relative paths

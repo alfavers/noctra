@@ -40,8 +40,7 @@ look_system() {
 }
 
 theme_kind() ( # name
-  # shellcheck source=/dev/null
-  . "$NOCTRA_HOME/themes/$1.sh"
+  theme_load "$1"
   printf '%s' "$THEME_KIND"
 )
 

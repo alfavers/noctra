@@ -90,8 +90,7 @@ _ptyxis_palettes() {
   for name in $(theme_available); do
     file=$PTYXIS_PALETTES/noctra-$name
     (
-      # shellcheck source=/dev/null
-      . "$NOCTRA_HOME/themes/$name.sh"
+      theme_load "$name"
       theme_ansi
       # shellcheck disable=SC2086
       _ptyxis_palette "Noctra $(theme_title "$name")" $ANSI

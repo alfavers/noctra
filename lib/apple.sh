@@ -7,12 +7,13 @@ _apple_name() { printf 'Noctra %s' "$(theme_title "$1")"; }
 
 # The colours are variables of the loaded theme.
 apple_render() { # theme 16 colours
-  local name
+  local name theme=$1
   # Without the developer tools, python3 of macOS is only a placeholder.
   [ "$OS" = macos ] && python3 -c '' 2>/dev/null || return 0
   name=$(_apple_name "$1")
   shift
   if python3 "$NOCTRA_HOME/config/terminal-app/profile.py" "$name" "$BG" "$FG" "$ACCENT" "$BG_SEL" "$@" >"$THEME_DIR/profile.tmp"; then
+    cmp -s "$THEME_DIR/profile.tmp" "$THEME_DIR/$name.terminal" || apple_forget "$theme"
     mv "$THEME_DIR/profile.tmp" "$THEME_DIR/$name.terminal"
   else
     rm -f "$THEME_DIR/profile.tmp"
@@ -92,6 +93,24 @@ apple_ready() {
   [ "${version%%.*}" -ge 25 ]
 }
 
+# The profile of a theme of the user is out of date now, if there was one.
+apple_forget() { # theme
+  local name
+  name=$THEME_DIR/$(_apple_name "$1")
+  if theme_is_own "$1" && [ -f "$name.terminal" ]; then : >"$name.changed"; fi
+}
+
+# A profile that Terminal has read once keeps its colours. Nobody but the user can take it out.
+apple_stale() { # theme, in Terminal.app
+  local name
+  name=$(_apple_name "$1")
+  [ -f "$THEME_DIR/$name.changed" ] || return 0
+  rm -f "$THEME_DIR/$name.changed"
+  if defaults read com.apple.Terminal 'Window Settings' 2>/dev/null | grep -F "\"$name\"" >/dev/null; then
+    info "$(t theme_apple "$name" "open \"$THEME_DIR/$name.terminal\"")"
+  fi
+}
+
 # Windows that already use a profile of Noctra follow the theme, all others stay as they are.
 apple_switch() { # theme
   local name file
@@ -99,6 +118,7 @@ apple_switch() { # theme
   name=$(_apple_name "$1")
   file="$THEME_DIR/$name.terminal"
   [ -f "$file" ] || return 0
+  apple_stale "$1"
   # Values are arguments and never part of the script.
   osascript - "$name" >/dev/null 2>&1 <<'EOF' || warn "$(t terminal_apple "open \"$file\"")"
 on run {wanted}

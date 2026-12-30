@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.27.0 – 30.12.2026
+
+- `noctra theme new`: ein Assistent für eigene Themes mit Live-Vorschau. Noctra findet aus Hintergrund und Akzent die übrigen Farben, zeigt den Kontrast jeder Farbe und repariert, was schlecht lesbar ist
+- `noctra theme import` liest Themes von kitty, Ghostty und Windows Terminal, `noctra theme check` prüft den Kontrast. Dazu kommen `noctra theme edit` und `noctra theme remove`
+- Eigene Themes sind reine Farbdateien, nichts darin wird ausgeführt. `noctra sync` gleicht sie mit ab
+- `noctra db`: Im schmalen Fenster lässt die Hilfezeile ganze Einträge weg, statt „q beenden“ abzuschneiden
+
 ## 1.26.0 – 30.12.2026
 
 - `noctra db`: Tabellen und Zeilen der Datenbanken eines Projekts ansehen, sortieren, durchsuchen und in SQL befragen, ohne etwas zu ändern

@@ -15,8 +15,7 @@ mix() { # from to position
 LOGO_COLUMNS=68
 logo() {
   local line i=0
-  # shellcheck source=/dev/null
-  . "$NOCTRA_HOME/themes/$(conf_get theme night).sh"
+  theme_load "$(conf_get theme night)"
   while IFS= read -r line; do
     printf '%s\e[38;2;%sm%s\e[0m\n' "${1:-}" "$(mix "$PINK" "$BLUE" $((i * 20)))" "$line"
     i=$((i + 1))
@@ -34,8 +33,7 @@ banner() {
 }
 
 _fzf_theme() {
-  # shellcheck source=/dev/null
-  . "$NOCTRA_HOME/themes/$1.sh"
+  theme_load "$1"
   printf 'bg:%s,bg+:%s,fg:%s,fg+:%s,hl:%s,hl+:%s,border:%s,label:%s,header:%s,info:%s,pointer:%s,prompt:%s,gutter:%s,preview-bg:%s,preview-border:%s' \
     "$BG" "$BG_SEL" "$FG_DIM" "$FG" "$ACCENT" "$ACCENT" "$ACCENT" "$ACCENT" "$MUTED" "$MUTED" "$ACCENT" "$ACCENT" "$BG" "$BG" "$BG_SEL"
 }
@@ -51,12 +49,13 @@ pick() { # label header [fzf options...]; reads "id<TAB>text" lines
 # Colour sample, shown while browsing the themes.
 theme_sample() { # name
   local c
-  if [ "$1" = auto ]; then
-    printf '\n  %s\n' "$(t look_card)"
-    return 0
-  fi
-  # shellcheck source=/dev/null
-  . "$NOCTRA_HOME/themes/$1.sh"
+  case $1 in
+    auto | new)
+      printf '\n  %s\n' "$(t "$([ "$1" = new ] && echo theme_card || echo look_card)")"
+      return 0
+      ;;
+  esac
+  theme_load "$1"
   local r=$'\e[0m' bg
   _fg() { printf '\e[38;2;%sm' "$(_rgb "$1" | tr ' ' ';')"; }
   _bg() { printf '\e[48;2;%sm' "$(_rgb "$1" | tr ' ' ';')"; }
@@ -77,8 +76,7 @@ theme_sample() { # name
 # One line per theme with its colours.
 _theme_item() ( # name
   local c
-  # shellcheck source=/dev/null
-  . "$NOCTRA_HOME/themes/$1.sh"
+  theme_load "$1"
   printf '%s\t' "$1"
   for c in "$PINK" "$PURPLE" "$BLUE" "$CYAN" "$GREEN" "$YELLOW"; do printf '\e[38;2;%sm● ' "$(mix "$c" "$c" 0)"; done
   printf '\e[0m %s\n' "$(printf '%s' "$1" | LC_ALL=C awk '{ print toupper(substr($0, 1, 1)) substr($0, 2) }')"
@@ -94,10 +92,15 @@ theme_pick() {
     ! look_on || printf 'auto\t◐ %s\n' "$(t look_item)"
     for item in "$current" $(theme_available | grep -vxF -- "$current"); do _theme_item "$item"; done
     look_on || printf 'auto\t◐ %s\n' "$(t look_item)"
+    printf 'new\t󰏘 %s\n' "$(t theme_item)"
   } |
     pick "$(t help_theme)" "$(t pick_hint)" --ansi --preview "$self _sample {1}" --preview-window right,60%,border-left \
       --bind "focus:execute-silent($self _apply {1})") || choice=
-  if [ -n "$choice" ]; then
+  if [ "$choice" = new ]; then
+    # Browsing may have changed the colours of the window.
+    theme_alone theme_refresh
+    theme_make new
+  elif [ -n "$choice" ]; then
     cmd_theme "$choice"
   else
     theme_alone theme_refresh
@@ -348,8 +351,7 @@ user_name() {
 shell_strings() {
   local i key
   mkdir -p "$NOCTRA_CACHE"
-  # shellcheck source=/dev/null
-  . "$NOCTRA_HOME/themes/$1.sh"
+  theme_load "$1"
   {
     printf 'typeset -gA _noctra_t _noctra_colors\n'
     for key in morning day evening night; do

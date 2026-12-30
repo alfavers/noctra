@@ -43,6 +43,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra sync` | Einstellungen verschlüsselt mit anderen Rechnern abgleichen |
 | `noctra guide` | Anleitung mit Beispielen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln, `noctra theme auto`: hell und dunkel mit dem System |
+| `noctra theme new` | eigenes Theme gestalten, Noctra prüft den Kontrast |
 | `noctra motion off` | Animationen abschalten |
 | `noctra dash` | Live-Dashboard mit Wetter, Rechner, Aufgaben und Katze, `noctra cat`: nur die Katze |
 | `noctra gadgets` | jedes Gadget ein- oder ausschalten, `noctra gadgets city Hamburg`: Ort für das Wetter, `noctra gadgets quality high` oder `eco`: fein oder sparsam |
@@ -68,6 +69,10 @@ Ausführlich steht alles im Handbuch: [Deutsch](docs/manual.de.md) · [English](
 ![Editor, Diff, Lazygit und Dateimanager in einem Theme](docs/images/tools.png)
 
 ![Night, Aurora, Velvet und Dawn](docs/images/themes.png)
+
+![Der Assistent für ein eigenes Theme mit Vorschau und Kontrast](docs/images/theme-new.png)
+
+`noctra theme new` gestaltet dein eigenes Theme: Du wählst Hintergrund und Akzent, Noctra findet die übrigen Farben und prüft, dass alles lesbar bleibt. `noctra theme import` liest Themes von kitty, Ghostty und Windows Terminal.
 
 ## Gadgets
 

@@ -56,8 +56,7 @@ motion_logo() {
   if [ -n "${SSH_CONNECTION:-}" ] || [ "${#wide}" -ne 1 ] || ! motion_on; then return 0; fi
   row=$(tput lines 2>/dev/null) && col=$(tput cols 2>/dev/null) || return 0
   if [ "$row" -lt 24 ] || [ "$col" -lt "$LOGO_COLUMNS" ]; then return 0; fi
-  # shellcheck source=/dev/null
-  . "$NOCTRA_HOME/themes/$(conf_get theme night).sh"
+  theme_load "$(conf_get theme night)"
   row=$((row * 3 / 100 + 4)) col=$((col * 5 / 100 + 7))
   while IFS= read -r line; do
     lines+=("$line")

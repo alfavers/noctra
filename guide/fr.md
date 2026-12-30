@@ -68,6 +68,7 @@ Les fichiers lus sont envoyés au fournisseur choisi. Les fichiers contenant des
 
 - `noctra theme` change le thème avec un aperçu, `noctra lang` la langue.
 - `noctra theme auto` passe du clair au sombre avec le système, `noctra theme contrast-dark` a un contraste particulièrement élevé.
+- `noctra theme new` crée votre propre thème et vérifie le contraste.
 - `noctra motion off` désactive toutes les animations, `noctra motion on` les réactive.
 - `noctra dash` ouvre le tableau de bord avec météo, ordinateur et chat. `noctra gadgets` active ou désactive chaque partie, `noctra gadgets city Paris` choisit la ville.
 - `noctra focus 25` lance une session de concentration, `noctra todo Texte` note une tâche.

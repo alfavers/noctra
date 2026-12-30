@@ -140,7 +140,16 @@ _noctra_complete() {
     return
   fi
   case $words[2] in
-    theme) items=($NOCTRA_HOME/themes/*.sh(N:t:r)); (( CURRENT == 3 )) && items+=(auto) ;;
+    theme)
+      local own=${XDG_CONFIG_HOME:-$HOME/.config}/noctra/themes
+      case $words[3] in
+        import) (( CURRENT == 4 )) && { _files; return } ;;
+        remove) items=($own/*.theme(N:t:r)) ;;
+        new) (( CURRENT > 4 )) && items=(--background --accent --light --dark --soft --strong --contrast --from) ;;
+        *) items=($NOCTRA_HOME/themes/*.sh(N:t:r) $own/*.theme(N:t:r)) ;;
+      esac
+      (( CURRENT == 3 )) && items+=(auto new edit check import remove)
+      ;;
     motion) items=(on off) ;;
     notify) items=(on off 20 60 test) ;;
     agenda)

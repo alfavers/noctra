@@ -37,6 +37,14 @@ def cell(value):
     return clean(re.sub(r"\s*[\r\n]+\s*", " ⏎ ", text[:600]).replace("\t", " "), 300)
 
 
+def shorter(keys, w):
+    """Leaves out whole entries if there is no room: arrows and Enter first, they explain themselves. The way out stays."""
+    parts = keys.split(" · ")
+    while len(parts) > 1 and width(" · ".join(parts)) > w:
+        parts.pop(0)
+    return " · ".join(parts)
+
+
 def widths(columns, rows):
     found = [min(max(width(clean(name)) + 3, 5), WIDEST) for name in columns]
     for row in rows:
@@ -228,7 +236,7 @@ class View:
         if self.note[1]:
             return "  " + ink(self.note[0], cut(self.note[1], w - 3))
         key = "db_keys_sources" if not self.source else "db_keys_over" if self.over else "db_keys_tables" if self.pane == "tables" else "db_keys_rows"
-        return "  " + ink("muted", cut(t(key), w - 3))
+        return "  " + ink("muted", cut(shorter(t(key), w - 3), w - 3))
 
     def choice(self, w, h):
         lines = [""]

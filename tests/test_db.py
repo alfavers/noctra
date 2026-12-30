@@ -3,6 +3,7 @@
 import io
 import json
 import os
+import re
 import sqlite3
 import stat
 import sys
@@ -435,6 +436,16 @@ class Viewer(Base):
         self.assertIn("no such database file", self.text(two))
         self.press(two, "\x1b")
         self.assertIsNone(two.source)
+
+    def test_the_keys_in_a_small_window(self):
+        for file in sorted((Path(__file__).parent.parent / "locales").glob("*.sh")):
+            for keys in re.findall(r"^MSG_db_keys_\w+='(.*)'$", file.read_text("utf-8"), re.M):
+                for room in (20, 40, 76, 200):
+                    short = view.shorter(keys, room)
+                    self.assertLessEqual(view.width(short), room)
+                    self.assertTrue(keys.endswith(short) and short.split(" · ")[-1].startswith("q "), short)
+                self.assertIn(": SQL" if ": SQL" in keys else "q ", view.shorter(keys, 76))
+                self.assertEqual(view.shorter(keys, 200), keys)
 
     def test_plain(self):
         text = view.plain(["n", "text"], [["1", "a\nb\x1b[2J"], ["10", None]], 0)

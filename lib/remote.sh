@@ -8,8 +8,7 @@ _lean_colour() { mix "$1" "$1" 0; }
 
 # The palette for terminals with all colours and, for the others, the nearest of the 16.
 lean_colours() { # icon
-  # shellcheck source=/dev/null
-  . "$NOCTRA_HOME/themes/$(conf_get theme night).sh"
+  theme_load "$(conf_get theme night)"
   # shellcheck disable=SC2016
   printf 'nc_icon=%s\ncase ${COLORTERM:-} in\n  truecolor | 24bit)\n' "$1"
   printf "    nc_%s='38;2;%s'\n" accent "$(_lean_colour "$ACCENT")" fg "$(_lean_colour "$FG")" bg "$(_lean_colour "$BG")" \
@@ -21,8 +20,7 @@ lean_colours() { # icon
 }
 
 lean_tmux() {
-  # shellcheck source=/dev/null
-  . "$NOCTRA_HOME/themes/$(conf_get theme night).sh"
+  theme_load "$(conf_get theme night)"
   cat <<EOF
 set -g default-terminal "screen-256color"
 set -gq default-command "sh \"\$NOCTRA_LEAN/start\" \"\$NOCTRA_LEAN\""

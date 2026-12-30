@@ -68,6 +68,7 @@ Os arquivos que o agente lê vão para o provedor que você escolheu. Arquivos c
 
 - `noctra theme` troca o tema com pré-visualização, `noctra lang` o idioma.
 - `noctra theme auto` alterna entre claro e escuro com o sistema, `noctra theme contrast-dark` tem contraste especialmente alto.
+- `noctra theme new` cria o seu próprio tema e verifica o contraste.
 - `noctra motion off` desativa todas as animações, `noctra motion on` ativa de novo.
 - `noctra dash` abre o painel com tempo, computador e gato. `noctra gadgets` liga ou desliga cada parte, `noctra gadgets city Recife` escolhe a cidade.
 - `noctra focus 25` mede uma sessão de foco, `noctra todo Texto` guarda uma tarefa.

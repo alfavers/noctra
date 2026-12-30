@@ -118,6 +118,7 @@ F10 e F11 também funcionam: próxima linha e entrar na função. No GNOME Termi
 | `noctra commit`, `gcm` | deixar a IA sugerir uma mensagem de commit para as alterações no stage |
 | `noctra theme` | trocar o tema com pré-visualização ao vivo, ou diretamente: `noctra theme dawn` |
 | `noctra theme auto` | claro e escuro com o sistema |
+| `noctra theme new` | criar o seu próprio tema, o Noctra verifica o contraste |
 | `noctra motion on` / `noctra motion off` | ativar ou desativar as animações |
 | `noctra dash` / `noctra cat` | painel ao vivo com todos os gadgets / só o gato, na janela inteira |
 | `noctra gadgets` / `noctra gadgets city Recife` | ligar ou desligar gadgets / cidade para o tempo |
@@ -228,6 +229,17 @@ Depois disso, basta `noctra sync` em cada computador sempre que você tiver alte
 - **Alterado em dois computadores:** o Noctra mostra a diferença e pergunta. Você encontra tudo o que foi sobrescrito com `noctra restore`.
 - **Exclusões** não são sincronizadas. Primeiro retire o arquivo com `noctra sync remove`, depois exclua-o.
 - **Encerrar:** `noctra sync off`
+
+## Seu próprio tema
+
+`noctra theme new` abre um assistente. Você escolhe fundo e destaque, e o Noctra encontra as outras cores. Uma imagem mostra prompt, código e diff enquanto você muda, e ao lado de cada cor está o contraste.
+
+- **Legível:** O texto precisa de um contraste de 7:1 no fundo, as outras cores de 4,5:1. ✗ marca o que é difícil de ler, `f` repara com a menor mudança possível. **Contraste: alto** pede 7:1 (WCAG AAA) em todas as cores, 4,5:1 em seleções e palavras destacadas.
+- **Teclas:** ←→ muda, `+` `-` para a claridade, `<` `>` para a intensidade, Enter aceita uma cor como `#7fb0ff`, `z` sorteia, `u` desfaz, `s` salva.
+- **De outro terminal:** `noctra theme import Dracula.conf` lê temas do kitty, Ghostty e Windows Terminal (JSON).
+- **Sem perguntas:** `noctra theme new mar --background '#0a1a20' --accent '#ff9966'`, também com `--light`, `--soft`, `--strong` ou `--contrast`.
+- **Verificar:** `noctra theme check mar` lista o contraste de todas as cores, `--fix` repara. Também existem `noctra theme edit mar` e `noctra theme remove mar`.
+- **Compartilhar:** Um tema é o arquivo `~/.config/noctra/themes/mar.theme`. Ele só contém cores, nada nele é executado. O `noctra sync` leva o tema para os outros computadores. Se você remover um tema, ele ainda existe lá, e a próxima sincronização o traz de volta.
 
 ## Claro, escuro e alto contraste
 

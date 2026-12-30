@@ -118,6 +118,7 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra commit`, `gcm` | let the AI suggest a commit message for staged changes |
 | `noctra theme` | change the theme with a live preview, or directly: `noctra theme dawn` |
 | `noctra theme auto` | light and dark with the system |
+| `noctra theme new` | design your own theme, Noctra checks the contrast |
 | `noctra motion on` / `noctra motion off` | switch animations on or off |
 | `noctra dash` / `noctra cat` | live dashboard with all gadgets / only the cat, in the whole window |
 | `noctra gadgets` / `noctra gadgets city Hamburg` | switch gadgets on or off / city for the weather |
@@ -228,6 +229,17 @@ After that, `noctra sync` on each computer is enough whenever you have changed s
 - **Changed on two computers:** Noctra shows the difference and asks. You find everything overwritten with `noctra restore`.
 - **Deleting** is not synchronised. First take the file out with `noctra sync remove`, then delete it.
 - **Stop:** `noctra sync off`
+
+## Your own theme
+
+`noctra theme new` opens an assistant. You choose background and accent, Noctra finds the other colours. A picture shows prompt, code and diff while you change them, and next to every colour is its contrast.
+
+- **Readable:** Text needs a contrast of 7:1 on the background, the other colours 4.5:1. ✗ marks what is hard to read, `f` repairs it with the smallest possible change. **Contrast: high** asks for 7:1 (WCAG AAA) in all colours, on selections and highlighted words 4.5:1.
+- **Keys:** ←→ changes, `+` `-` for lightness, `<` `>` for strength, Enter takes a colour such as `#7fb0ff`, `z` rolls the dice, `u` goes back, `s` saves.
+- **From another terminal:** `noctra theme import Dracula.conf` reads themes of kitty, Ghostty and Windows Terminal (JSON).
+- **Without questions:** `noctra theme new sea --background '#0a1a20' --accent '#ff9966'`, also with `--light`, `--soft`, `--strong` or `--contrast`.
+- **Check:** `noctra theme check sea` lists the contrast of all colours, `--fix` repairs them. Also: `noctra theme edit sea`, `noctra theme remove sea`.
+- **Share:** A theme is the file `~/.config/noctra/themes/sea.theme`. It holds only colours, nothing in it is run. `noctra sync` takes it to your other computers. If you remove a theme there is still a copy on the others, and the next sync brings it back.
 
 ## Light, dark and high contrast
 

@@ -79,7 +79,7 @@ main() {
     _tools) stack_tools "$1" ;;
     _hosts) ssh_hosts ;;
     _containers) container_list | cut -f2 ;;
-    _apply) [ "$1" = auto ] || theme_alone theme_preview "$1" ;;
+    _apply) [ "$1" = auto ] || [ "$1" = new ] || theme_alone theme_preview "$1" ;;
     _look) if [ "${1:-}" = watch ]; then look_watch; else theme_alone look_update; fi ;;
     keys) cmd_keys ;;
     restore) cmd_restore "$@" ;;

@@ -118,6 +118,7 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra commit`, `gcm` | stage edilmiş değişiklikler için AI’ya commit mesajı önert |
 | `noctra theme` | temayı canlı önizlemeyle değiştir veya doğrudan: `noctra theme dawn` |
 | `noctra theme auto` | sisteme göre açık ve koyu |
+| `noctra theme new` | kendi temanızı oluşturun, Noctra kontrastı denetler |
 | `noctra motion on` / `noctra motion off` | animasyonları aç veya kapat |
 | `noctra dash` / `noctra cat` | tüm araçlarla canlı pano / yalnızca kedi, tam pencere |
 | `noctra gadgets` / `noctra gadgets city Ankara` | araçları aç veya kapat / hava için şehir |
@@ -228,6 +229,17 @@ Bundan sonra, bir şey değiştirdiğinizde her bilgisayarda `noctra sync` yeter
 - **İki bilgisayarda değiştirilmişse:** Noctra farkı gösterir ve sorar. Üzerine yazılan her şeyi `noctra restore` ile bulursunuz.
 - **Silme işlemleri** eşitlenmez. Dosyayı önce `noctra sync remove` ile çıkarın, sonra silin.
 - **Durdurma:** `noctra sync off`
+
+## Kendi temanız
+
+`noctra theme new` bir yardımcı açar. Arka planı ve vurguyu siz seçersiniz, Noctra diğer renkleri bulur. Değiştirirken bir resim istemi, kodu ve farkları gösterir, her rengin yanında kontrastı yazar.
+
+- **Okunaklı:** Metin arka planda 7:1, diğer renkler 4,5:1 kontrast ister. ✗ zor okunanı gösterir, `f` onu olabilecek en küçük değişiklikle onarır. **Kontrast: yüksek** tüm renklerde 7:1 (WCAG AAA), seçimlerde ve vurgulanan sözcüklerde 4,5:1 ister.
+- **Tuşlar:** ←→ değiştirir, `+` `-` parlaklık, `<` `>` güç, Enter `#7fb0ff` gibi bir renk alır, `z` rastgele seçer, `u` geri alır, `s` kaydeder.
+- **Başka bir terminalden:** `noctra theme import Dracula.conf` kitty, Ghostty ve Windows Terminal (JSON) temalarını okur.
+- **Sorusuz:** `noctra theme new deniz --background '#0a1a20' --accent '#ff9966'`, ayrıca `--light`, `--soft`, `--strong` veya `--contrast` ile.
+- **Denetleme:** `noctra theme check deniz` tüm renklerin kontrastını listeler, `--fix` onları onarır. `noctra theme edit deniz` ve `noctra theme remove deniz` de vardır.
+- **Paylaşma:** Tema, `~/.config/noctra/themes/deniz.theme` dosyasıdır. Yalnızca renk içerir, içindeki hiçbir şey çalıştırılmaz. `noctra sync` onu diğer bilgisayarlarınıza taşır. Bir temayı silerseniz orada hâlâ durur ve sonraki eşitleme onu geri getirir.
 
 ## Açık, koyu ve yüksek kontrast
 

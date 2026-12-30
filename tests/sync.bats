@@ -287,3 +287,45 @@ break" "$HOME/a/odd/#hash" "$HOME/a/-n"
     grep -qx theme_auto=off "$HOME/$computer/.config/noctra/settings.conf"
   done
 }
+
+@test "sync: a theme of the user travels, a file that is none does not" {
+  two_computers
+  on a "$ROOT/bin/noctra" theme new sea --background '#0a1a20' --accent '#ff9966'
+  echo 'touch bad' >"$HOME/a/.config/noctra/themes/none.theme"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  grep -qx theme=sea "$HOME/b/.config/noctra/settings.conf"
+  diff "$HOME/a/.config/noctra/themes/sea.theme" "$HOME/b/.config/noctra/themes/sea.theme"
+  [ ! -e "$HOME/b/.config/noctra/themes/none.theme" ]
+  grep -q '^background #0a1a20$' "$HOME/b/.cache/noctra/theme/kitty.conf"
+  # A file that is no theme is not sent, neither directly nor through a link. Once corrected, it travels.
+  echo 'secret' >"$HOME/a/note"
+  ln -s "$HOME/a/note" "$HOME/a/.config/noctra/themes/leak.theme"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  [ ! -e "$HOME/b/.config/noctra/themes/leak.theme" ]
+  echo 'BG=#101010 # mine' >"$HOME/a/.config/noctra/themes/none.theme"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  [ -f "$HOME/b/.config/noctra/themes/none.theme" ]
+  # A mistake is not overwritten with the old version, and a name that Noctra uses does not come back each time.
+  echo 'BG=#12' >"$HOME/a/.config/noctra/themes/none.theme"
+  on a "$ROOT/bin/noctra" sync
+  grep -qx 'BG=#12' "$HOME/a/.config/noctra/themes/none.theme"
+  # Once it is corrected, a change made elsewhere in the meantime is not lost without a question.
+  echo 'BG=#222222' >"$HOME/b/.config/noctra/themes/none.theme"
+  on b "$ROOT/bin/noctra" sync
+  on a "$ROOT/bin/noctra" sync
+  echo 'BG=#333333' >"$HOME/a/.config/noctra/themes/none.theme"
+  NOCTRA_YES=0 run on a "$ROOT/bin/noctra" sync
+  [ "$status" -ne 0 ]
+  on b "$ROOT/bin/noctra" sync
+  grep -qx 'BG=#222222' "$HOME/b/.config/noctra/themes/none.theme"
+  on a "$ROOT/bin/noctra" sync
+  grep -qx 'BG=#222222' "$HOME/a/.config/noctra/themes/none.theme"
+  grep -rqx 'BG=#333333' "$HOME/a/.local/state/noctra/backups"
+  cp "$HOME/a/.config/noctra/themes/sea.theme" "$HOME/a/.config/noctra/themes/night.theme"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  [ ! -e "$HOME/b/.config/noctra/themes/night.theme" ]
+}

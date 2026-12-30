@@ -78,6 +78,14 @@ _sync_collect() { # folder list-file
   for file in local.zsh btop.conf sync.list yazi/yazi.toml yazi/keymap.toml yazi/init.lua yazi/package.toml; do
     [ ! -f "$NOCTRA_CONFIG/$file" ] || _sync_put "$NOCTRA_CONFIG/$file" "$1/noctra/$file" || return 1
   done
+  for key in $(theme_available); do
+    theme_is_own "$key" || continue
+    if theme_valid "$THEME_OWN/$key.theme"; then
+      _sync_put "$THEME_OWN/$key.theme" "$1/noctra/themes/$key.theme" || return 1
+    else
+      warn "$(t theme_broken "$(_sync_short "$THEME_OWN/$key.theme")")"
+    fi
+  done
   [ -f "$2" ] || return 0
   while IFS= read -r entry; do
     entry=${entry%/}
@@ -107,6 +115,11 @@ _sync_accepts() { # path in the folder, list-file
       for key in $SYNC_SETTINGS; do [ "settings/$key" != "$1" ] || return 0; done
       ;;
     noctra/local.zsh | noctra/btop.conf | noctra/sync.list | noctra/yazi/yazi.toml | noctra/yazi/keymap.toml | noctra/yazi/init.lua | noctra/yazi/package.toml) return 0 ;;
+    noctra/themes/*.theme)
+      key=${1#noctra/themes/}
+      _theme_name "${key%.theme}"
+      return
+      ;;
     home/*)
       ! _sync_refused "${1#home/}" || return 1
       [ -f "$2" ] || return 1
@@ -136,9 +149,12 @@ _sync_known() { # folder path
   [ -f "$1/$2" ] || return 0
   value=$(head -n 1 "$1/$2" | tr -d '[:cntrl:]')
   case $2 in
-    settings/theme) theme_available | in_list "$value" ;;
+    settings/theme | settings/theme_light | settings/theme_dark) theme_available | in_list "$value" || { _theme_free "$value" && theme_valid "$1/noctra/themes/$value.theme"; } ;;
+    noctra/themes/*)
+      value=${2#noctra/themes/}
+      _theme_free "${value%.theme}" && theme_valid "$1/$2"
+      ;;
     settings/lang) i18n_available | in_list "$value" ;;
-    settings/theme_light | settings/theme_dark) theme_available | in_list "$value" ;;
     settings/motion | settings/theme_auto | settings/gadgets | settings/gadgets_bar | settings/gadgets_welcome | settings/notify) [ "$value" = on ] || [ "$value" = off ] ;;
     settings/gadgets_set) matches "$value" '^[a-z0-9_,+-]*$' ;;
     settings/notify_after) matches "$value" '^[1-9][0-9]{0,4}$' ;;
@@ -226,10 +242,10 @@ _sync_decide() { # work path
 
 # One round in a private folder. Returns 3 if another computer was faster.
 _sync_round() { # work
-  local work=$1 path list taken='' parent='' sent=0 old_theme old_lang old_stacks old_motion old_auto auto='' remote=0
+  local work=$1 path key list taken='' parent='' sent=0 old_theme old_lang old_stacks old_motion old_auto auto='' remote=0
   old_theme=$(conf_get theme) old_lang=$(conf_get lang) old_stacks=$(conf_get stacks) old_motion=$(conf_get motion) old_auto=$(conf_get theme_auto)
   SYNC_NUMBER=$(cat "$SYNC_DIR/number" 2>/dev/null) || SYNC_NUMBER=0
-  rm -rf "$work/local" "$work/remote" "$work/result"
+  rm -rf "$work/local" "$work/remote" "$work/result" "$work/later"
   # Interrupted while the last state was stored.
   [ -d "$SYNC_DIR/base" ] || [ ! -d "$SYNC_DIR/base.old" ] || mv "$SYNC_DIR/base.old" "$SYNC_DIR/base"
   mkdir -p "$work/remote" "$work/result/settings" "$work/result/noctra" "$work/result/home" || return 1
@@ -275,9 +291,22 @@ EOF
     [ -f "$work/local/$path" ] || [ -f "$work/remote/$path" ] || continue
     # With "auto" every computer shows what its own system asks for.
     if [ "$path" = settings/theme ] && [ "$auto" = on ]; then continue; fi
+    case $path in
+      noctra/themes/*)
+        # A theme with a mistake in it stays as it is here until it is corrected.
+        key=$THEME_OWN/${path#noctra/themes/}
+        if [ ! -f "$work/local/$path" ] && { [ -e "$key" ] || [ -L "$key" ]; }; then
+          _sync_put "$work/remote/$path" "$work/result/$path" || return 1
+          printf '%s\n' "$path" >>"$work/later"
+          continue
+        fi
+        ;;
+    esac
     if ! _sync_accepts "$path" "$list" || ! _sync_known "$work/remote" "$path"; then
-      case $path in
+      case $path:$([ -f "$work/local/$path" ] && echo here) in
         home/*) ;;
+        # What lies there is of no use to anybody, the one from here is.
+        noctra/themes/*:here) _sync_put "$work/local/$path" "$work/result/$path" || return 1 ;;
         *) [ ! -f "$work/remote/$path" ] || _sync_put "$work/remote/$path" "$work/result/$path" || return 1 ;;
       esac
       continue
@@ -317,7 +346,8 @@ EOF
     if look_on; then look_start || true; else look_stop; fi
   fi
   theme_alone look_update || true
-  if [ "$old_theme$old_lang$old_motion$old_auto" != "$(conf_get theme)$(conf_get lang)$(conf_get motion)$(conf_get theme_auto)" ]; then
+  if [ "$old_theme$old_lang$old_motion$old_auto" != "$(conf_get theme)$(conf_get lang)$(conf_get motion)$(conf_get theme_auto)" ] ||
+    printf '%s' "$taken" | grep -qxF "noctra/themes/$(conf_get theme night).theme"; then
     theme_alone theme_refresh || return 1
   fi
 
@@ -348,7 +378,16 @@ EOF
     }
   fi
   rm -rf "$SYNC_DIR/base.new" "$SYNC_DIR/base.old"
-  cp -Rp "$work/result" "$SYNC_DIR/base.new" && { [ ! -d "$SYNC_DIR/base" ] || mv "$SYNC_DIR/base" "$SYNC_DIR/base.old"; } &&
+  cp -Rp "$work/result" "$SYNC_DIR/base.new" || return 1
+  # What was put off has not been seen here. Otherwise a change of another computer would be lost without a question.
+  while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    rm -f "$SYNC_DIR/base.new/$path"
+    [ ! -f "$SYNC_DIR/base/$path" ] || _sync_put "$SYNC_DIR/base/$path" "$SYNC_DIR/base.new/$path" || return 1
+  done <<EOF
+$(cat "$work/later" 2>/dev/null || true)
+EOF
+  { [ ! -d "$SYNC_DIR/base" ] || mv "$SYNC_DIR/base" "$SYNC_DIR/base.old"; } &&
     mv "$SYNC_DIR/base.new" "$SYNC_DIR/base" && printf '%s\n' "$SYNC_NUMBER" >"$SYNC_DIR/number" || return 1
   rm -rf "$SYNC_DIR/base.old"
   if [ -z "$taken" ] && [ "$sent" = 0 ]; then ok "$(t sync_same)"; else ok "$(t sync_done)"; fi

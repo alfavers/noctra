@@ -69,3 +69,67 @@ contrast() {
   run noctra theme nope
   [ "$status" -eq 2 ]
 }
+
+@test "themes of the user: colours, files and the assistant" {
+  python3 "$ROOT/tests/test_theme.py" 2>&1
+}
+
+@test "a theme of the user colours all tools and can be removed" {
+  noctra theme new sea --background '#0a1a20' --accent '#ff9966'
+  noctra theme | grep -qx '\* sea'
+  grep -q '^background #0a1a20$' "$HOME/.cache/noctra/theme/kitty.conf"
+  grep -q 'accent = "#ff9966"' "$HOME/.cache/noctra/theme/palette.lua"
+  run noctra theme new night --background '#000000' --accent '#ffffff'
+  [ "$status" -eq 2 ]
+  run noctra theme remove night
+  [ "$status" -eq 2 ]
+  noctra theme remove sea
+  noctra theme | grep -qx '\* night'
+  ! noctra theme | grep -q sea
+  grep -q '^background #0f111a$' "$HOME/.cache/noctra/theme/kitty.conf"
+  find "$HOME/.local/state/noctra/backups" -name sea.theme | grep -q .
+}
+
+@test "a change of a theme is backed up, looking at it is not" {
+  noctra theme new sea --background '#0a1a20' --accent '#ff9966'
+  sed -i.bak 's/^MUTED=.*/MUTED=#333333/' "$HOME/.config/noctra/themes/sea.theme"
+  run noctra theme check sea
+  [ "$status" -eq 1 ]
+  ! find "$HOME/.local/state/noctra/backups" -name sea.theme | grep -q .
+  noctra theme check --fix sea
+  grep -rq '^MUTED=#333333' "$HOME/.local/state/noctra/backups"
+  noctra theme check sea
+}
+
+@test "without a backup a theme stays as it is, and errors are told" {
+  noctra theme new sea --background '#0a1a20' --accent '#ff9966'
+  themes=$HOME/.config/noctra/themes
+  printf 'BG=#101010\nFG=#202020\n# my note\n' >"$themes/sea.theme"
+  rm -rf "$HOME/.local/state/noctra/backups"
+  mkdir -p "$HOME/.local/state/noctra"
+  echo x >"$HOME/.local/state/noctra/backups"
+  run noctra theme check sea --fix
+  [ "$status" -eq 1 ]
+  [[ $output != *✓\ Theme* ]]
+  grep -qx '# my note' "$themes/sea.theme"
+  rm "$HOME/.local/state/noctra/backups"
+  ln -s /nowhere/void.theme "$themes/void.theme"
+  run noctra theme new void --background '#0a1a20' --accent '#ff9966'
+  [ "$status" -eq 2 ]
+  [[ $output != *Traceback* ]]
+}
+
+@test "nothing in a theme file is run and what is missing is filled in" {
+  mkdir -p "$HOME/.config/noctra/themes"
+  printf 'THEME_KIND=light\r\nBG=#fefefe\r\nRED=$(touch %s/bad)\nBLUE=#12; touch %s/bad\ntouch %s/bad\nPATH=#111111\nFG=`touch %s/bad`' "$HOME" "$HOME" "$HOME" "$HOME" >"$HOME/.config/noctra/themes/odd.theme"
+  printf 'BG=#111111\n' >"$HOME/.config/noctra/themes/Bad Name;x.theme"
+  noctra theme odd
+  [ ! -e "$HOME/bad" ]
+  grep -q '^background #fefefe$' "$HOME/.cache/noctra/theme/kitty.conf"
+  grep -q '^color1 #b8263f$' "$HOME/.cache/noctra/theme/kitty.conf"
+  ! noctra theme | grep -q Bad
+  # A theme that is gone does not stop anything.
+  rm "$HOME/.config/noctra/themes/odd.theme"
+  noctra _look
+  noctra _sample odd >/dev/null
+}
