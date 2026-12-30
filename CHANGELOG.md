@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.14.3 – 30.12.2026
+
+- Neben der KI-Seitenleiste, in neuen tmux-Fenstern und mit `noctra project` startet Zsh, auch wenn der Desktop bis zur nächsten Anmeldung noch bash als Shell nennt. Ein schon laufender tmux-Server behält bash, bis er beendet ist
+
 ## 1.14.2 – 30.12.2026
 
 - Die Tests des Projekts löschten auf dem Rechner, auf dem sie liefen, den gespeicherten Claude-Schlüssel. Sie erreichen den Schlüsselbund jetzt nicht mehr. Betroffen war nur, wer die Tests selbst ausgeführt hat

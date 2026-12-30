@@ -3,6 +3,7 @@ load helper
 # Two private tmux servers: "outer" is the one the user works in, "noctra-ai" belongs to the panel.
 setup() {
   command -v tmux >/dev/null || skip "tmux is missing"
+  clean_env
   ROOT=$(cd "$BATS_TEST_DIRNAME/.." && pwd -P)
   # The path of a socket is limited to about 100 characters.
   HOME=$(cd "$(mktemp -d /tmp/sd.XXXXXX)" && pwd -P)
@@ -202,7 +203,7 @@ sessions() { [ "$(side list-sessions 2>/dev/null | wc -l | tr -d ' ')" = "$1" ];
   echo ai_provider=claude-code >>"$HOME/.config/noctra/settings.conf"
   for key in $'\ei' $'\e[5790;90~'; do
     rm -f "$HOME/started"
-    tmux -L term -f /dev/null new-session -d -x 160 -y 30 -c "$HOME/one" "env -u TMUX -u TMUX_PANE SHELL=$(command -v zsh) zsh -d -i"
+    tmux -L term -f /dev/null new-session -d -x 160 -y 30 -c "$HOME/one" "env -u TMUX -u TMUX_PANE SHELL=/bin/sh zsh -d -i"
     wait_for eval 'tmux -L term capture-pane -p | grep -q "[^ ]"'
     sleep 1
     tmux -L term send-keys -l "$key"
@@ -212,6 +213,11 @@ sessions() { [ "$(side list-sessions 2>/dev/null | wc -l | tr -d ' ')" = "$1" ];
     tmux -L term send-keys -l 'typed text'
     wait_for eval 'tmux -L term capture-pane -p | grep -q "typed text"'
     [ "$(tmux list-panes -a | wc -l)" -eq 2 ]
+    # Beside the panel runs zsh again, even if the desktop still names another shell, and in new windows as well.
+    left=$(tmux list-panes -a -f '#{pane_at_left}' -F '#{pane_id}')
+    tmux send-keys -t "$left" 'echo "zsh-${ZSH_VERSION:+yes}"' Enter
+    wait_for eval 'tmux capture-pane -p -t "$left" | grep -qx "zsh-yes"'
+    [ "$(basename "$(tmux show-options -gv default-shell)")" = zsh ]
     tmux -L term kill-server
     side kill-server
     wait_for eval '! tmux list-sessions 2>/dev/null'

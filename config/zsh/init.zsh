@@ -4,6 +4,9 @@ typeset -g NOCTRA_LOADED=1
 
 export NOCTRA_HOME=${${(%):-%x}:A:h:h:h}
 typeset -g _noctra_cache=${XDG_CACHE_HOME:-$HOME/.cache}/noctra
+
+# After a change of the login shell the desktop names the old one until the next login. tmux and others would start it.
+[[ -o interactive && ${SHELL:t} != zsh && -x ${commands[zsh]} ]] && export SHELL=${commands[zsh]}
 typeset -g _noctra_plugins=${XDG_DATA_HOME:-$HOME/.local/share}/noctra-plugins
 typeset -U path fpath
 # Terminal.app shows all colours from macOS 26 on, but does not say so.

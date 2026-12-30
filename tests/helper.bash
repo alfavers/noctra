@@ -1,6 +1,13 @@
 # zsh -d in the tests skips /etc/zsh/zshrc: on some systems it prints messages of its own.
+# Started from a terminal with Noctra, the tests must not see its settings.
+clean_env() {
+  local name
+  for name in $(compgen -e | grep -E '^(_*MISE|NOCTRA|STARSHIP|LG_|FZF_|ATUIN_|BAT_|YAZI_|RIPGREP_|PTYXIS_)'); do unset "$name"; done
+}
+
 # Every test runs in its own empty home directory.
 setup() {
+  clean_env
   ROOT=$(cd "$BATS_TEST_DIRNAME/.." && pwd -P)
   HOME=$(cd "$BATS_TEST_TMPDIR" && pwd -P)/home
   mkdir -p "$HOME"
