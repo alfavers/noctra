@@ -218,6 +218,19 @@ sessions() { [ "$(side list-sessions 2>/dev/null | wc -l | tr -d ' ')" = "$1" ];
     tmux send-keys -t "$left" 'echo "zsh-${ZSH_VERSION:+yes}"' Enter
     wait_for eval 'tmux capture-pane -p -t "$left" | grep -qx "zsh-yes"'
     [ "$(basename "$(tmux show-options -gv default-shell)")" = zsh ]
+    # The greeting is there again, once and in one piece, and stays when the panel closes.
+    [ "$(tmux capture-pane -p -t "$left" | grep -c '██║ ╚████║╚██████╔╝')" = 1 ]
+    [ "$(tmux capture-pane -p -t "$left" | grep -c ' noctra  menu')" = 1 ]
+    tmux -L term send-keys -l $'\ei'
+    wait_for eval '[ "$(tmux list-panes -a | wc -l)" -eq 1 ]'
+    # However often it opens and closes, nothing is pushed out of the window.
+    before=$(tmux capture-pane -p -t "$left" | head -9)
+    for panes in 2 1 2 1; do
+      tmux -L term send-keys -l $'\ei'
+      wait_for eval '[ "$(tmux list-panes -a | wc -l)" -eq "$panes" ]'
+      sleep 0.3
+    done
+    [ "$(tmux capture-pane -p -t "$left" | head -9)" = "$before" ]
     tmux -L term kill-server
     side kill-server
     wait_for eval '! tmux list-sessions 2>/dev/null'

@@ -116,7 +116,12 @@ _side_split() {
   ) >"$file"
   # tmux takes the folder from here. Only the panel ends with the shell, other windows of the session stay.
   # shellcheck disable=SC2016
-  tmux new-session -s "${name//[!A-Za-z0-9_-]/_}-$$" bash -c '. "$1"; rm -f "$1"; export NOCTRA_WELCOME=0; "${SHELL:-sh}"
+  tmux new-session -s "${name//[!A-Za-z0-9_-]/_}-$$" bash -c '. "$1"; rm -f "$1"
+    # The shell starts when the window has its final width.
+    for i in $(seq 35); do [ "$(tmux list-panes | wc -l)" -lt 2 ] || break; sleep 0.02; done
+    # Whoever switched the greeting off does not get it here either.
+    [ "${NOCTRA_WELCOME:-1}" = 0 ] || export NOCTRA_WELCOME=panel
+    "${SHELL:-sh}"
     for pane in $(tmux list-panes -s -f "#{@noctra_side}" -F "#{pane_id}"); do tmux kill-pane -t "$pane"; done' side "$file" \; \
     set-option status off \; set-option destroy-unattached on \; set-option detach-on-destroy on \; \
     split-window -h -f -l 38% -c '#{session_path}' "$NOCTRA_HOME/bin/noctra" _side \; set-option -p @noctra_side 1 >/dev/null || {

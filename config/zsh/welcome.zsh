@@ -3,9 +3,18 @@
 # It comes with the first prompt, after everything that the own configuration prints.
 _noctra_welcome() {
   add-zsh-hook -d precmd _noctra_welcome
-  [[ ${NOCTRA_WELCOME:-1} == 1 && -t 1 && -z $TMUX && -z $NVIM && $SHLVL -le 2 ]] || return 0
+  # The shell beside the AI panel runs in tmux, but takes the place of the one that was there.
+  local panel=
+  [[ $NOCTRA_WELCOME == panel ]] && {
+    panel=1
+    export NOCTRA_WELCOME=shown
+    # The panel opens and closes. A line longer than this would be wrapped then and push the greeting out of the window.
+    typeset -gi _noctra_width=COLUMNS
+    PROMPT=${PROMPT//\$COLUMNS/\$(( COLUMNS < _noctra_width ? COLUMNS : _noctra_width ))}
+  }
+  [[ -t 1 && -z $NVIM && ( -n $panel || ( ${NOCTRA_WELCOME:-1} == 1 && -z $TMUX && $SHLVL -le 2 ) ) ]] || return 0
   (( $#_noctra_colors && $#_noctra_t && COLUMNS >= 64 && LINES >= 18 )) || return 0
-  export NOCTRA_WELCOME=0 # not again in nested shells
+  export NOCTRA_WELCOME=shown # not again in nested shells
   zmodload -F zsh/datetime b:strftime p:EPOCHSECONDS
   zmodload -F zsh/parameter p:commands
   local reset=$'\e[0m' hour day clock greeting line key
@@ -25,9 +34,16 @@ _noctra_welcome() {
     print -r -- "  ${_noctra_colors[grad$i]}${logo[i]}$reset"
   done
   print
-  print -r -- "  ${_noctra_colors[fg]}$greeting, $_noctra_t[name]$reset  ${_noctra_colors[muted]}$day · $clock · $HOST$reset"
+  # Neither this line nor the next one may be wrapped: what does not fit is left out.
+  local hello="$greeting, $_noctra_t[name]" facts="$day · $clock · $HOST"
+  while (( ${(m)#hello} + ${(m)#facts} + 4 >= COLUMNS )) && [[ -n $facts ]]; do
+    [[ $facts == *' · '* ]] && facts=${facts% · *} || facts=
+  done
+  print -r -- "  ${_noctra_colors[fg]}$hello$reset  ${_noctra_colors[muted]}$facts$reset"
   line='  '
+  local -i width=2
   for key in 'Tab' '^R' p v lg y noctra; do
+    (( (width += $#key + ${(m)#_noctra_t[k_$key]} + 5) <= COLUMNS )) || break
     line+="${_noctra_colors[key]} ${key} $reset ${_noctra_colors[muted]}$_noctra_t[k_$key]$reset  "
   done
   print -r -- "$line"
@@ -35,7 +51,7 @@ _noctra_welcome() {
   # The lines must not be wrapped, or the logo is not where the light looks for it.
   setopt local_options extended_glob
   local plain=${line//$'\e['[0-9;]#m/}
-  [[ ! -e $_noctra_cache/theme/still && -z $SSH_CONNECTION ]] && (( ${(m)#plain} < COLUMNS && LINES >= 20 )) || return 0
+  [[ ! -e $_noctra_cache/theme/still && -z $SSH_CONNECTION ]] && (( ${(m)#plain} <= COLUMNS && ${(m)#hello} + 4 < COLUMNS && LINES >= 20 )) || return 0
   typeset -ga _noctra_logo=("${logo[@]}")
   typeset -gi _noctra_light=-9 _noctra_up=0 _noctra_columns=COLUMNS _noctra_ticks
   autoload -Uz add-zle-hook-widget

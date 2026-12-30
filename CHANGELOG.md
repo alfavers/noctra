@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.14.4 – 30.12.2026
+
+- Die Begrüßung steht auch neben der KI-Seitenleiste und bleibt beim Öffnen und Schließen stehen
+- In schmalen Fenstern bricht die Zeile mit den Kürzeln nicht mehr um
+
 ## 1.14.3 – 30.12.2026
 
 - Neben der KI-Seitenleiste, in neuen tmux-Fenstern und mit `noctra project` startet Zsh, auch wenn der Desktop bis zur nächsten Anmeldung noch bash als Shell nennt. Ein schon laufender tmux-Server behält bash, bis er beendet ist

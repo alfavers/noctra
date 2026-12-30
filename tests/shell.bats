@@ -233,3 +233,27 @@ EOF
     tmux -L light kill-server
   done
 }
+
+@test "in every width the greeting has one line each and the light leaves the logo alone" {
+  command -v tmux >/dev/null || skip "needs tmux"
+  export LC_ALL=C.UTF-8 TMUX_TMPDIR=$HOME
+  for lang in de fr; do
+    noctra install --config-only --lang "$lang" --theme night --name 'Maximiliane Mustermann'
+    for width in 64 70 79 88 97 130; do
+      tmux -L light -f /dev/null new-session -d -s "$lang$width" -x "$width" -y 32 \
+        "env -u TMUX -u NOCTRA_WELCOME -u SSH_CONNECTION -u NVIM SHLVL=1 TERM=xterm-256color zsh -d -i" 3>&-
+    done
+    # The next language must not change the files while these shells start.
+    sleep 2.5
+    for width in 64 70 79 88 97 130; do
+      echo "$lang $width"
+      run tmux -L light capture-pane -p -t "=$lang$width:"
+      echo "$output"
+      # An empty line, the logo, an empty line, greeting, keys and then the prompt or the empty line before it.
+      [ "$(sed -n 2,7p <<<"$output")" = "$(sed 's/^/  /' "$ROOT/config/logo.txt")" ]
+      [ -z "$(sed -n 8p <<<"$output")" ]
+      [[ $(sed -n 9p <<<"$output") == *Mustermann* && $(sed -n 10p <<<"$output") == *Tab*^R* ]]
+      [[ $(sed -n 11p <<<"$output") != *[·a-z]*' '*[a-z]* || $(sed -n 11p <<<"$output") == *[%❯]* ]]
+    done
+  done
+}
