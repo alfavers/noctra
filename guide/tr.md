@@ -14,6 +14,7 @@ Bir kısayolu mu unuttunuz? `noctra keys`. Bir şey mi takıldı? `noctra doctor
 - `z ad` sık girdiğiniz bir klasöre gider, `y` dosya yöneticisini açar.
 - `nr` projenizi başlatır, test eder ve derler, `noctra new` yeni bir proje oluşturur.
 - `noctra env set AD` projenin gizli bir bilgisini anahtarlığa koyar, `nr` onu programa verir. `.env` dosyaları çalışmaya devam eder.
+- `noctra db` projenin veritabanlarını salt okunur gösterir: SQLite ile kapsayıcılardaki PostgreSQL ve MySQL.
 - `ll`, `la` ve `lt` dosyaları listeler, `b dosya` renkli gösterir, `md dosya` Markdown’ı işleyerek gösterir.
 - **Alt+A** "büyük dosyaları bul" gibi bir metni komuta dönüştürür, ama çalıştırmaz.
 

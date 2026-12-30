@@ -109,6 +109,7 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra project`, `p` | choisir un projet et l’ouvrir dans tmux |
 | `noctra run`, `nr` | afficher et lancer les tâches du projet : `nr test`, `nr build`, `nr start` |
 | `noctra env` / `noctra env set NOM` | variables du projet / mettre un secret dans le trousseau |
+| `noctra db` / `noctra db query SQL` | consulter les bases de données du projet / interroger en SQL |
 | `noctra new` / `noctra new next shop` | nouveau projet à partir d’un modèle |
 | `noctra ssh` / `noctra ssh web1` | choisir un serveur / se connecter avec Noctra |
 | `noctra container` | choisir un conteneur actif et y entrer avec Noctra |
@@ -169,6 +170,27 @@ Un projet a souvent besoin de mots de passe et de clés. Avec Noctra, ils peuven
 - **Limites :** Le trousseau protège les valeurs sur le disque et évite qu’elles finissent dans Git. Un programme que vous lancez les voit, et d’autres programmes sous votre compte peuvent aussi interroger un trousseau déverrouillé. Noctra garde les valeurs sur cet ordinateur seulement, `noctra sync` ne les copie pas.
 - **Agent IA :** Il ne reçoit pas les variables, même par `noctra run`. Pour démarrer vous-même sans elles : `NOCTRA_ENV=0 noctra run`.
 - **Où :** GNOME Keyring ou KWallet sous Linux, le trousseau sur Mac, chiffré par Windows sous WSL. Sur un serveur sans trousseau, utilisez `.env`.
+
+## Bases de données
+
+`noctra db` montre les tables et les lignes des bases de données d’un projet. La commande ne fait que lire.
+
+| Commande | Rôle |
+|---|---|
+| `noctra db` / `noctra db shop.sqlite` | ouvrir la vue / avec une base ou un fichier précis |
+| `noctra db list` | toutes les bases trouvées |
+| `noctra db tables` / `noctra db show orders` | les tables / les premières lignes d’une table |
+| `noctra db query "select …"` | une question en SQL, avec `--json` ou `--csv` pour les scripts, `--limit 50` pour le nombre de lignes |
+
+S’il y a plusieurs bases, `--on NOM` en choisit une.
+
+- **Ce qui est trouvé :** les fichiers SQLite du projet, les adresses comme `DATABASE_URL` et les variables `DB_…` de Laravel venant du shell, du trousseau et de `.env`, ainsi que les conteneurs en cours du projet avec PostgreSQL, MySQL ou MariaDB.
+- **Autres conteneurs :** Noctra ne les ouvre pas de lui-même, seulement par leur nom : `noctra db NOM`.
+- **Mots de passe enregistrés par les programmes :** `noctra db` n’utilise pas `~/.mylogin.cnf`. Si une ligne de `~/.pgpass` commence par `*:`, ce fichier ne vaut pas pour les autres serveurs nommés par un fichier du projet. Les lignes avec un hôte fixe fonctionnent tant qu’il n’y a pas de telle ligne.
+- **Ce qu’il faut :** rien pour SQLite ni pour les bases dans Docker ou Podman. Pour un serveur ailleurs, `psql` ou `mariadb` (ou `mysql`) doit être installé.
+- **Touches :** les flèches déplacent, Entrée montre la ligne entière, `s` trie, `/` cherche dans toutes les colonnes, `d` montre la structure, `y` copie, `:` interroge en SQL, Échap revient.
+- **Lecture seule :** Noctra accepte une seule question de lecture à la fois, pour les serveurs sans `;` même dans un texte, et demande à la base de refuser les modifications. Cela protège des erreurs. Les fonctions de la base qui ont d’autres effets s’exécutent quand même : pour des données importantes, prenez un compte qui peut seulement lire.
+- **Limites :** Une question s’arrête après 15 secondes. Le mot de passe passe par l’environnement, jamais par une ligne de commande. Noctra n’envoie pas un mot de passe du shell ou du trousseau à une adresse qui ne figure que dans `.env`. SQLite peut placer ses fichiers auxiliaires `-wal` et `-shm` à côté d’une base.
 
 ## Serveurs et conteneurs
 

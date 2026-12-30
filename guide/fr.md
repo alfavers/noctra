@@ -14,6 +14,7 @@ Un raccourci oublié ? `noctra keys`. Un problème ? `noctra doctor`.
 - `z nom` saute vers un dossier fréquent, `y` ouvre le gestionnaire de fichiers.
 - `nr` lance, teste et compile votre projet, `noctra new` en crée un nouveau.
 - `noctra env set NOM` met un secret du projet dans le trousseau, `nr` le transmet au programme. Les fichiers `.env` fonctionnent toujours.
+- `noctra db` montre les bases de données du projet, en lecture seule : SQLite, ainsi que PostgreSQL et MySQL dans des conteneurs.
 - `ll`, `la` et `lt` listent les fichiers, `b fichier` les affiche en couleur, `md fichier` met en forme le Markdown.
 - **Alt+A** transforme « trouver les gros fichiers » en commande, sans l’exécuter.
 

@@ -126,10 +126,12 @@ class Project:
     def __init__(self, root):
         self.root, self.key = Path(root), key_of(root)
         self.mark = folder() / f"{self.key}.json"
-        self.ring = None
+        self.ring, self.fresh = None, []
         self.careful = False  # True after check(): then load() asks as well if the note is gone.
 
-    # The entry of a project is "1.<data>", or "2.<name>.<count>" if the data is in several pieces.
+    # The entry of a project is "1.<data>", or "2.<name>.<count>" if the data is in several pieces. Since 1.26.0 the mark
+    # of the folder follows after the data or after the 8 signs of the name, where 1.25.0 does not mind it. So an entry
+    # without a note still shows where it belongs.
     def keyring(self):
         if not self.ring:
             self.ring = Keyring(re.sub(r"[^A-Za-z0-9._-]", "_", self.root.name)[:40])
@@ -140,15 +142,24 @@ class Project:
         name, _, count = rest.partition(".")
         return [f"{self.key}-{name}-{number}" for number in range(int(count))] if kind == "2" and re.fullmatch(r"[0-9]{1,3}", count) else []
 
+    @staticmethod
+    def owner(head):
+        """The mark that was saved with the entry, or nothing in an entry of 1.25.0."""
+        kind, one, two = [*(head or "").split("."), "", ""][:3]
+        return two if kind == "1" else one[8:]
+
     def load(self):
         head = self.keyring().get(self.key)
         while True:
             try:
                 values = self.read(head)
-                if values and self.careful and not self.mark.exists() and self.identity() in ("", "git:", self.inode()):
+                if values and self.careful and not self.mark.exists():
                     # Without the note only a mark inside of .git shows that these variables belong to this folder.
-                    self.ask()
-                    self.note(keyring=True)
+                    mine, saved = self.identity(), self.owner(head)
+                    if mine in ("", "git:", self.inode()) or (saved and mine != f"git:{saved}"):
+                        self.ask()
+                        with Lock():
+                            self.note(keyring=True)
                 return values
             except Broken:
                 # Another window may have saved in between: then the old pieces are gone and there is a new entry.
@@ -174,10 +185,10 @@ class Project:
                 raise Missing(t("env_missing"))
             return {}
         try:
-            data = head[2:] if head.startswith("1.") else "".join(self.keyring().get(name) or "" for name in self.pieces(head))
+            data = head.split(".")[1] if head.startswith("1.") else "".join(self.keyring().get(name) or "" for name in self.pieces(head))
             values = json.loads(zlib.decompress(base64.urlsafe_b64decode(data)))
             return {str(name): str(value) for name, value in values.items()}
-        except (ValueError, zlib.error, AttributeError):
+        except (ValueError, zlib.error, AttributeError, IndexError):
             raise Broken(t("env_broken")) from None
 
     def save(self, values):
@@ -185,7 +196,7 @@ class Project:
         if len(json.dumps(values)) > MOST:
             raise AgentError(t("env_big", f"{MOST // 1000}"))
         ring = self.keyring()
-        before = ring.get(self.key)
+        before, self.fresh = ring.get(self.key), []
         old = self.pieces(before)
         if values:
             # The note comes first: an entry without a note would be left out silently.
@@ -197,28 +208,51 @@ class Project:
             if before is None and ring.get(self.key) is None:
                 self.note(keyring=False)
             raise
-        for name in old:
-            ring.drop(name)
+        except (KeyboardInterrupt, SystemExit):
+            # Either the new entry is there, then the old pieces go, or the old one still is, then the new ones do.
+            now = ring.get(self.key)
+            if now:
+                self.sweep(ring, self.fresh if now == before else old)
+            raise
+        self.sweep(ring, old)
         self.note(keyring=bool(values))
+
+    @staticmethod
+    def sweep(ring, names):
+        """Removes pieces that nothing points to. Nobody would find them later, so an interruption waits until they are gone."""
+        late = None
+        for name in names:
+            try:
+                ring.drop(name)
+            except (KeyboardInterrupt, SystemExit) as stopped:
+                late = stopped
+                ring.drop(name)
+        if late:
+            raise late
 
     def write(self, values, ring):
         if values:
             text = json.dumps(values)
             data = base64.urlsafe_b64encode(zlib.compress(text.encode())).decode()
-            head = "1." + data
+            kind, _, mine = self.identity().partition(":")
+            mark = mine if kind == "git" and re.fullmatch(r"[0-9a-f]+", mine) else ""
+            head = "1." + data + (f".{mark}" if mark else "")
             if len(data) > CHUNK:
                 parts = [data[i:i + CHUNK] for i in range(0, len(data), CHUNK)]
-                head = f"2.{secrets.token_hex(4)}.{len(parts)}"
+                head = f"2.{secrets.token_hex(4)}{mark}.{len(parts)}"
+                tried = self.fresh
                 try:
                     for name, part in zip(self.pieces(head), parts):
+                        tried.append(name)
                         ring.put(name, part)
                 except BaseException:
-                    # Nothing points to these pieces yet, so nobody would ever find them again.
-                    for name in self.pieces(head):
-                        ring.drop(name)
+                    self.sweep(ring, tried)
                     raise
             ring.put(self.key, head)
         else:
+            # The pieces go first: whoever deletes and is interrupted can still find the rest and delete again.
+            for name in self.pieces(ring.get(self.key)):
+                ring.drop(name)
             ring.drop(self.key)
             if ring.get(self.key) is not None:
                 raise AgentError(t("env_not_saved"))
@@ -293,13 +327,24 @@ class Project:
 class Lock:
     """Two windows that save at the same time must not lose what the other one saved."""
 
+    depth, handle = 0, None  # Of this process: whoever has the lock may take it again.
+
     def __enter__(self):
-        folder().mkdir(parents=True, exist_ok=True, mode=0o700)
-        self.handle = open(folder() / ".lock", "w")
-        fcntl.flock(self.handle, fcntl.LOCK_EX)
+        if not Lock.depth:
+            folder().mkdir(parents=True, exist_ok=True, mode=0o700)
+            handle = open(folder() / ".lock", "w")
+            try:
+                fcntl.flock(handle, fcntl.LOCK_EX)
+            except BaseException:
+                handle.close()
+                raise
+            Lock.handle = handle
+        Lock.depth += 1
 
     def __exit__(self, *_):
-        self.handle.close()
+        Lock.depth -= 1
+        if not Lock.depth:
+            Lock.handle.close()
 
 
 # ── .env files ───────────────────────────────────────────────────────

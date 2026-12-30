@@ -14,6 +14,7 @@ Forgot a shortcut? `noctra keys`. Something is stuck? `noctra doctor`.
 - `z name` jumps to a folder you visit often, `y` opens the file manager.
 - `nr` starts, tests and builds your project, `noctra new` creates a new one.
 - `noctra env set NAME` puts a secret of the project into the keyring, `nr` hands it to the program. `.env` files keep working.
+- `noctra db` shows the databases of the project, read only: SQLite, and PostgreSQL and MySQL in containers.
 - `ll`, `la` and `lt` list files, `b file` shows them in colour, `md file` renders Markdown.
 - **Alt+A** turns "find large files" into a command without running it.
 

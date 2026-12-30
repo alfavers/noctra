@@ -109,6 +109,7 @@ Funzionano anche F10 e F11: riga successiva ed entrata nella funzione. In GNOME 
 | `noctra project`, `p` | scegli un progetto e aprilo in tmux |
 | `noctra run`, `nr` | mostra ed esegui i task del progetto: `nr test`, `nr build`, `nr start` |
 | `noctra env` / `noctra env set NOME` | variabili del progetto / mettere un segreto nel portachiavi |
+| `noctra db` / `noctra db query SQL` | guardare i database del progetto / interrogare in SQL |
 | `noctra new` / `noctra new next shop` | nuovo progetto da un template |
 | `noctra ssh` / `noctra ssh web1` | scegli un server / connettiti con Noctra |
 | `noctra container` | scegli un container in esecuzione ed entraci con Noctra |
@@ -169,6 +170,27 @@ Un progetto ha spesso bisogno di password e chiavi. Con Noctra possono restare n
 - **Limiti:** Il portachiavi protegge i valori sul disco ed evita che finiscano in Git. Un programma che avvii li vede, e anche altri programmi del tuo account possono interrogare un portachiavi sbloccato. Noctra salva i valori solo su questo computer, `noctra sync` non li copia.
 - **Agente AI:** Non riceve le variabili, nemmeno tramite `noctra run`. Per avviare tu senza: `NOCTRA_ENV=0 noctra run`.
 - **Dove:** GNOME Keyring o KWallet su Linux, il portachiavi su un Mac, cifrato da Windows in WSL. Su un server senza portachiavi usa `.env`.
+
+## Database
+
+`noctra db` mostra le tabelle e le righe dei database di un progetto. Legge soltanto.
+
+| Comando | Scopo |
+|---|---|
+| `noctra db` / `noctra db shop.sqlite` | aprire la vista / con un certo database o file |
+| `noctra db list` | tutti i database trovati |
+| `noctra db tables` / `noctra db show orders` | le tabelle / le prime righe di una |
+| `noctra db query "select …"` | una domanda in SQL, con `--json` o `--csv` per gli script, `--limit 50` per il numero di righe |
+
+Con più database, `--on NOME` ne sceglie uno.
+
+- **Che cosa trova:** i file SQLite del progetto, indirizzi come `DATABASE_URL` e le variabili `DB_…` di Laravel dalla shell, dal portachiavi e da `.env`, e i container in esecuzione del progetto con PostgreSQL, MySQL o MariaDB.
+- **Altri container:** Noctra non li apre da solo, soltanto per nome: `noctra db NOME`.
+- **Password salvate dai programmi:** `noctra db` non usa `~/.mylogin.cnf`. Se una riga di `~/.pgpass` inizia con `*:`, quel file non vale per altri server indicati in un file del progetto. Le righe con un host fisso funzionano finché non c’è una riga simile.
+- **Che cosa serve:** nulla per SQLite e per i database in Docker o Podman. Per un server altrove deve essere installato `psql` o `mariadb` (o `mysql`).
+- **Tasti:** le frecce muovono, Invio mostra la riga intera, `s` ordina, `/` cerca in tutte le colonne, `d` mostra la struttura, `y` copia, `:` interroga in SQL, Esc torna indietro.
+- **Sola lettura:** Noctra accetta una domanda di lettura alla volta, per i server senza `;` nemmeno dentro un testo, e dice al database di rifiutare le modifiche. Questo protegge dagli errori. Le funzioni del database con altri effetti vengono comunque eseguite, quindi per dati importanti usa un account che può solo leggere.
+- **Limiti:** Una domanda termina dopo 15 secondi. La password passa dall’ambiente, mai da una riga di comando. Noctra non invia una password della shell o del portachiavi a un indirizzo che sta solo in `.env`. SQLite può mettere i suoi file ausiliari `-wal` e `-shm` accanto a un database.
 
 ## Server e container
 

@@ -109,6 +109,7 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra project`, `p` | bir proje seç ve tmux içinde aç |
 | `noctra run`, `nr` | projenin görevlerini göster ve çalıştır: `nr test`, `nr build`, `nr start` |
 | `noctra env` / `noctra env set AD` | projenin değişkenleri / anahtarlığa gizli bilgi koy |
+| `noctra db` / `noctra db query SQL` | projenin veritabanlarına bak / SQL ile sor |
 | `noctra new` / `noctra new next shop` | şablondan yeni proje |
 | `noctra ssh` / `noctra ssh web1` | sunucu seç / Noctra ile bağlan |
 | `noctra container` | çalışan bir konteyner seç ve Noctra ile içine gir |
@@ -169,6 +170,27 @@ Bir proje çoğu zaman parola ve anahtar ister. Noctra ile bunlar okunabilir bir
 - **Sınırlar:** Anahtarlık değerleri diskte korur ve Git’e girmelerini önler. Başlattığınız program onları görür, hesabınızdaki başka programlar da kilidi açık bir anahtarlığa sorabilir. Noctra değerleri yalnızca bu bilgisayarda saklar, `noctra sync` onları kopyalamaz.
 - **Yapay zekâ ajanı:** Değişkenleri almaz, `noctra run` üzerinden de almaz. Kendiniz onlarsız başlatmak için: `NOCTRA_ENV=0 noctra run`.
 - **Nerede:** Linux’ta GNOME Keyring veya KWallet, Mac’te anahtarlık, WSL’de Windows tarafından şifrelenir. Anahtarlığı olmayan bir sunucuda `.env` kullanın.
+
+## Veritabanları
+
+`noctra db` bir projenin veritabanlarındaki tabloları ve satırları gösterir. Yalnızca okur.
+
+| Komut | Amaç |
+|---|---|
+| `noctra db` / `noctra db shop.sqlite` | görünümü aç / belirli bir veritabanı veya dosyayla |
+| `noctra db list` | bulunan tüm veritabanları |
+| `noctra db tables` / `noctra db show orders` | tablolar / bir tablonun ilk satırları |
+| `noctra db query "select …"` | SQL ile tek soru, betikler için `--json` veya `--csv`, satır sayısı için `--limit 50` |
+
+Birden çok veritabanı varsa `--on AD` birini seçer.
+
+- **Neleri bulur:** projedeki SQLite dosyalarını, kabuktan, anahtarlıktan ve `.env` dosyasından `DATABASE_URL` gibi adresleri ve Laravel’in `DB_…` değişkenlerini, ayrıca projenin PostgreSQL, MySQL veya MariaDB çalıştıran kapsayıcılarını.
+- **Diğer kapsayıcılar:** Noctra onları kendiliğinden açmaz, yalnızca adıyla: `noctra db AD`.
+- **Programların kaydettiği parolalar:** `noctra db`, `~/.mylogin.cnf` dosyasını kullanmaz. `~/.pgpass` içinde bir satır `*:` ile başlıyorsa bu dosya, projedeki bir dosyanın belirttiği başka sunucular için geçerli olmaz. Böyle bir satır olmadığı sürece sabit sunuculu satırlar çalışır.
+- **Ne gerekir:** SQLite için ve Docker ya da Podman içindeki veritabanları için hiçbir şey. Başka yerdeki bir sunucu için `psql` veya `mariadb` (ya da `mysql`) kurulu olmalıdır.
+- **Tuşlar:** oklar gezdirir, Enter tüm satırı gösterir, `s` sıralar, `/` tüm sütunlarda arar, `d` yapıyı gösterir, `y` kopyalar, `:` SQL ile sorar, Esc geri döner.
+- **Salt okunur:** Noctra her seferinde tek bir okuma sorusu kabul eder, sunucularda metin içinde bile `;` olmadan, ve veritabanına değişiklikleri reddetmesini söyler. Bu, yanlışlıklara karşı korur. Veritabanının başka etkileri olan işlevleri yine de çalışır; önemli veriler için yalnızca okuyabilen bir hesap kullanın.
+- **Sınırlar:** Bir soru 15 saniye sonra biter. Parola ortam üzerinden gider, asla bir komut satırına yazılmaz. Noctra, kabuktan veya anahtarlıktan gelen bir parolayı yalnızca `.env` içinde duran bir adrese göndermez. SQLite, `-wal` ve `-shm` yardımcı dosyalarını veritabanının yanına koyabilir.
 
 ## Sunucular ve konteynerler
 

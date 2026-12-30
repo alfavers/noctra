@@ -181,6 +181,7 @@ dash 󰕮
 project 󰉋
 run 󰐊
 new 󰝒
+db 󰆼
 ssh 󰒋
 container 󰡨
 ai 󱙺
@@ -212,6 +213,7 @@ hub_card() { # entry
     gadgets) if gadgets_python; then _gadget items | cut -f2 | sed 's/^/  /'; else t gadgets_python; fi ;;
     notify) printf '  %s\n\n  %s%s%s\n' "$(cmd_notify)" "$C_DIM" "$(t notify_card)" "$C_RESET" ;;
     keys) cmd_keys ;;
+    db) printf '  %s%s%s\n' "$C_DIM" "$(t db_card)" "$C_RESET" ;;
     run)
       if item=$(run_root); then
         printf '  %s%s%s\n\n' "$C_DIM" "$(printf '%s' "$item" | tr -d '[:cntrl:]')" "$C_RESET"
@@ -288,10 +290,13 @@ cmd_hub() {
       theme) theme_pick ;;
       motion) cmd_motion toggle ;;
       notify) cmd_notify toggle ;;
-      dash | gadgets)
+      dash | gadgets | db)
         # They have a screen of their own, so there is nothing to read afterwards.
         if gadgets_python; then
-          "$NOCTRA_HOME/bin/noctra" "$choice" || true
+          if "$NOCTRA_HOME/bin/noctra" "$choice" || [ "$choice" != db ]; then continue; fi
+          # Why there is no database to look at.
+          printf '\n  %s%s%s' "$C_DIM" "$(t press_key)" "$C_RESET"
+          read -rsn1 || return 0
           continue
         fi
         t gadgets_python

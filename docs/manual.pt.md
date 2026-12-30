@@ -109,6 +109,7 @@ F10 e F11 também funcionam: próxima linha e entrar na função. No GNOME Termi
 | `noctra project`, `p` | escolher um projeto e abri-lo no tmux |
 | `noctra run`, `nr` | mostrar e executar as tarefas do projeto: `nr test`, `nr build`, `nr start` |
 | `noctra env` / `noctra env set NOME` | variáveis do projeto / guardar um segredo no chaveiro |
+| `noctra db` / `noctra db query SQL` | ver os bancos de dados do projeto / perguntar em SQL |
 | `noctra new` / `noctra new next shop` | novo projeto a partir de um template |
 | `noctra ssh` / `noctra ssh web1` | escolher um servidor / conectar com o Noctra |
 | `noctra container` | escolher um container em execução e entrar nele com o Noctra |
@@ -169,6 +170,27 @@ Um projeto costuma precisar de senhas e chaves. Com o Noctra, elas podem ficar n
 - **Limites:** O chaveiro protege os valores no disco e evita que acabem no Git. Um programa que você inicia os vê, e outros programas da sua conta também podem consultar um chaveiro desbloqueado. O Noctra guarda os valores só neste computador, `noctra sync` não os copia.
 - **Agente de IA:** Ele não recebe as variáveis, nem por `noctra run`. Para iniciar você mesmo sem elas: `NOCTRA_ENV=0 noctra run`.
 - **Onde:** GNOME Keyring ou KWallet no Linux, o chaveiro no Mac, criptografado pelo Windows no WSL. Em um servidor sem chaveiro, use `.env`.
+
+## Bancos de dados
+
+`noctra db` mostra as tabelas e linhas dos bancos de dados de um projeto. Ele só lê.
+
+| Comando | Finalidade |
+|---|---|
+| `noctra db` / `noctra db shop.sqlite` | abrir a visualização / com um certo banco de dados ou arquivo |
+| `noctra db list` | todos os bancos de dados encontrados |
+| `noctra db tables` / `noctra db show orders` | as tabelas / as primeiras linhas de uma |
+| `noctra db query "select …"` | uma pergunta em SQL, com `--json` ou `--csv` para scripts, `--limit 50` para o número de linhas |
+
+Com vários bancos de dados, `--on NOME` escolhe um deles.
+
+- **O que ele encontra:** arquivos SQLite do projeto, endereços como `DATABASE_URL` e as variáveis `DB_…` do Laravel vindas do shell, do chaveiro e de `.env`, e contêineres em execução do projeto com PostgreSQL, MySQL ou MariaDB.
+- **Outros contêineres:** O Noctra não os abre sozinho, só pelo nome: `noctra db NOME`.
+- **Senhas salvas pelos programas:** `noctra db` não usa `~/.mylogin.cnf`. Se uma linha de `~/.pgpass` começa com `*:`, esse arquivo não vale para outros servidores indicados em um arquivo do projeto. Linhas com um host fixo funcionam enquanto não houver uma linha assim.
+- **O que é preciso:** nada para SQLite e para bancos de dados em Docker ou Podman. Para um servidor em outro lugar, `psql` ou `mariadb` (ou `mysql`) precisa estar instalado.
+- **Teclas:** as setas movem, Enter mostra a linha inteira, `s` ordena, `/` busca em todas as colunas, `d` mostra a estrutura, `y` copia, `:` pergunta em SQL, Esc volta.
+- **Somente leitura:** O Noctra aceita uma pergunta de leitura por vez, em servidores sem `;` nem dentro de um texto, e manda o banco de dados recusar mudanças. Isso protege de enganos. Funções do banco de dados com outros efeitos são executadas mesmo assim, então use para dados importantes uma conta que só possa ler.
+- **Limites:** Uma pergunta termina após 15 segundos. A senha vai pelo ambiente, nunca em uma linha de comando. O Noctra não envia uma senha do shell ou do chaveiro para um endereço que só está em `.env`. O SQLite pode colocar seus arquivos auxiliares `-wal` e `-shm` ao lado de um banco de dados.
 
 ## Servidores e containers
 

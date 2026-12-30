@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.26.0 – 30.12.2026
+
+- `noctra db`: Tabellen und Zeilen der Datenbanken eines Projekts ansehen, sortieren, durchsuchen und in SQL befragen, ohne etwas zu ändern
+- Findet SQLite-Dateien, `DATABASE_URL` und ähnliche Variablen sowie PostgreSQL, MySQL und MariaDB in Containern. Dort ist kein weiteres Programm nötig
+- `noctra db query` und `noctra db show` geben Ergebnisse als Tabelle, JSON oder CSV aus
+- `noctra env`: Ein unterbrochenes Löschen oder Ersetzen lässt keine alten Teile im Schlüsselbund zurück, und fehlt die Notiz zu einem Projekt, zeigt der Eintrag selbst, zu welchem Ordner er gehört
+
 ## 1.25.0 – 30.12.2026
 
 - `noctra env`: Passwörter und Schlüssel eines Projekts liegen im Schlüsselbund des Systems, `noctra run` und `noctra env run` geben sie dem Programm beim Start mit

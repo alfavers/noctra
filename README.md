@@ -36,6 +36,7 @@ All tools go into your home directory. Root is only used for missing system pack
 | `noctra project` or `p` | pick a project, open tmux with editor, shell and Lazygit |
 | `noctra run test` or `nr test` | start, test or build a project, whatever its language |
 | `noctra env set NAME` | keep secrets of a project in the keyring, `noctra run` hands them over. `.env` files keep working, `noctra env import` takes them in |
+| `noctra db` | look into the databases of the project, read only: SQLite, PostgreSQL, MySQL and MariaDB, also in containers |
 | `noctra new next shop` | new project from one of more than 20 templates |
 | `noctra ssh web1` | to a server, with prompt, colours and shortcuts |
 | `noctra container` | the same for running containers |

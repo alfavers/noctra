@@ -109,6 +109,7 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra project`, `p` | pick a project and open it in tmux |
 | `noctra run`, `nr` | show and run the tasks of the project: `nr test`, `nr build`, `nr start` |
 | `noctra env` / `noctra env set NAME` | variables of the project / put a secret into the keyring |
+| `noctra db` / `noctra db query SQL` | look into the databases of the project / ask in SQL |
 | `noctra new` / `noctra new next shop` | new project from a template |
 | `noctra ssh` / `noctra ssh web1` | pick a server / connect with Noctra |
 | `noctra container` | pick a running container and enter it with Noctra |
@@ -169,6 +170,27 @@ A project often needs passwords and keys. With Noctra they can stay in the keyri
 - **Limits:** The keyring protects the values on the disk and from ending up in Git. A program that you start sees them, and other programs under your account can ask an unlocked keyring too. Noctra stores the values on this computer only, `noctra sync` does not copy them.
 - **AI agent:** It does not get the variables, not even through `noctra run`. Start without them yourself: `NOCTRA_ENV=0 noctra run`.
 - **Where:** GNOME Keyring or KWallet on Linux, the keychain on a Mac, encrypted by Windows in WSL. On a server without a keyring, use `.env`.
+
+## Databases
+
+`noctra db` shows the tables and rows of the databases of a project. It only reads.
+
+| Command | Purpose |
+|---|---|
+| `noctra db` / `noctra db shop.sqlite` | open the viewer / with a certain database or file |
+| `noctra db list` | all databases that were found |
+| `noctra db tables` / `noctra db show orders` | the tables / the first rows of one |
+| `noctra db query "select …"` | one question in SQL, with `--json` or `--csv` for scripts, `--limit 50` for the number of rows |
+
+With several databases, `--on NAME` picks one of them.
+
+- **What it finds:** SQLite files in the project, addresses such as `DATABASE_URL` and the `DB_…` variables of Laravel from the shell, the keyring and `.env`, and running containers of the project with PostgreSQL, MySQL or MariaDB.
+- **Other containers:** They are not opened on their own, only by name: `noctra db NAME`.
+- **Passwords stored by the programs:** `noctra db` does not use `~/.mylogin.cnf`. If a line in `~/.pgpass` starts with `*:`, that file does not apply to other servers named by a file of the project. Lines with a fixed host work as long as there is no such line.
+- **What it needs:** nothing for SQLite and for databases in Docker or Podman. For a server elsewhere, `psql` or `mariadb` (or `mysql`) has to be installed.
+- **Keys:** arrows to move, Enter for the whole row, `s` sorts, `/` searches in all columns, `d` shows the structure, `y` copies, `:` asks in SQL, Esc goes back.
+- **Read only:** Noctra accepts one reading question at a time, for servers without a `;` even inside of a text, and tells the database to refuse changes. That protects from mistakes. Functions of the database with other effects still run, so for important data use an account that can only read.
+- **Limits:** A question ends after 15 seconds. The password goes through the environment, never into a command line. Noctra does not send a password from your shell or keyring to an address that only stands in `.env`. SQLite can put its helper files `-wal` and `-shm` next to a database.
 
 ## Servers and containers
 

@@ -169,6 +169,11 @@ _noctra_complete() {
       esac
       (( CURRENT == 3 )) && items=(set show remove import export file copy list run clear)
       ;;
+    db)
+      [[ $words[CURRENT-1] == --on || CURRENT -eq 3 ]] && items=(*.(db|sqlite|sqlite3)(N.))
+      (( CURRENT == 3 )) && items+=(list tables show query)
+      (( CURRENT > 3 )) && [[ $words[CURRENT-1] != --on ]] && items=(--on --csv --json --limit)
+      ;;
     new) (( CURRENT == 3 )) && items=(${(f)"$(noctra _templates)"}) ;;
     sync)
       case $words[3] in

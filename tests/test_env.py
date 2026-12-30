@@ -251,6 +251,87 @@ class Files(Base):
                 self.project.save(big)
             self.assertEqual(self.entries(), [])
 
+    def test_a_mark_of_another_folder(self):
+        self.project.save({"A": "1"})
+        mark = self.root / ".git" / "noctra-project"
+        mine = mark.read_text()
+        self.project.mark.unlink()
+        with open(os.devnull) as nothing, mock.patch.object(env.sys, "stdin", nothing):
+            mark.write_text("f" * 16 + "\n")
+            self.assertRaises(env.AgentError, self.project.check().load)
+            mark.write_text(mine)
+            self.assertEqual(self.project.check().load(), {"A": "1"})
+        # An entry of 1.25.0 has no mark at its end.
+        entry = self.store / self.project.key
+        entry.write_text(".".join(entry.read_text().split(".")[:2]))
+        self.assertEqual(self.project.check().load(), {"A": "1"})
+
+    def test_an_interrupted_cleaning_leaves_no_old_secrets(self):
+        big, drop = {"BIG": os.urandom(6000).hex()}, env.Keyring.drop
+        for new in ({"A": "1"}, {}):
+            for stop_at in (1, 2, 3):
+                self.project.save(big)
+                calls = []
+
+                def stopped(ring, name):
+                    calls.append(name)
+                    if len(calls) == stop_at:
+                        raise KeyboardInterrupt
+                    drop(ring, name)
+                with mock.patch.object(env.Keyring, "drop", stopped), self.assertRaises(KeyboardInterrupt):
+                    self.project.save(new)
+                if new:
+                    self.assertEqual((self.project.load(), len(self.entries())), (new, 1))
+                self.project.save({})
+                self.assertEqual(self.entries(), [])
+
+    def test_a_stop_right_after_the_new_entry_leaves_no_old_secrets(self):
+        put = env.Keyring.put
+        for new in ({"A": "1"}, {"BIG": os.urandom(6000).hex()}):
+            self.project.save({"BIG": os.urandom(6000).hex()})
+
+            def stopped(ring, name, text):
+                put(ring, name, text)
+                if name == self.project.key:
+                    raise KeyboardInterrupt
+            with mock.patch.object(env.Keyring, "put", stopped), self.assertRaises(KeyboardInterrupt):
+                self.project.save(new)
+            self.assertEqual(self.project.load(), new)
+            self.assertEqual(len(self.entries()), 1 + len(self.project.pieces(self.project.keyring().get(self.project.key))))
+
+            # And right before it: the old entry stays, the new pieces go.
+            def early(ring, name, text):
+                if name == self.project.key:
+                    raise KeyboardInterrupt
+                put(ring, name, text)
+            with mock.patch.object(env.Keyring, "put", early), self.assertRaises(KeyboardInterrupt):
+                self.project.save({"NEXT": os.urandom(6000).hex()})
+            self.assertEqual(self.project.load(), new)
+            self.assertEqual(len(self.entries()), 1 + len(self.project.pieces(self.project.keyring().get(self.project.key))))
+
+    def test_entries_can_be_read_by_1_25_0(self):
+        for new in ({"A": "1"}, {"BIG": os.urandom(6000).hex()}):
+            self.project.save(new)
+            head = self.project.keyring().get(self.project.key)
+            kind, _, rest = head.partition(".")
+            name, _, count = rest.partition(".")
+            if kind == "2":
+                self.assertRegex(count, "^[0-9]{1,3}$")
+                data = "".join(self.project.keyring().get(f"{self.project.key}-{name}-{i}") for i in range(int(count)))
+            else:
+                data = head[2:]
+            self.assertEqual(json.loads(env.zlib.decompress(env.base64.urlsafe_b64decode(data))), new)
+
+    def test_only_pieces_that_were_tried_are_removed(self):
+        with mock.patch.object(env.Keyring, "put", side_effect=env.AgentError("no")), mock.patch.object(env.Keyring, "drop") as drop:
+            self.assertRaises(env.AgentError, self.project.save, {"BIG": os.urandom(20000).hex()})
+        self.assertEqual(drop.call_count, 1)
+
+    def test_the_lock_can_be_taken_twice(self):
+        with env.Lock(), env.Lock():
+            pass
+        self.assertEqual(env.Lock.depth, 0)
+
     def test_a_long_file_is_read_fast(self):
         started = time.process_time()
         self.assertEqual(len(env.parse("x\n" * 200_000)[1]), 200_000)
