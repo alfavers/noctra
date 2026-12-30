@@ -54,6 +54,9 @@ vim.pack.add({
   "https://github.com/mason-org/mason-lspconfig.nvim",
   "https://github.com/nvim-treesitter/nvim-treesitter",
 }, { confirm = false })
+-- Installed now, but loaded only when they are used.
+local debugging = require("noctra.debug")
+vim.pack.add(debugging.plugins, { confirm = false, load = function() end })
 
 local function setup(name, opts) require("mini." .. name).setup(opts or {}) end
 setup("icons")
@@ -82,7 +85,8 @@ clue.setup({
   },
   clues = {
     { mode = "n", keys = "<Leader>f", desc = "+find" }, { mode = "n", keys = "<Leader>g", desc = "+git" },
-    { mode = "n", keys = "<Leader>c", desc = "+code" },
+    { mode = "n", keys = "<Leader>c", desc = "+code" }, { mode = "n", keys = "<Leader>d", desc = "+debug" },
+    { mode = "n", keys = "<Leader>t", desc = "+test" },
     clue.gen_clues.g(), clue.gen_clues.z(), clue.gen_clues.windows(), clue.gen_clues.square_brackets(),
   },
   window = { delay = 250, config = { width = "auto" } },
@@ -180,7 +184,13 @@ add("helm", { "helm_ls" })
 -- editors, a project has to be trusted first. The answer is kept, :NoctraTrust changes it.
 local trust_file = vim.fn.stdpath("state") .. "/trust.json"
 local function trust_list()
-  local ok, list = pcall(function() return vim.json.decode(table.concat(vim.fn.readfile(trust_file), "\n")) end)
+  -- Without vim.fn, because tests ask from places where that is not allowed.
+  local ok, list = pcall(function()
+    local file = assert(io.open(trust_file))
+    local text = file:read("*a")
+    file:close()
+    return vim.json.decode(text)
+  end)
   return ok and type(list) == "table" and list or {}
 end
 local function trust_set(root, value)
@@ -189,7 +199,8 @@ local function trust_set(root, value)
   vim.fn.mkdir(vim.fn.fnamemodify(trust_file, ":h"), "p")
   vim.fn.writefile({ vim.json.encode(list) }, trust_file)
 end
-local function project(buf) return vim.uv.fs_realpath(vim.fs.root(buf, ".git") or vim.fs.dirname(vim.api.nvim_buf_get_name(buf))) or "" end
+local function project_of(path) return vim.uv.fs_realpath(vim.fs.root(path, ".git") or vim.fs.dirname(path)) or "" end
+local function project(buf) return project_of(vim.api.nvim_buf_get_name(buf)) end
 local function inside(path, folder) return path == folder or vim.startswith(path, (folder:gsub("/$", "")) .. "/") end
 local asking, waiting, later = {}, {}, {}
 local function when_trusted(root, run)
@@ -227,6 +238,8 @@ for _, name in ipairs(vim.list_extend({ "ts_ls", "eslint", "basedpyright", "rust
   vim.lsp.config(name, { root_dir = function(buf, done)
     local base = project(buf)
     local function start(root)
+      -- rust_analyzer asks cargo first and answers at a moment when the editor allows only little.
+      if vim.in_fast_event() then return vim.schedule(function() start(root) end) end
       local real = root and vim.uv.fs_realpath(root)
       -- Some servers fall back to the current folder, which may be another project.
       if not real or not inside(base, real) and not inside(real, base) then
@@ -241,7 +254,12 @@ for _, name in ipairs(vim.list_extend({ "ts_ls", "eslint", "basedpyright", "rust
     end
     -- Looking for a framework only reads files, and without one there is no reason to ask.
     if framework then return lookup(buf, start) end
-    when_trusted(base, function() lookup(buf, start) end)
+    -- Their tools also read settings from folders above, and looking for the root can already start them.
+    when_trusted(base, function()
+      local top = debugging.highest(vim.api.nvim_buf_get_name(buf), vim.bo[buf].filetype)
+      if not top or inside(top, base) then return lookup(buf, start) end
+      when_trusted(top, function() lookup(buf, start) end)
+    end)
   end })
 end
 -- These need no trust, because they never take their program from the project as the default configuration would.
@@ -402,6 +420,7 @@ map("<Leader>cd", vim.diagnostic.open_float, "Diagnostic")
 map("<Leader>gh", function() MiniGit.show_at_cursor() end, "History")
 vim.keymap.set("n", "<Leader>/", "gcc", { remap = true, desc = "Comment" })
 vim.keymap.set("x", "<Leader>/", "gc", { remap = true, desc = "Comment" })
+debugging.setup({ map = map, project_of = project_of, inside = inside, when_trusted = when_trusted, trusted = function(root) return trust_list()[root] end })
 map("<Leader>x", function() MiniBufremove.delete() end, "Close buffer")
 map("<Leader>?", "<cmd>Pick keymaps<cr>", "All keys")
 

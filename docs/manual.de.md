@@ -73,6 +73,13 @@ Die Leertaste öffnet nach kurzer Zeit eine Übersicht aller Befehle.
 | Leertaste, `c` `a` / `c` `r` / `c` `f` | Aktion / Umbenennen / Formatieren |
 | Leertaste, `c` `d` / `g` `l` | Meldung an dieser Stelle / Commits |
 | Leertaste, `g` `g` / `g` `d` / `g` `h` | Lazygit / Änderungen einblenden / Verlauf der Stelle |
+| Leertaste, `t` `t` / `t` `f` / `t` `a` | Test an dieser Stelle / alle der Datei / alle des Projekts |
+| Leertaste, `t` `l` / `t` `o` / `t` `s` | letzten Test wiederholen / Ausgabe / Übersicht |
+| F9 oder Leertaste, `d` `b` | Haltepunkt setzen und entfernen, mit Bedingung `d` `B` |
+| F5 oder Leertaste, `d` `c` | Programm mit Fehlersuche starten, danach weiterlaufen |
+| Leertaste, `t` `d` | Test an dieser Stelle mit Fehlersuche starten |
+| Leertaste, `d` `n` / `d` `i` / `d` `o` | nächste Zeile / in die Funktion / aus ihr heraus |
+| Leertaste, `d` `v` / `d` `u` / `d` `x` | Wert unter dem Cursor / Ansicht auf und zu / beenden |
 | Leertaste, `/` / `x` / `?` | Zeile auskommentieren / Puffer schließen / alle Tasten durchsuchen |
 | Leertaste, `w` / `q` | speichern / schließen |
 | Strg+H / J / K / L | Fenster wechseln |
@@ -83,6 +90,13 @@ Eigene Einstellungen gehören nach `~/.config/noctra/nvim.lua`, zum Beispiel `vi
 Sprachserver installieren sich beim ersten Start im Hintergrund. `:Mason` zeigt den Stand.
 Server für TypeScript, Python, Rust, Go, Java und Dart können Code aus dem Projekt ausführen. Deshalb fragt der Editor beim ersten
 Öffnen, ob du dem Projekt vertraust. `:NoctraTrust` ändert die Antwort auf ja, `:NoctraTrust!` auf nein.
+
+### Tests und Fehlersuche
+
+Das geht für JavaScript und TypeScript (Vitest, Jest), Python (pytest, unittest), Go und Rust. ✓ und ✗ stehen neben dem Test, die Meldung in der Zeile
+mit dem Fehler. Beim Anhalten zeigt die Ansicht Variablen, Aufrufe, Haltepunkte und die Ausgabe. Das Programm zur Fehlersuche lädt Noctra beim ersten Mal
+herunter. Tests und Programme laufen nur in Projekten, denen du vertraust.
+F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal und Ptyxis schaltet F11 stattdessen das Vollbild um.
 
 ## Befehle
 

@@ -73,6 +73,13 @@ The space bar opens an overview of all commands after a short wait.
 | Space, `c` `a` / `c` `r` / `c` `f` | action / rename / format |
 | Space, `c` `d` / `g` `l` | message at this place / commits |
 | Space, `g` `g` / `g` `d` / `g` `h` | Lazygit / show changes / history of this place |
+| Space, `t` `t` / `t` `f` / `t` `a` | test at this place / all of the file / all of the project |
+| Space, `t` `l` / `t` `o` / `t` `s` | repeat the last test / output / overview |
+| F9 or Space, `d` `b` | set and remove a breakpoint, with a condition `d` `B` |
+| F5 or Space, `d` `c` | start the program in the debugger, then continue |
+| Space, `t` `d` | start the test at this place in the debugger |
+| Space, `d` `n` / `d` `i` / `d` `o` | next line / into the function / out of it |
+| Space, `d` `v` / `d` `u` / `d` `x` | value under the cursor / view on and off / stop |
 | Space, `/` / `x` / `?` | comment the line / close the buffer / search all keys |
 | Space, `w` / `q` | save / close |
 | Ctrl+H / J / K / L | switch between windows |
@@ -83,6 +90,13 @@ Your own settings belong in `~/.config/noctra/nvim.lua`, for example `vim.g.form
 Language servers install themselves in the background on first start. `:Mason` shows the progress.
 Servers for TypeScript, Python, Rust, Go, Java and Dart can run code from the project. That is why the editor asks on first
 opening whether you trust the project. `:NoctraTrust` changes the answer to yes, `:NoctraTrust!` to no.
+
+### Tests and debugging
+
+This works for JavaScript and TypeScript (Vitest, Jest), Python (pytest, unittest), Go and Rust. ✓ and ✗ appear next to the test, the message in the line
+with the error. When the program stops, the view shows variables, calls, breakpoints and the output. Noctra downloads the debugger the first time.
+Tests and programs run only in projects you trust.
+F10 and F11 work as well: next line and into the function. In GNOME Terminal and Ptyxis, F11 switches to full screen instead.
 
 ## Commands
 

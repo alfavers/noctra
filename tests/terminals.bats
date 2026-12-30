@@ -263,4 +263,11 @@ linux_state() {
   done
   noctra uninstall --yes
   [ ! -e "$CONF/foot/foot.ini" ]
+  for line in 'spawn-terminal=Control+Shift+i:0' 'spawn-terminal=Shift+Control+I:0' 'clipboard-paste=Control+Shift+Insert:1' '#x=Control+Shift+i:1'; do
+    mkdir -p "$CONF/foot"
+    printf '[key-bindings]\n%s\n' "${line%:*}" >"$CONF/foot/foot.ini"
+    install_config
+    [ "$(grep -c 5790 "$THEME/foot.ini")" = "${line##*:}" ]
+    ! command -v foot >/dev/null || foot --check-config -c "$CONF/foot/foot.ini"
+  done
 }

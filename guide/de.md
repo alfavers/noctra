@@ -41,6 +41,7 @@ Projekte findet Noctra in `~/Projects` und ähnlichen Ordnern.
 - Leertaste Leertaste: Datei suchen, Leertaste `f` `g`: Text suchen
 - Leertaste `e`: Dateibaum, Leertaste `/`: Zeile auskommentieren
 - `gd`: zur Definition, `K`: Dokumentation, Leertaste `c` `r`: umbenennen
+- Leertaste `t` `t`: Test an dieser Stelle, F9: Haltepunkt, F5: Fehlersuche starten
 - **Strg+\\**: Terminal auf und zu
 - Leertaste `?`: alle Tasten durchsuchen
 - Leertaste `w`: speichern, Leertaste `q`: schließen

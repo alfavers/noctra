@@ -41,6 +41,7 @@ Noctra finds projects in `~/Projects` and similar folders.
 - Space Space: find a file, Space `f` `g`: find text
 - Space `e`: file tree, Space `/`: comment the line
 - `gd`: go to definition, `K`: documentation, Space `c` `r`: rename
+- Space `t` `t`: test at this place, F9: breakpoint, F5: start debugging
 - **Ctrl+\\**: terminal on and off
 - Space `?`: search all keys
 - Space `w`: save, Space `q`: close

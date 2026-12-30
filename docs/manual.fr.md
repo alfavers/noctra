@@ -73,6 +73,13 @@ La barre d’espace ouvre après un instant un aperçu de toutes les commandes.
 | Espace, `c` `a` / `c` `r` / `c` `f` | action / renommer / mettre en forme |
 | Espace, `c` `d` / `g` `l` | message à cet endroit / commits |
 | Espace, `g` `g` / `g` `d` / `g` `h` | Lazygit / afficher les modifications / historique de l’endroit |
+| Espace, `t` `t` / `t` `f` / `t` `a` | test à cet endroit / tous ceux du fichier / tous ceux du projet |
+| Espace, `t` `l` / `t` `o` / `t` `s` | répéter le dernier test / sortie / aperçu |
+| F9 ou Espace, `d` `b` | poser et retirer un point d’arrêt, avec condition `d` `B` |
+| F5 ou Espace, `d` `c` | lancer le programme dans le débogueur, puis continuer |
+| Espace, `t` `d` | lancer le test à cet endroit dans le débogueur |
+| Espace, `d` `n` / `d` `i` / `d` `o` | ligne suivante / entrer dans la fonction / en sortir |
+| Espace, `d` `v` / `d` `u` / `d` `x` | valeur sous le curseur / vue ouverte ou fermée / arrêter |
 | Espace, `/` / `x` / `?` | commenter la ligne / fermer le tampon / chercher dans toutes les touches |
 | Espace, `w` / `q` | enregistrer / fermer |
 | Ctrl+H / J / K / L | changer de fenêtre |
@@ -83,6 +90,13 @@ Vos propres réglages vont dans `~/.config/noctra/nvim.lua`, par exemple `vim.g.
 Les serveurs de langage s’installent en arrière-plan au premier démarrage. `:Mason` montre l’avancement.
 Ceux de TypeScript, Python, Rust, Go, Java et Dart peuvent exécuter du code du projet. L’éditeur demande donc à la première
 ouverture si vous faites confiance au projet. `:NoctraTrust` change la réponse en oui, `:NoctraTrust!` en non.
+
+### Tests et débogage
+
+Cela fonctionne pour JavaScript et TypeScript (Vitest, Jest), Python (pytest, unittest), Go et Rust. ✓ et ✗ s’affichent à côté du test, le message sur la
+ligne de l’erreur. À l’arrêt, la vue montre les variables, les appels, les points d’arrêt et la sortie. Noctra télécharge le débogueur la première fois.
+Les tests et les programmes ne s’exécutent que dans les projets auxquels vous faites confiance.
+F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans GNOME Terminal et Ptyxis, F11 passe en plein écran.
 
 ## Commandes
 

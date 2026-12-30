@@ -41,6 +41,7 @@ Noctra trouve les projets dans `~/Projects` et les dossiers semblables.
 - Espace Espace : chercher un fichier, Espace `f` `g` : chercher du texte
 - Espace `e` : arborescence, Espace `/` : commenter la ligne
 - `gd` : aller à la définition, `K` : documentation, Espace `c` `r` : renommer
+- Espace `t` `t` : test à cet endroit, F9 : point d’arrêt, F5 : déboguer
 - **Ctrl+\\** : terminal ouvert ou fermé
 - Espace `?` : chercher dans toutes les touches
 - Espace `w` : enregistrer, Espace `q` : fermer

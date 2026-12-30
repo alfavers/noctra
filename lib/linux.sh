@@ -35,7 +35,7 @@ _foot_theme() { # colour section, cursor in that section (1) or in its own (0), 
     i=$((i + 1))
   done
   # Foot reports an error if a key is used twice.
-  ! grep -qi '^[^#]*control+shift+i' "$(_foot_conf)" 2>/dev/null || return 0
+  ! grep -Eqi '^[^#]*(control\+shift|shift\+control)\+i([[:space:]]|$)' "$(_foot_conf)" 2>/dev/null || return 0
   printf '\n[text-bindings]\n\\x1b[5790;90~=Control+Shift+i\n'
 }
 

@@ -73,6 +73,13 @@ La barra espaciadora abre tras un momento un resumen de todos los comandos.
 | Espacio, `c` `a` / `c` `r` / `c` `f` | acción / renombrar / dar formato |
 | Espacio, `c` `d` / `g` `l` | mensaje en este punto / commits |
 | Espacio, `g` `g` / `g` `d` / `g` `h` | Lazygit / mostrar cambios / historial de este punto |
+| Espacio, `t` `t` / `t` `f` / `t` `a` | prueba en este punto / todas las del archivo / todas las del proyecto |
+| Espacio, `t` `l` / `t` `o` / `t` `s` | repetir la última prueba / salida / resumen |
+| F9 o Espacio, `d` `b` | poner y quitar un punto de interrupción, con condición `d` `B` |
+| F5 o Espacio, `d` `c` | iniciar el programa en el depurador, después continuar |
+| Espacio, `t` `d` | iniciar la prueba de este punto en el depurador |
+| Espacio, `d` `n` / `d` `i` / `d` `o` | línea siguiente / entrar en la función / salir de ella |
+| Espacio, `d` `v` / `d` `u` / `d` `x` | valor bajo el cursor / abrir y cerrar la vista / terminar |
 | Espacio, `/` / `x` / `?` | comentar la línea / cerrar el búfer / buscar entre todas las teclas |
 | Espacio, `w` / `q` | guardar / cerrar |
 | Ctrl+H / J / K / L | cambiar de ventana |
@@ -83,6 +90,13 @@ Tus propios ajustes van en `~/.config/noctra/nvim.lua`, por ejemplo `vim.g.forma
 Los servidores de lenguaje se instalan en segundo plano en el primer inicio. `:Mason` muestra el progreso.
 Los de TypeScript, Python, Rust, Go, Java y Dart pueden ejecutar código del proyecto. Por eso el editor pregunta la primera vez
 si confías en el proyecto. `:NoctraTrust` cambia la respuesta a sí, `:NoctraTrust!` a no.
+
+### Pruebas y depuración
+
+Funciona con JavaScript y TypeScript (Vitest, Jest), Python (pytest, unittest), Go y Rust. ✓ y ✗ aparecen junto a la prueba, el mensaje en la línea
+del error. Al detenerse, la vista muestra variables, llamadas, puntos de interrupción y la salida. Noctra descarga el depurador la primera vez.
+Las pruebas y los programas solo se ejecutan en proyectos en los que confías.
+También valen F10 y F11: línea siguiente y entrar en la función. En GNOME Terminal y Ptyxis, F11 activa en cambio la pantalla completa.
 
 ## Comandos
 

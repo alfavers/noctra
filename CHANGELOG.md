@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.16.0 – 30.12.2026
+
+- Neovim: einzelne Tests ausführen (Leertaste, `t`), mit ✓ und ✗ neben dem Test und der Meldung in der Zeile
+- Neovim: Fehlersuche mit Haltepunkten (F5, F9, F10, F11), auch für einzelne Tests
+- Für JavaScript, TypeScript, Python, Go und Rust. Tests und Fehlersuche laufen nur in vertrauten Projekten
+- Behoben: Der Sprachserver für Rust startete in Cargo-Projekten nicht
+
 ## 1.15.0 – 30.12.2026
 
 - Neu mit Theme, Schrift und Begrüßung: Foot, Konsole, Tilix, Terminator, Xfce Terminal und COSMIC Terminal
