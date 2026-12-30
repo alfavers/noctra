@@ -46,6 +46,8 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra gadgets` | jedes Gadget ein- oder ausschalten, `noctra gadgets city Hamburg`: Ort für das Wetter, `noctra gadgets quality high` oder `eco`: fein oder sparsam |
 | `noctra focus 25` | Fokus-Timer |
 | `noctra todo Text` | Aufgabe notieren |
+| `noctra agenda` | deine Termine, `noctra agenda add`: Kalenderdatei oder private Adresse eines Kalenders |
+| `noctra notify 30` | Benachrichtigung, wenn ein Befehl länger als 30 Sekunden gedauert hat und du woanders bist, `off` schaltet sie aus |
 | `noctra lang` | Sprache wechseln |
 | `noctra stack rust` | Programmiersprache hinzufügen |
 | `noctra commit` | Commit-Nachricht vorschlagen lassen |
@@ -67,7 +69,7 @@ Ausführlich steht alles im Handbuch: [Deutsch](docs/manual.de.md) · [English](
 
 ![Dashboard mit Katze, Wetter und Rechner](docs/images/dash.png)
 
-Uhr, Wetter, Prozessor, Arbeitsspeicher, Netzwerk, Akku, Fokus-Timer, Aufgaben, Musik, eigene Commits, Kalender und mehr. Kleine
+Uhr, Wetter, Prozessor, Arbeitsspeicher, Netzwerk, Akku, Fokus-Timer, Aufgaben, Termine, Musik, eigene Commits, Kalender und mehr. Kleine
 Werte stehen auch in tmux und unter der Begrüßung. Die Katze merkt, was los ist, und hinter ihr regnet oder schneit es wie bei dir.
 Alles lässt sich einzeln ausschalten, und du wählst zwischen feiner und sparsamer Darstellung. Das Wetter kommt von Open-Meteo.com, erst nachdem du einen Ort genannt hast.
 

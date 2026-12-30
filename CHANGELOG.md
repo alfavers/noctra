@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.22.0 – 30.12.2026
+
+- Benachrichtigung, wenn ein Befehl länger als 20 Sekunden gedauert hat und sein Fenster nicht im Blick ist, in jedem Terminal, in tmux und über SSH. `noctra notify 60` ändert die Zeit, `noctra notify off` schaltet sie aus. Genannt wird nur das Programm, nie Optionen oder Dateinamen
+- `noctra agenda`: Termine aus Kalenderdateien oder der privaten Adresse eines Kalenders, auch Serien, verschobene Termine und die Zeitzonen von Outlook. Im Dashboard, unter der Begrüßung und als Uhrzeit in tmux
+- Die Katze bewegt sich natürlich: Sie bremst, bleibt stehen, dreht sich um, setzt und legt sich in Schritten hin und streckt sich nach dem Schlafen. Sie setzt sich dort hin, wo sie gerade ist. Vorher sprang sie dafür immer an dieselbe Stelle links
+- Kurze Lastspitzen machen die Katze nicht mehr nervös
+
 ## 1.21.0 – 30.12.2026
 
 - `noctra dash` oder Strg+A, dann `i`: Live-Dashboard mit Uhr, Wetter, Prozessor, Arbeitsspeicher, Netzwerk, Grafikkarte, Akku, Speicherplatz, Musik, eigenen Commits, Kalender, fleißigen Programmen, Containern, Weltuhr und GitHub

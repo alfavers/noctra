@@ -5,7 +5,7 @@
 SYNC_KEY=$NOCTRA_CONFIG/sync.key
 SYNC_LIST=$NOCTRA_CONFIG/sync.list
 SYNC_DIR=$NOCTRA_STATE/sync
-SYNC_SETTINGS='lang theme theme_auto theme_light theme_dark name stacks motion gadgets gadgets_set gadgets_bar gadgets_welcome gadgets_quality weather_unit world_zones ai_provider ai_model_claude ai_model_openai ai_model_mistral ai_model_claude-code'
+SYNC_SETTINGS='lang theme theme_auto theme_light theme_dark name stacks motion gadgets gadgets_set gadgets_bar gadgets_welcome gadgets_quality notify notify_after weather_unit world_zones ai_provider ai_model_claude ai_model_openai ai_model_mistral ai_model_claude-code'
 
 _sync_git() {
   # A repository without working files: nothing of it is ever written into a folder.
@@ -139,8 +139,9 @@ _sync_known() { # folder path
     settings/theme) theme_available | in_list "$value" ;;
     settings/lang) i18n_available | in_list "$value" ;;
     settings/theme_light | settings/theme_dark) theme_available | in_list "$value" ;;
-    settings/motion | settings/theme_auto | settings/gadgets | settings/gadgets_bar | settings/gadgets_welcome) [ "$value" = on ] || [ "$value" = off ] ;;
+    settings/motion | settings/theme_auto | settings/gadgets | settings/gadgets_bar | settings/gadgets_welcome | settings/notify) [ "$value" = on ] || [ "$value" = off ] ;;
     settings/gadgets_set) matches "$value" '^[a-z,+-]*$' ;;
+    settings/notify_after) matches "$value" '^[1-9][0-9]{0,4}$' ;;
     settings/gadgets_quality) printf 'auto\nhigh\neco\n' | in_list "$value" ;;
     settings/weather_unit) [ "$value" = c ] || [ "$value" = f ] ;;
     settings/world_zones) matches "$value" '^[A-Za-z0-9_/,+-]*$' ;;

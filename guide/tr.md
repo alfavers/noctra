@@ -69,6 +69,7 @@ Ajanın okuduğu dosyalar seçtiğiniz sağlayıcıya gider. Gizli bilgi içeren
 - `noctra motion off` tüm animasyonları kapatır, `noctra motion on` yeniden açar.
 - `noctra dash` hava, bilgisayar ve kediyle panoyu açar. `noctra gadgets` her parçayı açar veya kapatır, `noctra gadgets city Ankara` şehri seçer.
 - `noctra focus 25` odak süresi tutar, `noctra todo Metin` görev kaydeder.
+- `noctra agenda add` takvimini ekler, `noctra agenda` gösterir. `noctra notify 30` uzun bir komut bitince haber verir.
 - `noctra stack` programlama dillerini kurar.
 - Kendi Zsh ayarlarınızın yeri: `~/.config/noctra/local.zsh`.
 - `noctra sync` ayarlarınızı şifreli olarak diğer bilgisayarlara taşır.

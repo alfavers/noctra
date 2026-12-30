@@ -1,23 +1,29 @@
 """Where the gadgets get their values from. Standard library only, Python 3.9+, Linux and macOS.
 
 Rules:
-- Nothing here needs root, and nothing leaves the computer except the two gadgets that say so: weather and github.
+- Nothing here needs root, and nothing leaves the computer except by the gadgets that say so: weather, github and
+  agenda with a calendar on the internet.
 - Everything a program or a server answers is untrusted text: clean() removes what could control the terminal.
 - A sensor that does not exist returns None, then its gadget is not shown.
 """
 import ctypes
 import datetime
+import hashlib
+import http.client
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 import unicodedata
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
+import agenda
 
 HOME = Path(__file__).resolve().parent.parent
 MAC = sys.platform == "darwin"
@@ -33,7 +39,7 @@ CACHE = _folder("XDG_CACHE_HOME", ".cache") / "gadgets"
 SETTINGS = CONFIG / "settings.conf"
 
 # Names in the order of the dashboard. The second value: on without a choice of the user.
-GADGETS = {"cat": True, "sky": True, "clock": True, "weather": True, "cpu": True, "memory": True, "network": True, "gpu": True, "battery": True,
+GADGETS = {"cat": True, "sky": True, "clock": True, "weather": True, "agenda": True, "cpu": True, "memory": True, "network": True, "gpu": True, "battery": True,
            "disk": True, "focus": True, "todo": True, "media": True, "git": True, "calendar": True, "top": True,
            "containers": True, "world": True, "github": False}
 
@@ -146,6 +152,9 @@ def _still_good(name, entry, now):
 
 
 def _key(name):
+    if name == "agenda":
+        # Without the addresses themselves: they open the calendar for everybody who knows them.
+        return hashlib.sha256(read(CALENDARS, "").encode()).hexdigest()
     return settings().get("weather_place", "") if name == "weather" else ""
 
 
@@ -560,8 +569,104 @@ def _github():
     return result
 
 
+# ── Appointments ─────────────────────────────────────────────────────
+CALENDARS = CONFIG / "calendars.txt"
+AHEAD = 14  # days
+BIGGEST = 5_000_000
+
+
+class _OnlySafe(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, request, file, code, message, headers, address):
+        if not address.lower().startswith("https://"):
+            raise OSError("the calendar leads to a connection without encryption")
+        return super().redirect_request(request, file, code, message, headers, address)
+
+
+def calendars():
+    """[id, address, name] of each calendar. The id is no secret, the address may be one."""
+    result = []
+    for line in read(CALENDARS, "").splitlines():
+        address, _, name = line.partition("\t")
+        if address.strip():
+            result.append([hashlib.sha256(address.encode()).hexdigest()[:12], address.strip(), clean(name, 40)])
+    return result
+
+
+def calendars_write(rows):
+    write(CALENDARS, "".join(f"{address}\t{name}\n" for _, address, name in rows))
+
+
+def calendar_read(address, end):
+    """The text of a calendar: a file, a folder with files or an address on the internet. Raises OSError."""
+    if not address.startswith("https://"):
+        path = Path(address)
+        files = sorted(path.glob("*.ics"))[:5000] if path.is_dir() else [path]
+        if not files or any(not file.is_file() for file in files) or sum(file.stat().st_size for file in files) > BIGGEST:
+            raise OSError("not readable")
+        return "\n".join(file.read_text("utf-8", "replace") for file in files)
+    # A server may send a letter every few seconds. The limit of a connection does not see that, so somebody else looks at the clock.
+    result = []
+    worker = threading.Thread(target=_download, args=(address, end, result), daemon=True)
+    worker.start()
+    worker.join(max(end - time.monotonic(), 0))
+    if not result:
+        raise OSError("no answer")
+    return result[0].decode("utf-8", "replace")
+
+
+def _download(address, end, result):
+    try:
+        opener = urllib.request.build_opener(_OnlySafe)
+        data = bytearray()
+        with opener.open(urllib.request.Request(address, headers={"User-Agent": "noctra"}), timeout=8) as answer:
+            while len(data) <= BIGGEST and time.monotonic() < end:
+                part = answer.read1(65536)
+                if not part:
+                    # A connection that broke off must not replace the appointments with half of them.
+                    if b"END:VCALENDAR" in data[-200:].upper():
+                        result.append(bytes(data))
+                    return
+                data += part
+    except (OSError, ValueError, http.client.HTTPException):
+        return
+
+
+def calendar_events(address, seconds=20):
+    """Appointments of one calendar, or None if it cannot be read."""
+    now, end = time.time(), time.monotonic() + seconds
+    try:
+        text = calendar_read(address, end)
+        if "BEGIN:VCALENDAR" not in text[:5000].upper():
+            return None
+        found = agenda.events(text, now - 86400, now + AHEAD * 86400, max(end - time.monotonic(), 1))
+    except (OSError, ValueError, RecursionError, http.client.HTTPException):
+        return None
+    return [[at, stop, day, clean(title, 100), clean(place, 100)] for at, stop, day, title, place in found[:300]]
+
+
+def _agenda():
+    """All calendars. One that cannot be reached keeps what it had, for up to three days."""
+    rows = calendars()[:10]
+    if not rows:
+        return None
+    old = load(CACHE / "agenda.json", {}).get("value")
+    old = old if isinstance(old, dict) else {}
+    end, now, result = time.monotonic() + LIMIT - 15, time.time(), {}
+    for place, address, name in rows:
+        left = end - time.monotonic()
+        found = calendar_events(address, min(left, 20)) if left > 2 else None
+        before = old.get(place)
+        if found is not None:
+            result[place] = {"time": now, "ok": True, "name": name, "events": found}
+        elif isinstance(before, dict) and now - _float(before.get("time")) < 3 * 86400:
+            result[place] = {**before, "ok": False, "name": name}
+        else:
+            result[place] = {"time": 0, "ok": False, "name": name, "events": []}
+    return result
+
+
 # Seconds between two calls, and the call.
-SLOW = {"weather": (1800, _weather), "git": (600, _git), "containers": (20, _containers), "github": (600, _github)}
+SLOW = {"agenda": (900, _agenda), "weather": (1800, _weather), "git": (600, _git), "containers": (20, _containers), "github": (600, _github)}
 
 
 # ── Focus timer and tasks ────────────────────────────────────────────

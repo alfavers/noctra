@@ -188,6 +188,7 @@ guide 󰋖
 theme 󰏘
 motion 󰑮
 gadgets 󰄛
+notify 󰂚
 lang 󰗊
 stack 󰏗
 keys 󰌌
@@ -209,6 +210,7 @@ hub_card() { # entry
     motion) printf '  %s\n\n  %s%s%s\n' "$(cmd_motion)" "$C_DIM" "$(t motion_card)" "$C_RESET" ;;
     dash) if gadgets_python; then FZF_PREVIEW_COLUMNS=${FZF_PREVIEW_COLUMNS:-60} _gadget card; else t gadgets_python; fi ;;
     gadgets) if gadgets_python; then _gadget items | cut -f2 | sed 's/^/  /'; else t gadgets_python; fi ;;
+    notify) printf '  %s\n\n  %s%s%s\n' "$(cmd_notify)" "$C_DIM" "$(t notify_card)" "$C_RESET" ;;
     keys) cmd_keys ;;
     run)
       if item=$(run_root); then
@@ -285,6 +287,7 @@ cmd_hub() {
     case $choice in
       theme) theme_pick ;;
       motion) cmd_motion toggle ;;
+      notify) cmd_notify toggle ;;
       dash | gadgets)
         # They have a screen of their own, so there is nothing to read afterwards.
         if gadgets_python; then

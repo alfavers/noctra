@@ -121,6 +121,8 @@ Funzionano anche F10 e F11: riga successiva ed entrata nella funzione. In GNOME 
 | `noctra gadgets` / `noctra gadgets city Roma` | attiva o disattiva i gadget / città per il meteo |
 | `noctra focus 25` / `noctra focus stop` | timer con una notifica alla fine |
 | `noctra todo Text` / `noctra todo done 1` | annota un’attività / segnala come fatta |
+| `noctra agenda` / `noctra agenda add` | gli appuntamenti delle prossime due settimane / aggiungere un calendario |
+| `noctra notify 30` / `noctra notify off` | notifica per i comandi oltre i 30 secondi / disattivarla |
 | `noctra lang` | cambia la lingua |
 | `noctra stack` / `noctra stack rust` | mostra e aggiungi linguaggi di programmazione |
 | `noctra keys` | scorciatoie |
@@ -222,10 +224,20 @@ Lì vive un gatto. Corre quando il processore ha molto da fare, balla con la mus
 - **Attivare e disattivare:** `noctra gadgets` li mostra tutti, nel pannello premi `e`. Direttamente: `noctra gadgets off cat media`, `noctra gadgets bar off` per tmux, `noctra gadgets welcome off` per il saluto e `noctra gadgets off` per tutto.
 - **Fine o economica:** `noctra gadgets quality high` disegna gatto e cielo con risoluzione doppia e più fluidità, `eco` con punti più grandi e meno calcolo. `auto` usa quella fine, e quella economica a batteria e via SSH. Nel pannello cambia il tasto `h`.
 - **Meteo:** solo dopo `noctra gadgets city Roma`. Open-Meteo.com riceve allora il nome per la ricerca e poi solo la posizione, arrotondata a circa un chilometro. `noctra gadgets city off` la cancella, `noctra gadgets unit f` mostra i gradi Fahrenheit. Dati: Open-Meteo.com, CC BY 4.0.
+- **Appuntamenti:** `noctra agenda add` chiede un file di calendario, una cartella con questi file o l’indirizzo privato di un calendario (iCal, `https://…`), come lo offrono Google, Outlook, iCloud e Nextcloud. Noctra lo legge ogni 15 minuti e non vi cambia mai nulla. L’indirizzo è come una password: resta in `~/.config/noctra/calendars.txt`, solo tu puoi leggere questo file e `noctra sync` lo esclude. tmux mostra solo l’ora del prossimo appuntamento, mai il titolo.
 - **GitHub:** all’inizio è disattivato. `noctra gadgets on github` mostra le pull request aperte tramite il tuo accesso `gh`.
 - **Orologio mondiale:** `noctra gadgets world America/New_York Asia/Tokyo`.
 - Tutti gli altri valori restano sul tuo computer. Alcuni non esistono ovunque: la musica solo su Linux, la temperatura del processore non su macOS.
 - I gadget richiedono `python3`. Con `noctra motion off` l’immagine resta ferma.
+
+## Notifiche
+
+Se un comando è durato più di 20 secondi e la sua finestra non è in vista, una notifica dice che è finito o non è riuscito. `noctra notify 60` cambia il tempo, `noctra notify off` la disattiva, `noctra notify test` ne invia una di prova.
+
+- Nomina solo il programma, per esempio `just test`, mai opzioni, nomi di file o ciò che segue.
+- Editor, `ssh`, `less` e altri programmi in cui lavori restano in silenzio, come tutto ciò che termini con Ctrl+C. Per aggiungerne: `NOCTRA_QUIET=(name)` in `~/.config/noctra/local.zsh`.
+- Via SSH la mostra il tuo terminale: kitty, Foot, iTerm2, Ghostty e WezTerm ne sono capaci.
+- Se un terminale non rivela se la sua finestra è davanti, la notifica arriva sempre. Su un Mac Noctra guarda allora quale programma è davanti.
 
 ## Terminali
 

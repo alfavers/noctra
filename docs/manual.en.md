@@ -121,6 +121,8 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra gadgets` / `noctra gadgets city Hamburg` | switch gadgets on or off / city for the weather |
 | `noctra focus 25` / `noctra focus stop` | focus timer with a notification at the end |
 | `noctra todo Text` / `noctra todo done 1` | write down a task / tick it off |
+| `noctra agenda` / `noctra agenda add` | the appointments of the next two weeks / add a calendar |
+| `noctra notify 30` / `noctra notify off` | notification for commands longer than 30 seconds / switch it off |
 | `noctra lang` | change the language |
 | `noctra stack` / `noctra stack rust` | show and add programming languages |
 | `noctra keys` | shortcuts |
@@ -222,10 +224,20 @@ A cat lives there. It runs when the processor has a lot to do, dances to music, 
 - **On and off:** `noctra gadgets` shows all of them to switch, in the dashboard press `e`. Directly: `noctra gadgets off cat media`, `noctra gadgets bar off` for tmux, `noctra gadgets welcome off` for the greeting and `noctra gadgets off` for everything.
 - **Fine or economical:** `noctra gadgets quality high` draws cat and sky with twice the resolution and more smoothly, `eco` with larger points and less computing time. `auto` takes fine, and economical on battery and over SSH. In the dashboard the key `h` switches.
 - **Weather:** only after `noctra gadgets city Hamburg`. Open-Meteo.com then receives the name for the search and afterwards only the position, rounded to about one kilometre. `noctra gadgets city off` deletes it, `noctra gadgets unit f` shows Fahrenheit. Weather data: Open-Meteo.com, CC BY 4.0.
+- **Appointments:** `noctra agenda add` asks for a calendar file, a folder with such files or the private address of a calendar (iCal, `https://…`), as Google, Outlook, iCloud and Nextcloud offer it. Noctra reads it every 15 minutes and never changes anything in it. The address is like a password: it stays in `~/.config/noctra/calendars.txt`, only you can read this file, and `noctra sync` leaves it out. tmux shows only the time of the next appointment, never its title.
 - **GitHub:** is off at first. `noctra gadgets on github` shows open pull requests through your signed-in `gh`.
 - **World clock:** `noctra gadgets world America/New_York Asia/Tokyo`.
 - All other values stay on your computer. Some do not exist everywhere: music only on Linux, the temperature of the processor not on macOS.
 - The gadgets need `python3`. With `noctra motion off` the picture stands still.
+
+## Notifications
+
+When a command took longer than 20 seconds and its window is not in sight, a notification tells you that it is done or has failed. `noctra notify 60` changes the time, `noctra notify off` switches it off, `noctra notify test` sends one.
+
+- It names the program only, for example `just test`, never options, file names or anything after them.
+- Editors, `ssh`, `less` and other programs you work in stay silent, as does everything you end with Ctrl+C. More of them: `NOCTRA_QUIET=(name)` in `~/.config/noctra/local.zsh`.
+- Over SSH, your own terminal shows it: kitty, Foot, iTerm2, Ghostty and WezTerm can do that.
+- A terminal that does not reveal whether its window is in front always gets the notification. On a Mac, Noctra then looks which program is in front.
 
 ## Terminals
 

@@ -20,6 +20,8 @@ import threading
 import time
 import tty
 import unicodedata
+import urllib.parse
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import scene
@@ -268,7 +270,7 @@ def fine_wanted(battery=None):
 # ── Data ─────────────────────────────────────────────────────────────
 class Data:
     """The values of all gadgets. In the dashboard every source has a thread of its own, so a slow one holds up nobody."""
-    EVERY = {"rates": 1, "memory": 2, "temperature": 3, "gpu": 2, "battery": 10, "disk": 30, "media": 2, "top": 2, "weather": 30,
+    EVERY = {"rates": 1, "memory": 2, "temperature": 3, "gpu": 2, "battery": 10, "disk": 30, "media": 2, "top": 2, "weather": 30, "agenda": 20,
              "git": 30, "containers": 5, "github": 60}
 
     def __init__(self, stored=True):
@@ -288,7 +290,7 @@ class Data:
 
     def needed(self, name):
         users = {"rates": ("cpu", "network", "cat"), "temperature": ("cpu",), "battery": ("battery", "cat"), "media": ("media", "cat"),
-                 "weather": ("weather",) if sensors._place(CONF) else ()}.get(name, (name,))
+                 "weather": ("weather",) if sensors._place(CONF) else (), "agenda": ("agenda",) if sensors.CALENDARS.exists() else ()}.get(name, (name,))
         return any(user in self.on for user in users)
 
     def once(self, names, wait=False):
@@ -313,6 +315,51 @@ class Data:
         return self.value.get(name)
 
 
+# ── Appointments ─────────────────────────────────────────────────────
+def appointments(data, days=7):
+    """[start, end, whole day?, title, place, number of the calendar], what is over is left out."""
+    now = time.time()
+    last = datetime.datetime.combine(datetime.date.today() + datetime.timedelta(days), datetime.time()).timestamp()
+    found = [[*event, i] for i, part in enumerate((data.get("agenda") or {}).values()) for event in part["events"]]
+    return sorted((event for event in found if (event[1] > now or event[0] >= now) and event[0] < last), key=lambda e: (e[0], not e[2], e[3]))
+
+
+def day_name(day):
+    ahead = (day - datetime.date.today()).days
+    return t("ag_today") if ahead <= 0 else t("ag_tomorrow") if ahead == 1 else t("ag_day", weekdays()[day.weekday()], day.day, months()[day.month - 1])
+
+
+def agenda_lines(events, w, places=False):
+    """Appointments below the name of their day. One that lasts several days is below the first of them that is not over."""
+    lines, before, now = [], None, time.time()
+    for start, end, whole, title, place, number in events:
+        day = max(datetime.date.fromtimestamp(start), datetime.date.today())
+        if day != before:
+            lines.append(ink("fg", day_name(day), True))
+            before = day
+        tone = ("blue", "pink", "green", "orange", "cyan", "purple", "yellow", "red")[number % 8]
+        when = t("ag_whole") if whole else time.strftime("%H:%M", time.localtime(start))
+        running = not whole and start <= now
+        soon = "" if whole else ink("green", t("ag_until", time.strftime("%H:%M", time.localtime(end)))) if running else \
+            ink("orange", t("ag_in", minutes(start - now))) if start - now < 3600 else ""
+        left = ink(tone, "▎") + pad(ink("green" if running else "fg_dim", when), max(5, width(t("ag_whole")))) + " "
+        room = w - width(left) - (width(soon) + 1 if soon else 0)
+        lines.append(between(left + ink("fg", cut(title or "–", room)), soon, w))
+        if places and place:
+            lines.append(" " * width(left) + ink("muted", cut(place, w - width(left))))
+    return lines
+
+
+def minutes(seconds):
+    return max(1, int(seconds / 60 + 0.99))
+
+
+def next_one(data, within):
+    """The next appointment with a time, not one that has been running for long."""
+    now = time.time()
+    return next((e for e in appointments(data, 2) if not e[2] and now - 300 < e[0] < now + within), None)
+
+
 # ── One line: bar of tmux and greeting ───────────────────────────────
 def short(name, data):
     """[icon, colour of the icon, text, colour of the text] or None. Nothing to say means nothing to show."""
@@ -328,6 +375,13 @@ def short(name, data):
             return None
         text, icon, _ = sky(w["code"], w["day"])
         return [icon, "yellow" if w["day"] else "blue", f"{degrees(w['temperature'], False)}", "fg"]
+    if name == "agenda":
+        # Only the time: a title does not belong on a screen that others see.
+        event = next_one(data, 3600)
+        if not event:
+            return None
+        left = event[0] - time.time()
+        return ["󰃰", "red" if left < 300 else "orange", time.strftime("%H:%M", time.localtime(event[0])) + (f" · {t('ag_in', minutes(left))}" if left > 0 else ""), "fg"]
     if name == "cpu" and rates.cpu is not None:
         return ["󰻠", "blue", f"{round(rates.cpu * 100)}%", level(rates.cpu) if rates.cpu >= 0.6 else "fg_dim"]
     if name == "memory" and data.get("memory"):
@@ -360,6 +414,10 @@ def long(name, data):
         w = data.get("weather")
         text, icon, _ = sky(w["code"], w["day"])
         return [icon, "yellow" if w["day"] else "blue", f"{degrees(w['temperature'])} {text}", "fg_dim"]
+    if name == "agenda":
+        count = sum(event[0] < datetime.datetime.combine(datetime.date.today() + datetime.timedelta(1), datetime.time()).timestamp()
+                    for event in appointments(data, 1))
+        return ["󰃰", "orange", t("ag_count", count), "fg_dim"] if count else None
     if name == "disk" and data.get("disk"):
         return ["󰋊", "cyan", t("g_free", size(data.get("disk")[0][3])), "fg_dim"]
     if name == "git" and data.get("git"):
@@ -372,8 +430,8 @@ def long(name, data):
     return short(name, data)
 
 
-BAR = ("cat", "focus", "weather", "cpu", "memory", "battery", "github", "todo", "network", "gpu", "disk", "media")
-WELCOME = ("cat", "weather", "cpu", "memory", "battery", "disk", "todo", "git", "github", "containers")
+BAR = ("cat", "focus", "agenda", "weather", "cpu", "memory", "battery", "github", "todo", "network", "gpu", "disk", "media")
+WELCOME = ("cat", "weather", "agenda", "cpu", "memory", "battery", "disk", "todo", "git", "github", "containers")
 SOURCES = {"cat": ("rates", "battery", "media"), "cpu": ("rates",), "network": ("rates",)}
 
 
@@ -468,6 +526,17 @@ def card_weather(d, w):
             row = ""
         row += ("  " if row else "") + day
     return [*lines, row, ink("muted", cut(f"{now['place']} · Open-Meteo.com", w))]
+
+
+def card_agenda(d, w):
+    if not sensors.CALENDARS.exists():
+        return None
+    data = d.get("agenda")
+    if data is None:
+        return [ink("fg_dim", t("g_wait"))]
+    lines = agenda_lines(appointments(d), w)
+    lines = lines[:9] + [ink("muted", "…")] if len(lines) > 10 else lines or [ink("fg_dim", part) for part in wrap(t("ag_none"), w)]
+    return lines + [ink("yellow", cut(t("ag_failed", part["name"]), w)) for part in data.values() if not part["ok"]]
 
 
 def card_cpu(d, w):
@@ -639,10 +708,10 @@ def wrap(text, w):
     return [cut(part, w) for part in lines]
 
 
-CARDS = {"clock": card_clock, "weather": card_weather, "cpu": card_cpu, "memory": card_memory, "network": card_network, "gpu": card_gpu,
+CARDS = {"clock": card_clock, "weather": card_weather, "agenda": card_agenda, "cpu": card_cpu, "memory": card_memory, "network": card_network, "gpu": card_gpu,
          "battery": card_battery, "disk": card_disk, "focus": card_focus, "todo": card_todo, "media": card_media, "git": card_git,
          "calendar": card_calendar, "top": card_top, "containers": card_containers, "world": card_world, "github": card_github}
-SIGN = {"cat": "󰄛", "sky": "󰖘", "clock": "󰥔", "weather": "󰖕", "cpu": "󰻠", "memory": "󰍛", "network": "󰛳", "gpu": "󰢮", "battery": "󰁹", "disk": "󰋊",
+SIGN = {"cat": "󰄛", "sky": "󰖘", "clock": "󰥔", "weather": "󰖕", "agenda": "󰃰", "cpu": "󰻠", "memory": "󰍛", "network": "󰛳", "gpu": "󰢮", "battery": "󰁹", "disk": "󰋊",
         "focus": "󰔛", "todo": "󰄱", "media": "󰎈", "git": "󰊢", "calendar": "󰃭", "top": "󰓅", "containers": "󰡨", "world": "󰇧", "github": "󰊤"}
 
 
@@ -659,6 +728,7 @@ class Landscape:
     def __init__(self, data):
         self.data, self.happy_until, self.before = data, 0, None
         self.finest = None
+        self.cat, self.moves = None, False
 
     def cheer(self):
         self.happy_until = time.time() + 4
@@ -683,9 +753,19 @@ class Landscape:
         picture, weather = None, d.get("weather")
         if "sky" in d.on:
             picture = sky(weather["code"])[2] if weather and "weather" in d.on else "season"
-        moment = time.monotonic() if not (THEME / "still").exists() else 2.0
+        still = (THEME / "still").exists()
+        moment = 2.0 if still else time.monotonic()
+        if cat:
+            # With animations off, or at the first look, it simply is where it belongs.
+            if self.cat is None or still:
+                self.cat = scene.Cat(cat, w)
+                if not still and self.moves:
+                    low, high = self.cat.edges()
+                    self.cat.place = self.cat.random.uniform(low, max(high - 11, low))
+            self.cat.step(moment, cat, w)
+            cat = self.cat.mood
         view = scene.Scene(PALETTE, w, h, 'kind = "light"' in sensors.read(THEME / "palette.lua", ""), self.fine())
-        rows = view.draw(moment, picture, cat, d.rates.cpu or 0, now.hour + now.minute / 60, season(now))
+        rows = view.draw(moment, picture, self.cat if cat else None, d.rates.cpu or 0, now.hour + now.minute / 60, season(now))
         return rows, t(f"cat_{cat}") if cat else ""
 
 
@@ -694,6 +774,7 @@ class Dashboard:
     def __init__(self, full=False):
         self.data, self.full = Data(), full
         self.land = Landscape(self.data)
+        self.land.moves = True
         self.scroll = self.height = 0
         self.edit = None
         self.cards = (None, [])
@@ -923,8 +1004,8 @@ def preview(arguments):
     print(f"\n {ink('fg_dim', cut(t('gd_' + name), 400)) if w < 20 else (chr(10) + ' ').join(ink('fg_dim', part) for part in wrap(t('gd_' + name), w - 2))}\n")
     data = Data()
     # Looking at an entry must not ask anybody: what needs the network stays silent until it is switched on.
-    data.on = [gadget for gadget in sensors.GADGETS if gadget in sensors.enabled(CONF) or gadget not in ("github", "weather")]
-    if name in ("github", "weather") and name not in data.on:
+    data.on = [gadget for gadget in sensors.GADGETS if gadget in sensors.enabled(CONF) or gadget not in ("github", "weather", "agenda")]
+    if name in ("github", "weather", "agenda") and name not in data.on:
         return 0
     if name in ("all", "cat", "sky", "quality"):
         data.on = [gadget for gadget in ("cat", "sky", "weather") if gadget in data.on] if name in ("all", "quality") else [name]
@@ -953,7 +1034,7 @@ def card(arguments):
     """Right side of the main menu: the landscape and what is worth knowing."""
     w = min(int(os.environ.get("FZF_PREVIEW_COLUMNS") or 60) - 4, 70)
     data = Data()
-    data.once(("rates", "memory", "battery", "disk", "weather", "git", "media"))
+    data.once(("rates", "memory", "battery", "disk", "weather", "agenda", "git", "media"))
     if {"cat", "sky"} & set(data.on):
         rows, text = Landscape(data).lines(w, 10)
         print("\n".join("  " + row for row in rows) + "\n\n  " + ink("muted", cut(text, w)) + "\n")
@@ -1060,6 +1141,78 @@ def todo(arguments):
     return 0
 
 
+def agenda(arguments):
+    what, rows = arguments[0] if arguments else "", sensors.calendars()
+    if what == "add" and len(arguments) < 2 and sys.stdin.isatty():
+        # Typed here, an address that opens the calendar for everybody stays out of the history of the shell.
+        try:
+            arguments = ["add", input(f"  {t('ag_ask')} ")]
+        except EOFError:
+            return 1
+    if what == "add" and len(arguments) > 1:
+        address = arguments[1].strip()
+        if not address:
+            return 1
+        if re.match(r"webcals?://", address, re.I):
+            address = "https://" + address.split("://", 1)[1]
+        if address.lower().startswith("http://"):
+            print(t("ag_unsafe"), file=sys.stderr)
+            return 2
+        address = "https://" + address[8:] if address.lower().startswith("https://") else os.path.abspath(os.path.expanduser(address))
+        try:
+            host = urllib.parse.urlsplit(address).hostname or "" if address.startswith("https://") else ""
+        except ValueError:
+            print(t("ag_unreadable"), file=sys.stderr)
+            return 1
+        name = clean(" ".join(arguments[2:]), 40) or host or Path(address).stem
+        found = sensors.calendar_events(address) if not re.search(r"[\t\r\n]", address) else None
+        if found is None:
+            print(t("ag_unreadable"), file=sys.stderr)
+            return 1
+        sensors.calendars_write([row for row in rows if row[1] != address] + [["", address, clean(name, 40)]])
+        # As many as the list shows.
+        data = Data()
+        data.value["agenda"] = {"": {"events": found}}
+        print("  ✓ " + t("ag_added", clean(name, 40), len(appointments(data, sensors.AHEAD))))
+        sensors.refresh("agenda")
+        return 0
+    if what == "remove" and len(arguments) == 2 and arguments[1].isdigit():
+        place = int(arguments[1])
+        if not 1 <= place <= len(rows):
+            print(t("ag_unknown", place), file=sys.stderr)
+            return 2
+        gone = rows.pop(place - 1)
+        if rows:
+            sensors.calendars_write(rows)
+        else:
+            sensors.CALENDARS.unlink(missing_ok=True)
+        (sensors.CACHE / "agenda.json").unlink(missing_ok=True)
+        print("  ✓ " + t("ag_removed", gone[2]))
+        return 0
+    if what == "list" and len(arguments) == 1:
+        for i, (_, address, name) in enumerate(rows, 1):
+            # Never the whole address, it is like a password.
+            print(f"  {i:>2} {name}  {urllib.parse.urlsplit(address).hostname if address.startswith('https://') else clean(address)}")
+        if not rows:
+            print("  " + t("ag_empty"))
+        return 0
+    if arguments:
+        print(t("ag_usage"), file=sys.stderr)
+        return 2
+    if not rows:
+        print("  " + t("ag_empty"))
+        return 0
+    data = Data()
+    data.value["agenda"] = sensors.refresh("agenda")
+    events, plain = appointments(data, sensors.AHEAD), not sys.stdout.isatty()
+    for text in agenda_lines(events, min(shutil.get_terminal_size((80, 24)).columns - 4, 90), True) or [t("ag_none")]:
+        print("  " + (re.sub(r"\x1b\[[0-9;]*m", "", text).rstrip() if plain else text))
+    for part in (data.get("agenda") or {}).values():
+        if not part["ok"]:
+            print("  ! " + t("ag_failed", part["name"]), file=sys.stderr)
+    return 0
+
+
 def main():
     command, arguments = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if command in ("bar", "welcome"):
@@ -1082,7 +1235,7 @@ def main():
         sensors.forget_weather()
         return 0
     commands = {"dash": dash, "cat": lambda a: dash(a, True), "list": listing, "items": items, "preview": preview, "card": card, "toggle": toggle,
-                "switch": switch, "places": places, "world": world, "focus": focus, "todo": todo}
+                "switch": switch, "places": places, "world": world, "focus": focus, "todo": todo, "agenda": agenda}
     if command not in commands:
         print(__doc__, file=sys.stderr)
         return 2

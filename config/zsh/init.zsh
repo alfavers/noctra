@@ -142,8 +142,13 @@ _noctra_complete() {
   case $words[2] in
     theme) items=($NOCTRA_HOME/themes/*.sh(N:t:r)); (( CURRENT == 3 )) && items+=(auto) ;;
     motion) items=(on off) ;;
+    notify) items=(on off 20 60 test) ;;
+    agenda)
+      [[ $words[3] != add ]] || { _files; return }
+      (( CURRENT == 3 )) && items=(add list remove)
+      ;;
     gadgets)
-      items=(clock weather cpu memory network gpu battery disk focus todo media git calendar top containers world github cat sky)
+      items=(clock weather agenda cpu memory network gpu battery disk focus todo media git calendar top containers world github cat sky)
       case $words[3] in
         on | off) ;;
         bar | welcome) items=(on off) ;;
@@ -262,6 +267,7 @@ y() {
 _noctra_init starship init zsh --print-full-init
 source $NOCTRA_HOME/config/zsh/welcome.zsh
 source $NOCTRA_HOME/config/zsh/look.zsh
+source $NOCTRA_HOME/config/zsh/notify.zsh
 [[ -r ${XDG_CONFIG_HOME:-$HOME/.config}/noctra/local.zsh ]] && source ${XDG_CONFIG_HOME:-$HOME/.config}/noctra/local.zsh
 
 # These two wrap the line editor and therefore come last.

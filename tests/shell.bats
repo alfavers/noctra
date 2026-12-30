@@ -1,6 +1,10 @@
 load helper
 
-teardown() { TMUX_TMPDIR=$HOME tmux -L light kill-server 2>/dev/null || true; background_done; }
+teardown() {
+  # The shells in it still write their history after the server is gone.
+  ! TMUX_TMPDIR=$HOME tmux -L light kill-server 2>/dev/null || sleep 1
+  background_done
+}
 
 @test "zsh starts silently without any tool installed" {
   noctra install --config-only

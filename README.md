@@ -44,6 +44,8 @@ All tools go into your home directory. Root is only used for missing system pack
 | `noctra gadgets` | switch each gadget on or off, `noctra gadgets city Hamburg`: city for the weather, `noctra gadgets quality high` or `eco`: fine or economical |
 | `noctra focus 25` | focus timer |
 | `noctra todo Text` | write down a task |
+| `noctra agenda` | your appointments, `noctra agenda add`: calendar file or the private address of a calendar |
+| `noctra notify 30` | notification when a command took longer than 30 seconds and you are looking at something else, `off` switches it off |
 | `noctra theme` | change the theme with a live preview, `noctra theme auto`: light and dark with the system |
 | `noctra motion off` | switch animations off |
 | `noctra lang` | change the language |
@@ -69,7 +71,7 @@ Everything in detail is in the manual: [Deutsch](docs/manual.de.md) · [English]
 
 ![Dashboard with cat, weather and computer](docs/images/dash.png)
 
-`noctra dash` shows clock, weather, processor, memory, network, battery, focus timer, tasks, music, your commits, calendar and more.
+`noctra dash` shows clock, weather, processor, memory, network, battery, focus timer, tasks, appointments, music, your commits, calendar and more.
 Small values are also in tmux and below the greeting. The cat knows what is going on, and behind it rain or snow falls as it does
 where you are. `noctra gadgets` switches each one on or off, and you choose between a fine and an economical picture. The weather comes from Open-Meteo.com, only after you name a city.
 

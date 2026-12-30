@@ -9,6 +9,7 @@ colours. The characters for that (octants, Unicode 16) are known to some termina
 import collections
 import functools
 import math
+import random
 
 
 @functools.lru_cache(256)
@@ -145,6 +146,64 @@ SLEEP = """
 ....TTTTTTTTTTTTT##..
 """
 
+# Between standing and sitting, then sitting seen from the side.
+HALF = """
+...............#..#.
+...............#p##.
+..............######
+T.............###o##
+TT.............#####p
+.TT.......####cwww..
+..T..####s##s#c#....
+...##s##s######.....
+..############......
+..####...###.##.....
+..###....##..##.....
+"""
+PROFILE = """
+...............#..#.
+...............#p##.
+..............######
+..............###o##
+..............######p
+............###cww..
+...........##s#c#...
+..........##s####...
+.........##s#####...
+.........####.###...
+T.......#####.###...
+TTTTTTT######.####..
+"""
+# After sleeping.
+STRETCH = """
+..T.................
+.TT.................
+.T..................
+.T.####.............
+..##s##s#....#..#...
+..###s##s##..#p##...
+..#########s######..
+..###...######-###..
+..##......#####cwwp.
+..##........#######.
+"""
+# While it turns round.
+FRONT = """
+.#......#.
+.##....##.
+.#p####p#.
+.########.
+.#o#ss#o#.
+.###pp###.
+..#wwww#..
+...cccc...
+..#ww###..
+..#ww###..
+..######..
+..##..##..
+..##..##..
+"""
+
 FACES = {"sleep": "=-.-=", "run": "=>.<=", "dance": "=^o^=", "happy": "=^o^=", "tired": "=;.;=", "work": "=o.o="}
 
 
@@ -176,24 +235,151 @@ def _rows(*parts):
     return [row for part in parts for row in part.strip("\n").split("\n")]
 
 
-def _cat(name, t, speed):
-    """Rows of the figure, and how far it jumps."""
-    if name in ("walk", "run"):
-        step = int(t * (4 + 10 * speed if name == "run" else 4)) % 4
-        return _rows(SIDE, LEGS[step]), 1 if name == "run" and step in (1, 3) else 0
-    if name in ("sleep", "tired"):
-        rows = _rows(SLEEP)
-        # Breathing.
-        return rows if t % 3 < 1.8 else [rows[1].replace("p", "#"), *rows[1:]], 0
-    rows = _rows(SIT)
-    if t % 4 < 0.18 and name != "happy":
-        rows[4] = rows[4].replace("o", "-")
-    if int(t * 1.6) % 2:
-        rows[9:14] = [row.replace("T", ".") for row in rows[9:12]] + [rows[12][:-4] + "TTT.", rows[13]]
-    if name == "dance" and int(t * 2.4) % 2:
-        rows = [row[8::-1].ljust(9, ".") + row[9:] if i < 7 else row for i, row in enumerate(rows)]
-    hop = abs(math.sin(t * 7.5)) * 3 if name == "happy" else abs(math.sin(t * 7.5)) * 1.4 if name == "dance" else 0
-    return rows, round(hop)
+# Pose: picture, column of the body that stays in place, column of the head, seconds it lasts at least.
+POSES = {"move": (SIDE, 10, 16, 0.2), "stand": (SIDE, 10, 16, 0.25), "half": (HALF, 10, 16, 0.16), "profile": (PROFILE, 12, 16, 0.45),
+         "sit": (SIT, 6, 4, 1.0), "doze": (SLEEP, 7, 5, 0.9), "sleep": (SLEEP, 7, 5, 1.5), "stretch": (STRETCH, 9, 15, 1.1), "turn": (FRONT, 5, 4, 0.22)}
+# The next pose on the way from one to another. Nothing is skipped, so nothing jumps.
+WAYS = {"move": {"sleep": "doze", "doze": "stretch", "stretch": "stand", "sit": "profile", "profile": "half", "half": "stand", "stand": "move"},
+        "stand": {"sleep": "doze", "doze": "stretch", "stretch": "stand", "sit": "profile", "profile": "half", "half": "stand"},
+        "sit": {"sleep": "doze", "doze": "sit", "stretch": "stand", "stand": "half", "half": "profile", "profile": "sit"},
+        "sleep": {"doze": "sleep", "stretch": "stand", "stand": "half", "half": "profile", "profile": "sit", "sit": "doze"}}
+
+
+class Cat:
+    """Where the cat is and what it does. It follows a new mood step by step: it slows down, stands, sits down and only then falls asleep."""
+    WALK, RUN, BRAKE, SPEED_UP = 6.0, 14.0, 16.0, 11.0
+
+    def __init__(self, mood="sit", width=80, seed=None):
+        self.mood, self.wish, self.since = mood, mood, 0.0
+        self.random, self.t = random.Random(seed), None
+        self.width = width
+        self.place, self.right, self.speed, self.way = self.home(), False, 0.0, 0.0
+        self.pose = {"walk": "move", "run": "move", "sleep": "sleep", "tired": "sleep"}.get(mood, "sit")
+        self.lasted, self.goal, self.rest, self.sits = 9.0, None, 0.0, False
+
+    def home(self):
+        """Where a picture without a before shows it: in the left third, with room for the computer."""
+        low, high = self.edges()
+        return float(min(max((self.width - 17) // 3 + 6, low), high))
+
+    def edges(self):
+        return 12.0, max(self.width - 13.0, 12.0)
+
+    def step(self, t, mood, width):
+        """The picture at this time. t runs evenly, however often somebody looks."""
+        past, self.t = 0.0 if self.t is None else min(max(t - self.t, 0.0), 0.5), t
+        if width != self.width:
+            self.width = width
+            self.place = min(max(self.place, self.edges()[0]), self.edges()[1])
+            self.goal = None
+        # The load jumps up and down every second. Only what stays for a moment changes the mood.
+        self.since = 0.0 if mood != self.wish else self.since + past
+        self.wish = mood
+        if mood != self.mood and (self.since >= 2.5 or "happy" in (mood, self.mood) or mood == "work"):
+            self.mood, self.goal, self.rest = mood, None, 0.0
+        # In small steps, so that a slow terminal shows the same way as a fast one.
+        while past > 0:
+            self._tick(min(past, 0.04))
+            past -= 0.04
+
+    def _target(self, past):
+        """The pose it is on the way to."""
+        if self.mood in ("sleep", "tired"):
+            return "sleep"
+        if self.mood == "happy":
+            return "sit" if self.pose in ("sit", "sleep", "doze", "profile") else "stand"
+        if self.mood in ("walk", "run"):
+            if self.rest > 0:
+                self.rest -= past
+                return "sit" if self.sits else "stand"
+            low, high = self.edges()
+            if self.goal is None:
+                if self.mood == "run":
+                    self.goal = high if self.place < (low + high) / 2 else low
+                else:
+                    self.goal = self.random.uniform(low, high)
+                    if abs(self.goal - self.place) < 12:
+                        self.goal = high if self.place < (low + high) / 2 else low
+            return "move" if abs(self.goal - self.place) > 1 else "stand"
+        # It sits down wherever it is. Only the computer needs some room beside it.
+        if self.mood == "work" and self.goal is None and self.place > max(self.width - 24.0, self.edges()[0]) + 1:
+            self.goal = max(self.width - 26.0, self.edges()[0])
+        if self.goal is not None:
+            return "move"
+        # The computer stands on its left.
+        return "stand" if self.mood == "work" and self.right else "sit"
+
+    def _tick(self, past):
+        self.lasted += past
+        target = self._target(past)
+        if self.pose == "move":
+            left = (self.goal - self.place) * (1 if self.right else -1) if self.goal is not None else 0.0
+            wanted = self.RUN if self.mood == "run" else self.WALK
+            if target != "move" or left <= self.speed ** 2 / (2 * self.BRAKE) + 0.3:
+                wanted = 0.0 if target != "move" or left <= 0.5 else 2.0
+            change = (self.BRAKE if wanted < self.speed else self.SPEED_UP) * past
+            self.speed = max(wanted, self.speed - change) if wanted < self.speed else min(wanted, self.speed + change)
+            self.place += self.speed * past * (1 if self.right else -1)
+            self.way += self.speed * past
+            low, high = self.edges()
+            if not low <= self.place <= high:
+                self.place, self.speed = min(max(self.place, low), high), 0.0
+            if self.speed == 0.0:
+                self._arrive()
+            return
+        if self.lasted < POSES[self.pose][3]:
+            return
+        if self.pose == "turn":
+            self.right = not self.right
+            self._to("stand")
+        elif self.pose == "stand" and (target == "move" and (self.goal > self.place) != self.right or self.mood == "work" and target == "stand"):
+            self._to("turn")
+        elif target != self.pose:
+            self._to(WAYS[target][self.pose])
+
+    def _arrive(self):
+        if self.goal is not None and self.mood == "walk":
+            # A look around, or a little rest.
+            self.sits = self.random.random() < 0.5
+            self.rest = self.random.uniform(5, 11) if self.sits else self.random.uniform(0.8, 2.5)
+        self.goal = None
+        self._to("stand")
+
+    def _to(self, pose):
+        self.pose, self.lasted = pose, 0.0
+
+    def picture(self, t):
+        """Rows, mirrored?, column of the left edge, how far it jumps, column of the head."""
+        pose, name = self.pose, self.mood
+        image, middle, head, _ = POSES[pose]
+        rows, hop = _rows(image), 0
+        if pose in ("move", "stand"):
+            # The legs follow the way, so the paws do not slide.
+            step = int(self.way / 1.5) % 4 if pose == "move" else 0
+            rows += _rows(LEGS[step])
+            hop = 1 if pose == "move" and self.speed > 9 and step in (1, 3) else 0
+        if pose == "doze":
+            rows[3] = rows[3].replace("-", "o")
+        elif pose == "sleep" and t % 3 >= 1.8:
+            rows = [rows[1].replace("p", "#"), *rows[1:]]  # Breathing.
+        elif pose == "sit":
+            if int(t * 1.6) % 2:
+                rows[9:14] = [row.replace("T", ".") for row in rows[9:12]] + [rows[12][:-4] + "TTT.", rows[13]]
+            if name == "dance" and int(t * 2.4) % 2:
+                rows = [row[8::-1].ljust(9, ".") + row[9:] if i < 7 else row for i, row in enumerate(rows)]
+            if name == "dance":
+                hop = round(abs(math.sin(t * 7.5)) * 1.4)
+        if t % 4 < 0.18 and pose not in ("sleep", "stretch") and name != "happy":
+            rows = [row.replace("o", "-") for row in rows]
+        if name == "happy" and pose in ("sit", "stand"):
+            hop = round(abs(math.sin(t * 7.5)) * 3)
+        width = max(map(len, rows))
+        # From the front the tail is on the side where it was before.
+        mirror = not self.right if pose in ("move", "stand", "half", "profile", "stretch") else self.right
+        if mirror:
+            middle, head = width - 1 - middle, width - 1 - head
+        left = math.floor(self.place) - middle
+        return rows, mirror, left, hop, left + head
 
 
 # ── The picture ──────────────────────────────────────────────────────
@@ -208,7 +394,7 @@ class Scene:
         self.text = {}
 
     def draw(self, t, sky=None, cat=None, cpu=0.0, hour=12.0, season="winter"):
-        """sky: clear, clouds, fog, rain, snow, storm or season; cat: what mood() says. None leaves it out."""
+        """sky: clear, clouds, fog, rain, snow, storm or season; cat: a Cat or what mood() says. None leaves it out."""
         self.text = {}
         night = hour < 6.5 or hour >= 20
         ground = self.h - 2
@@ -219,7 +405,7 @@ class Scene:
         if sky:
             self._falling(t, sky, season, ground, night)
         if cat:
-            self._place_cat(t, cat, cpu, sky if sky != "season" else None, ground)
+            self._place_cat(t, cat, sky if sky != "season" else None, ground)
         return self.lines()
 
     def _background(self, night, hour, sky):
@@ -345,19 +531,14 @@ class Scene:
                     x = (_chance(i, 63) * self.w + math.sin(t * 1.1 + i) * 4 + t * 1.5) % self.w
                     self._dot(x, y, colors[i % len(colors)], 0.85)
 
-    def _place_cat(self, t, name, cpu, sky, ground):
+    def _place_cat(self, t, cat, sky, ground):
         c = self.color
-        rows, hop = _cat(name, t, cpu)
-        width, height = max(map(len, rows)), len(rows)
-        if self.h < height + 2 or self.w < width + 4:
+        if isinstance(cat, str):
+            cat = Cat(cat, self.w)
+        rows, mirror, left, hop, head = cat.picture(t)
+        name, width, height = cat.mood, max(map(len, rows)), len(rows)
+        if self.h < 16 or self.w < 25:
             return
-        left, mirror = max((self.w - width) // 3, 2), False
-        if name in ("walk", "run"):
-            # To the edge and back. The place depends on the time only, so the speed of the walk stays the same.
-            way = max(self.w - width - 2, 1)
-            turn = t * (6 if name == "walk" else 14) % (2 * way)
-            left, mirror = (turn, False) if turn < way else (2 * way - turn, True)
-            left = math.floor(left)
         if self.fine:
             # Always at the edge of a character, see face_details.
             hop = round(hop / 2) * 2
@@ -373,7 +554,6 @@ class Scene:
             for x, mark in enumerate(row):
                 if mark in tones:
                     self._dot(left + (width - 1 / n - x / n if mirror else x / n), top + y / n, tones[mark], 1, True)
-        head = left + (3 if mirror else width - 4) if name in ("walk", "run") else left + 4
         if sky in ("rain", "storm") and top >= 5:
             for x, y in self._area(-7, 7, 0, 3):
                 arc = 4 - math.sqrt(max(0, 49 - x * x)) * 0.57
@@ -381,16 +561,19 @@ class Scene:
                     self._dot(head + x, top - 5 + y, (230, 80, 96) if int(x + 7) // 3 % 2 else (250, 246, 240), 1, True)
             for y in range(4 * n):
                 self._dot(head, top - 2 + y / n, c["muted"], 1, True)
-        if name == "work":
+        if name == "work" and cat.pose == "sit":
             # A small computer whose light moves over the screen.
+            desk = left - 13 if mirror else left + 18
             for y in range(5):
                 for x in range(9):
                     edge = y in (0, 4) or x in (0, 8)
                     on = _chance(x, y, int(t * 3)) > 0.45
-                    self._dot(left + 19 + x, ground - 6 + y, c["muted"] if edge else c["green"] if on else c["bg"])
+                    self._dot(desk + 1 + x, ground - 6 + y, c["muted"] if edge else c["green"] if on else c["bg"])
             for x in range(11):
-                self._dot(left + 18 + x, ground - 1, c["fg_dim"])
+                self._dot(desk + x, ground - 1, c["fg_dim"])
         marks = {"sleep": "zZ", "tired": "..", "dance": "♪♫", "happy": "♥♥", "run": "", "work": ""}.get(name, "")
+        if name in ("sleep", "tired", "dance") and cat.pose not in ("sleep", "sit"):
+            marks = ""
         for i, mark in enumerate(marks):
             rise = (t * 0.8 + i * 0.5) % 1
             self.write(head + 6 + i * 3, int((top - 1 - rise * 5) / 2) + (0 if name != "sleep" else 1), mark,

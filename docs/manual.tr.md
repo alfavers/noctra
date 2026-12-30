@@ -121,6 +121,8 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra gadgets` / `noctra gadgets city Ankara` | araçları aç veya kapat / hava için şehir |
 | `noctra focus 25` / `noctra focus stop` | sonunda bildirim veren odak sayacı |
 | `noctra todo Text` / `noctra todo done 1` | görev yaz / bitir |
+| `noctra agenda` / `noctra agenda add` | önümüzdeki iki haftanın randevuları / takvim ekle |
+| `noctra notify 30` / `noctra notify off` | 30 saniyeden uzun komutlar için bildirim / kapat |
 | `noctra lang` | dili değiştir |
 | `noctra stack` / `noctra stack rust` | programlama dillerini göster ve ekle |
 | `noctra keys` | kısayollar |
@@ -222,10 +224,20 @@ Orada bir kedi yaşar. İşlemci çok çalışınca koşar, müzikle dans eder, 
 - **Açma ve kapama:** `noctra gadgets` hepsini gösterir, panoda `e` tuşuna basın. Doğrudan: `noctra gadgets off cat media`, tmux için `noctra gadgets bar off`, karşılama için `noctra gadgets welcome off`, hepsi için `noctra gadgets off`.
 - **İnce veya tasarruflu:** `noctra gadgets quality high` kedi ve gökyüzünü iki kat çözünürlükle ve daha akıcı çizer, `eco` daha büyük noktalarla ve daha az işlemle. `auto` ince olanı, pilde ve SSH ile tasarruflu olanı seçer. Panoda `h` tuşu değiştirir.
 - **Hava:** yalnızca `noctra gadgets city Ankara` komutundan sonra. Open-Meteo.com arama için adı, sonra yalnızca yaklaşık bir kilometreye yuvarlanmış konumu alır. `noctra gadgets city off` konumu siler, `noctra gadgets unit f` Fahrenheit gösterir. Veriler: Open-Meteo.com, CC BY 4.0.
+- **Randevular:** `noctra agenda add` bir takvim dosyası, böyle dosyaların olduğu bir klasör veya bir takvimin özel adresini (iCal, `https://…`) sorar; Google, Outlook, iCloud ve Nextcloud bunu sunar. Noctra onu 15 dakikada bir okur ve içinde hiçbir şeyi değiştirmez. Adres parola gibidir: `~/.config/noctra/calendars.txt` içinde kalır, bu dosyayı yalnızca sen okuyabilirsin ve `noctra sync` onu dışarıda bırakır. tmux yalnızca sonraki randevunun saatini gösterir, başlığını asla.
 - **GitHub:** başta kapalıdır. `noctra gadgets on github`, `gh` oturumunuzla açık pull request’leri gösterir.
 - **Dünya saati:** `noctra gadgets world America/New_York Asia/Tokyo`.
 - Diğer tüm değerler bilgisayarınızda kalır. Bazıları her yerde yoktur: müzik yalnızca Linux’ta, işlemci sıcaklığı macOS’ta yok.
 - Araçlar için `python3` gerekir. `noctra motion off` ile görüntü durur.
+
+## Bildirimler
+
+Bir komut 20 saniyeden uzun sürdüyse ve penceresi görünmüyorsa, bir bildirim bittiğini veya başarısız olduğunu söyler. `noctra notify 60` süreyi değiştirir, `noctra notify off` kapatır, `noctra notify test` deneme için bir tane gönderir.
+
+- Yalnızca programın adı geçer, örneğin `just test`; seçenekler, dosya adları veya sonrası asla.
+- Editörler, `ssh`, `less` ve içinde çalıştığın diğer programlar sessiz kalır, Ctrl+C ile bitirdiğin her şey de. Eklemek için: `~/.config/noctra/local.zsh` içinde `NOCTRA_QUIET=(name)`.
+- SSH üzerinden bildirimi kendi terminalin gösterir: kitty, Foot, iTerm2, Ghostty ve WezTerm bunu yapabilir.
+- Terminal, penceresinin önde olup olmadığını söylemiyorsa bildirim her zaman gelir. Mac’te Noctra o zaman hangi programın önde olduğuna bakar.
 
 ## Terminaller
 
