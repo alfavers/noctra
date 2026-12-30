@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.17.0 – 30.12.2026
+
+- `noctra ssh`: auf jedem Server Prompt, Farben, Kürzel und tmux von Noctra. Dort wird nichts installiert und keine deiner Dateien geändert
+- `noctra container`: dasselbe für laufende Container von Podman und Docker
+- Dev-Container: Noctra lässt sich in VS Code als Dotfiles eintragen
+- Terminals wie kitty funktionieren damit auch auf Servern, die sie nicht kennen
+
 ## 1.16.0 – 30.12.2026
 
 - Neovim: einzelne Tests ausführen (Leertaste, `t`), mit ✓ und ✗ neben dem Test und der Meldung in der Zeile

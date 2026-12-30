@@ -70,7 +70,8 @@ MSG_install_usage='Aufruf: install.sh [Optionen]
   --config-only      nur Konfiguration, keine Downloads
   --no-tools         ohne Entwicklerwerkzeuge (zurück: --tools)
   --no-desktop       ohne Schrift und Terminal
-  --no-shell         Login-Shell beibehalten'
+  --no-shell         Login-Shell beibehalten
+  --lean             nur Prompt, Farben und Kürzel, für Dev-Container'
 MSG_update_dirty='%s enthält lokale Änderungen. Bitte zuerst committen oder verwerfen.'
 MSG_uninstall_intro='Entfernt die Noctra-Blöcke aus deinen Dateien. Werkzeuge, Einstellungen und Sicherungen bleiben.'
 MSG_uninstall_confirm='Noctra deinstallieren?'
@@ -270,3 +271,18 @@ MSG_terminal_restart='%s öffnet nach einem Neustart alle Fenster mit Noctra'
 MSG_terminal_font='%s nutzt Noctra, aber die Schrift mit den Symbolen fehlt. noctra install --desktop installiert sie'
 MSG_terminal_apple_default='Terminal von macOS: Wähle in den Einstellungen wieder das Profil %s als Standard'
 MSG_terminal_old_fonts='%s läuft schon länger, als die Schrift installiert ist. Zeigt es falsche Symbole, schließe alle Fenster von %s und öffne es neu'
+MSG_help_ssh='Mit Prompt, Farben und Kürzeln auf einen Server'
+MSG_help_container='Mit Prompt, Farben und Kürzeln in einen Container'
+MSG_menu_ssh='Server'
+MSG_menu_container='Container'
+MSG_remote_hint='Enter verbindet'
+MSG_remote_missing='%s ist nicht installiert.'
+MSG_container_none='Es läuft kein Container.'
+MSG_container_unknown='Es läuft kein Container mit diesem Namen: %s'
+MSG_ssh_cleaned='Noctra ist vom Server entfernt.'
+MSG_lean_done='Fertig. Neue Shells in diesem Container starten mit Noctra.'
+MSG_ssh_usage='Aufruf: noctra ssh [ssh-Optionen] <Server>
+  noctra ssh --clean <Server>   Noctra dort wieder entfernen
+
+Ohne Server zeigt Noctra eine Auswahl aus ~/.ssh/config.'
+MSG_container_usage='Aufruf: noctra container [Name]'

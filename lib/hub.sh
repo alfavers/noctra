@@ -170,6 +170,8 @@ _hub_items() {
 project 󰉋
 run 󰐊
 new 󰝒
+ssh 󰒋
+container 󰡨
 ai 󱙺
 guide 󰋖
 theme 󰏘
@@ -203,6 +205,14 @@ hub_card() { # entry
       ;;
     new) printf '%s\n' "$NEW_TEMPLATES" | head -n 24 | awk '{ $1 = $2 = ""; sub(/^ +/, ""); printf (NR % 2 ? "  %-26s" : "%s\n"), $0 }' ;;
     guide) guide_show start ;;
+    ssh)
+      item=$(ssh_hosts | head -n 14)
+      printf '%s\n' "${item:-$(t ssh_usage)}" | sed 's/^/  /'
+      ;;
+    container)
+      item=$(container_list | head -n 14 | awk -F '\t' '{ printf "  %-24s \033[2m%s\033[0m\n", $2, $3 }')
+      printf '%s\n' "${item:-  $(t container_none)}"
+      ;;
     ai)
       active=$(ai_provider)
       for item in $AI_PROVIDERS; do

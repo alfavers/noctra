@@ -76,7 +76,7 @@ step_editor() {
 }
 
 cmd_install() {
-  local lang='' found='' theme='' stacks='' name='' stack only=0 tools desktop shell=1
+  local lang='' found='' theme='' stacks='' name='' stack only=0 lean=0 tools desktop shell=1
   # Remembered, so that an update does not bring back what was left out.
   tools=$(conf_get tools 1)
   desktop=$(conf_get desktop 1)
@@ -84,6 +84,7 @@ cmd_install() {
     case $1 in
       -y | --yes) NOCTRA_YES=1 ;;
       --config-only) only=1 ;;
+      --lean) lean=1 ;;
       --no-tools) tools=0 ;;
       --tools) tools=1 ;;
       --no-desktop) desktop=0 ;;
@@ -132,8 +133,10 @@ cmd_install() {
     [ -z "$found" ] || i18n_load "$found"
   fi
 
-  banner
-  printf '\n  %s\n' "$(t install_intro)"
+  if [ "$lean" = 0 ]; then
+    banner
+    printf '\n  %s\n' "$(t install_intro)"
+  fi
   confirm "$(t install_confirm)" || {
     info "$(t aborted)"
     return 1
@@ -142,6 +145,10 @@ cmd_install() {
 
   [ -z "$theme" ] || conf_set theme "$theme"
   [ -z "$name" ] || conf_set name "$(printf '%s' "$name" | tr -d '[:cntrl:]')"
+  if [ "$lean" = 1 ]; then
+    lean_install
+    return
+  fi
   conf_set tools "$tools"
   conf_set desktop "$desktop"
   if [ -n "$stacks" ]; then
@@ -213,6 +220,7 @@ $({
 EOF
   rm -rf "$NOCTRA_STATE/blocks" "$NOCTRA_STATE/managed"
   rm -f "$NOCTRA_BIN/noctra" "$MISE_CONF"/noctra.toml "$MISE_CONF"/noctra-*.toml "$NOCTRA_STATE/created"
+  rm -rf "$HOME/.cache/noctra-lean"
   [ ! -L "$CONFIG_ROOT/noctra-nvim" ] || rm -f "$CONFIG_ROOT/noctra-nvim"
   terminal_remove
   rm -rf "$NOCTRA_CACHE" "$NOCTRA_PLUGINS"

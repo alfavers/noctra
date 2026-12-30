@@ -1,0 +1,12 @@
+# Plain sh, for example in Alpine.
+case $- in
+  *i*)
+    . "$NOCTRA_LEAN/colours"
+    . "$NOCTRA_LEAN/common"
+    if readlink -f "/proc/$$/exe" 2>/dev/null | grep -q busybox; then
+      PS1="\n\[\e[${nc_muted}m\]╭─\[\e[${nc_bg};${nc_accent_b}m\] ${nc_icon} \[\e[0;${_nc_user_style}m\] ${_nc_user} \[\e[0;${nc_orange};${nc_sel_b}m\]@${NOCTRA_NAME:-\h} \[\e[0;1;${nc_fg};${nc_sel_b}m\] \w \[\e[0m\]\n\[\e[${nc_muted}m\]╰─\[\e[0;1;${nc_accent}m\]❯\[\e[0m\] "
+    else
+      PS1="${_nc_user}@${NOCTRA_NAME:-$(uname -n)} ❯ "
+    fi
+    ;;
+esac

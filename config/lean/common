@@ -1,0 +1,42 @@
+# For bash, zsh and plain sh. What the server already has always stays.
+_nc_has() { command -v "$1" >/dev/null 2>&1; }
+# True for a name that is no alias, function or builtin yet: programs are shown with their path.
+_nc_free() { case $(command -v "$1" 2>/dev/null) in '' | /*) return 0 ;; *) return 1 ;; esac }
+_nc_alias() { ! _nc_free "$1" || alias "$1=$2"; }
+
+if _nc_has eza; then
+  _nc_alias ls 'eza --icons=auto --group-directories-first'
+elif ls --color=auto -d / >/dev/null 2>&1; then
+  _nc_alias ls 'ls --color=auto'
+fi
+_nc_alias ll 'ls -lh'
+_nc_alias la 'ls -lha'
+_nc_alias .. 'cd ..'
+_nc_alias ... 'cd ../..'
+_nc_alias grep 'grep --color=auto'
+_nc_alias g git
+_nc_alias gs 'git status -sb'
+_nc_alias gd 'git diff'
+_nc_alias gl 'git log --oneline --graph --decorate -20'
+if _nc_has nvim; then _nc_alias v nvim; elif _nc_has vim; then _nc_alias v vim; else _nc_alias v vi; fi
+_nc_has bat || ! _nc_has batcat || _nc_alias bat batcat
+if _nc_has journalctl; then _nc_alias jl 'journalctl -e'; fi
+if _nc_has systemctl; then _nc_alias sc systemctl; fi
+
+export LESS="${LESS:--FRX}"
+if [ -z "${EDITOR:-}" ]; then
+  if _nc_has nvim; then export EDITOR=nvim; elif _nc_has vim; then export EDITOR=vim; else export EDITOR=vi; fi
+fi
+
+# Own settings on the server win. In eval, because an alias of that name would already break the definition.
+if [ ! -e "$HOME/.tmux.conf" ] && [ ! -e "${XDG_CONFIG_HOME:-$HOME/.config}/tmux/tmux.conf" ] && _nc_free tmux; then
+  eval 'tmux() { command tmux -f "$NOCTRA_LEAN/tmux.conf" "$@"; }'
+fi
+if [ ! -e "$HOME/.vimrc" ] && [ ! -e "$HOME/.vim/vimrc" ] && _nc_has vim && _nc_free vim; then
+  eval 'vim() { command vim -u "$NOCTRA_LEAN/vimrc" "$@"; }'
+fi
+
+# Only the name of the branch: that is fast on every server, and reading it starts no program of the repository.
+_nc_branch() { command git symbolic-ref --quiet --short HEAD 2>/dev/null || command git rev-parse --short HEAD 2>/dev/null; }
+_nc_user=$(command id -un 2>/dev/null) || _nc_user=$(command id -u)
+if [ "$(command id -u)" = 0 ]; then _nc_user_style="1;$nc_bg;$nc_red_b"; else _nc_user_style="$nc_fg;$nc_sel_b"; fi

@@ -27,6 +27,8 @@ Jedes Kürzel beginnt mit **Strg+A**, danach:
 
 Projekte findet Noctra in `~/Projects` und ähnlichen Ordnern.
 
+`noctra ssh` bringt Prompt und Kürzel auf Server mit, `noctra container` in Container.
+
 ## git · Git
 
 - `gs` Status, `gd` Änderungen, `ga` vormerken, `gc` Commit

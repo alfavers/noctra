@@ -1,0 +1,7 @@
+set nocompatible encoding=utf-8 hidden number ruler showcmd incsearch hlsearch ignorecase smartcase
+set expandtab shiftwidth=2 softtabstop=2 autoindent scrolloff=4 wildmenu laststatus=2 backspace=indent,eol,start
+set nobackup nowritebackup noswapfile
+silent! syntax on
+silent! filetype plugin indent on
+silent! set mouse=a background=dark
+nnoremap <silent> <Esc><Esc> :nohlsearch<CR>

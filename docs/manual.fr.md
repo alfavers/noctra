@@ -108,6 +108,8 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra project`, `p` | choisir un projet et l’ouvrir dans tmux |
 | `noctra run`, `nr` | afficher et lancer les tâches du projet : `nr test`, `nr build`, `nr start` |
 | `noctra new` / `noctra new next shop` | nouveau projet à partir d’un modèle |
+| `noctra ssh` / `noctra ssh web1` | choisir un serveur / se connecter avec Noctra |
+| `noctra container` | choisir un conteneur actif et y entrer avec Noctra |
 | `noctra ai`, `ai` | agent IA, voir plus bas |
 | `noctra commit`, `gcm` | proposer un message de commit pour les modifications indexées |
 | `noctra theme` | changer de thème avec aperçu en direct, ou directement : `noctra theme dawn` |
@@ -132,6 +134,26 @@ La liste ne fait que lire des fichiers ; le code du projet ne s’exécute que l
 `noctra new` crée un projet avec le modèle officiel du framework, avec Git et la version du langage dans `mise.toml`. Si le langage
 manque, Noctra propose de l’installer. Le projet arrive dans votre premier dossier de projets, en général `~/Projects`. Les modèles viennent d’Internet.
 Lancez un nouveau projet Next.js avec `nr dev`, car `nr start` y attend d’abord `nr build`.
+
+## Serveurs et conteneurs
+
+`noctra ssh web1` se connecte comme `ssh web1`, mais avec le prompt, les couleurs et les raccourcis de Noctra. Les options de ssh fonctionnent toujours,
+par exemple `noctra ssh -p 2222 moi@web1`. Sans nom, vous choisissez parmi les serveurs de `~/.ssh/config`.
+
+- **Sur le serveur :** Noctra n’installe rien et n’a pas besoin de root. Ses fichiers sont dans `~/.cache/noctra-lean`, les vôtres restent inchangés.
+- **Les réglages du serveur** sont chargés d’abord. Les siens pour tmux et Vim restent, tout comme starship, Oh My Zsh et Powerlevel10k. Noctra remplace tout autre prompt, sauf si vous y définissez `NOCTRA_PROMPT=0`.
+- **`local.zsh` n’est jamais transféré**, car il peut contenir des secrets.
+- **tmux sur le serveur :** Ctrl+A là aussi. Si vous êtes déjà dans tmux chez vous, appuyez deux fois sur Ctrl+A pour celui de l’intérieur.
+- **Retirer :** `noctra ssh --clean web1`
+- **Si cela ne marche pas**, par exemple avec un shell restreint, utilisez simplement `ssh`.
+
+`noctra container` fait de même pour les conteneurs actifs de Podman et Docker. Dans les conteneurs sans bash ni zsh, comme Alpine, le prompt est plus simple.
+
+Pour les dev containers, indiquez Noctra comme dotfiles dans VS Code. Chaque nouveau dev container démarre alors avec prompt, couleurs et raccourcis :
+
+```json
+"dotfiles.repository": "alfavers/noctra"
+```
 
 ## Langages de programmation
 

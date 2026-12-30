@@ -13,7 +13,7 @@ done
 NOCTRA_HOME=$(cd "$(dirname "$_self")/.." && pwd -P)
 export NOCTRA_HOME
 
-for _lib in env i18n ui backup block theme terminals wsl gnome linux apple motion run new fetch system tools install doctor project hub ai commit; do
+for _lib in env i18n ui backup block theme terminals wsl gnome linux apple motion run new fetch system tools install doctor project hub ai commit remote; do
   # shellcheck source=/dev/null
   . "$NOCTRA_HOME/lib/$_lib.sh"
 done
@@ -42,6 +42,8 @@ main() {
     project) cmd_project "$@" ;;
     run) cmd_run "$@" ;;
     new) cmd_new "$@" ;;
+    ssh) cmd_ssh "$@" ;;
+    container) cmd_container "$@" ;;
     ai) cmd_ai "$@" ;;
     commit) cmd_commit ;;
     bench) cmd_bench ;;
@@ -54,6 +56,8 @@ main() {
     _tasks) run_root >/dev/null && run_tasks "$(run_root)" | cut -f1 ;;
     _templates) printf '%s\n' "$NEW_TEMPLATES" | cut -d' ' -f1 ;;
     _tools) stack_tools "$1" ;;
+    _hosts) ssh_hosts ;;
+    _containers) container_list | cut -f2 ;;
     _apply) theme_render "$1" && theme_reload ;;
     keys) cmd_keys ;;
     restore) cmd_restore "$@" ;;

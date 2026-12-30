@@ -15,6 +15,11 @@ case ${1:-} in
   -h | --help) exec "$here/bin/noctra" install --help ;;
 esac
 
+# Dev containers clone this repository as dotfiles and run this file without a terminal.
+if [ $# -eq 0 ] && [ ! -t 0 ] && { [ -e /.dockerenv ] || [ -e /run/.containerenv ] || [ -n "${CODESPACES:-}" ]; }; then
+  exec "$here/bin/noctra" install --yes --lean
+fi
+
 command -v git >/dev/null 2>&1 || {
   echo "git is required / git wird benötigt" >&2
   exit 1

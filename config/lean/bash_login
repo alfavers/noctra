@@ -1,0 +1,8 @@
+# bash reads this file instead of its own, so the normal login files come first.
+[ ! -r /etc/profile ] || . /etc/profile
+for _nc_file in "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" "$HOME/.bashrc"; do
+  if [ -r "$_nc_file" ]; then . "$_nc_file"; break; fi
+done
+unset _nc_file
+[ -z "${STARSHIP_SHELL:-}" ] || NOCTRA_PROMPT=0
+. "$NOCTRA_LEAN/bashrc"

@@ -1,0 +1,45 @@
+if [[ $- == *i* && ${TERM:-dumb} != dumb && -z ${_nc_loaded:-} ]]; then
+  _nc_loaded=1
+  . "$NOCTRA_LEAN/colours"
+  . "$NOCTRA_LEAN/common"
+  HISTCONTROL=${HISTCONTROL:-ignoreboth}
+  # Only ever more: a smaller limit cuts the history file at once. No limit, 0 and unset stay.
+  for _nc_name in HISTSIZE HISTFILESIZE; do
+    [[ ! ${!_nc_name:-} =~ ^[1-9][0-9]*$ ]] || ((${!_nc_name} >= 20000)) || printf -v "$_nc_name" 20000
+  done
+  unset _nc_name
+  shopt -s histappend checkwinsize
+  shopt -s globstar autocd 2>/dev/null
+  if [[ -t 0 ]]; then
+    bind '"\e[A": history-search-backward' 2>/dev/null
+    bind '"\e[B": history-search-forward' 2>/dev/null
+    bind 'set completion-ignore-case on' 2>/dev/null
+    bind 'set show-all-if-ambiguous on' 2>/dev/null
+    bind 'set colored-stats on' 2>/dev/null
+  fi
+
+  # The commands that follow still see the result of the last command.
+  _nc_keep() {
+    _nc_status=$?
+    return $_nc_status
+  }
+  _nc_prompt() {
+    local mark=$nc_accent r='\[\e[0m\]' name='\h'
+    [[ $_nc_status == 0 ]] || mark=$nc_red
+    [[ -z ${NOCTRA_NAME:-} ]] || name='${NOCTRA_NAME}'
+    # The text of the branch is only named here. bash inserts it without running anything in it.
+    _nc_ref=$(_nc_branch)
+    PS1="\n\[\e[${nc_muted}m\]╭─\[\e[${nc_bg};${nc_accent_b}m\] ${nc_icon} \[\e[0;${_nc_user_style}m\] \${_nc_user} \[\e[0;${nc_orange};${nc_sel_b}m\]@${name} \[\e[0;1;${nc_fg};${nc_sel_b}m\] \w "
+    [[ -z $_nc_ref ]] || PS1+="\[\e[0;${nc_purple};${nc_alt_b}m\] "$'\xee\x82\xa0'' ${_nc_ref} '
+    PS1+="$r\n\[\e[${nc_muted}m\]╰─\[\e[0;1;${mark}m\]❯$r "
+  }
+  if [[ ${NOCTRA_PROMPT:-1} != 0 ]]; then
+    PROMPT_DIRTRIM=4
+    # Ours comes last, but needs the result of the last command.
+    if [[ $(declare -p PROMPT_COMMAND 2>/dev/null) == 'declare -a'* ]]; then
+      PROMPT_COMMAND=(_nc_keep "${PROMPT_COMMAND[@]}" _nc_prompt)
+    else
+      PROMPT_COMMAND="_nc_keep"$'\n'"${PROMPT_COMMAND:-}"$'\n'"_nc_prompt"
+    fi
+  fi
+fi

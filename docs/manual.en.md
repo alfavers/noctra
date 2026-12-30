@@ -108,6 +108,8 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra project`, `p` | pick a project and open it in tmux |
 | `noctra run`, `nr` | show and run the tasks of the project: `nr test`, `nr build`, `nr start` |
 | `noctra new` / `noctra new next shop` | new project from a template |
+| `noctra ssh` / `noctra ssh web1` | pick a server / connect with Noctra |
+| `noctra container` | pick a running container and enter it with Noctra |
 | `noctra ai`, `ai` | AI agent, see below |
 | `noctra commit`, `gcm` | let the AI suggest a commit message for staged changes |
 | `noctra theme` | change the theme with a live preview, or directly: `noctra theme dawn` |
@@ -132,6 +134,26 @@ The list only reads files, code of the project runs once you choose a task.
 `noctra new` creates a project with the official template of the framework, plus Git and the version of the language in `mise.toml`. If the
 language is missing, Noctra offers to set it up. The project goes into your first project folder, usually `~/Projects`. The templates come from the internet.
 Start a fresh Next.js project with `nr dev`, because `nr start` expects `nr build` first there.
+
+## Servers and containers
+
+`noctra ssh web1` connects like `ssh web1`, but with the prompt, colours and shortcuts of Noctra. Options of ssh still work,
+for example `noctra ssh -p 2222 me@web1`. Without a name you choose from the servers in `~/.ssh/config`.
+
+- **On the server:** Noctra installs nothing and needs no root. Its files are in `~/.cache/noctra-lean`, your files there stay unchanged.
+- **Settings of the server** are loaded first. Its own for tmux and Vim stay, and so do starship, Oh My Zsh and Powerlevel10k. Noctra replaces any other prompt, unless you set `NOCTRA_PROMPT=0` there.
+- **`local.zsh` is never transferred**, because it can contain secrets.
+- **tmux on the server:** Ctrl+A there as well. If you are already in tmux at home, press Ctrl+A twice for the inner one.
+- **Remove:** `noctra ssh --clean web1`
+- **If it does not work**, for example with a restricted shell, just use `ssh` there.
+
+`noctra container` does the same for running containers of Podman and Docker. In containers without bash and zsh, such as Alpine, the prompt is simpler.
+
+For dev containers, enter Noctra as dotfiles in VS Code. Every new dev container then starts with prompt, colours and shortcuts:
+
+```json
+"dotfiles.repository": "alfavers/noctra"
+```
 
 ## Programming languages
 

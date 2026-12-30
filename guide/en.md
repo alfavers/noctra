@@ -27,6 +27,8 @@ Every shortcut starts with **Ctrl+A**, then:
 
 Noctra finds projects in `~/Projects` and similar folders.
 
+`noctra ssh` brings your prompt and shortcuts to servers, `noctra container` to containers.
+
 ## git · Git
 
 - `gs` status, `gd` changes, `ga` stage, `gc` commit

@@ -1,9 +1,9 @@
 # shellcheck shell=bash disable=SC2034
 # Paths, versions and settings.
 
-NOCTRA_VERSION=1.16.0
+NOCTRA_VERSION=1.17.0
 # shellcheck disable=SC2034
-NOCTRA_COMMANDS='install update uninstall doctor theme motion lang stack project run new ai commit bench keys guide restore'
+NOCTRA_COMMANDS='install update uninstall doctor theme motion lang stack project run new ssh container ai commit bench keys guide restore'
 
 NOCTRA_CONFIG=${XDG_CONFIG_HOME:-$HOME/.config}/noctra
 NOCTRA_STATE=${XDG_STATE_HOME:-$HOME/.local/state}/noctra

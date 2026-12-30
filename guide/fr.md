@@ -27,6 +27,8 @@ Chaque raccourci commence par **Ctrl+A**, puis :
 
 Noctra trouve les projets dans `~/Projects` et les dossiers semblables.
 
+`noctra ssh` apporte prompt et raccourcis sur les serveurs, `noctra container` dans les conteneurs.
+
 ## git · Git
 
 - `gs` état, `gd` modifications, `ga` indexer, `gc` commit

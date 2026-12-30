@@ -1,0 +1,63 @@
+# Starts the shell of the server or container with Noctra. Runs with any sh.
+NOCTRA_LEAN=$1
+export NOCTRA_LEAN
+[ -z "${NOCTRA_DIR:-}" ] || cd "$NOCTRA_DIR" 2>/dev/null || true
+unset NOCTRA_DIR
+
+# Servers often do not know new terminals such as xterm-kitty. Without an entry even Backspace fails there.
+known() { # terminal
+  if command -v infocmp >/dev/null 2>&1; then infocmp "$1" >/dev/null 2>&1; return; fi
+  for base in "$HOME/.terminfo" /etc/terminfo /lib/terminfo /usr/share/terminfo /usr/lib/terminfo; do
+    for file in "$base"/*/"$1"; do [ ! -e "$file" ] || return 0; done
+  done
+  return 1
+}
+if ! known "${TERM:-dumb}"; then
+  if [ -n "${TMUX:-}" ]; then TERM=screen-256color; else TERM=xterm-256color; fi
+  export TERM
+fi
+
+# Without UTF-8 umlauts and symbols break the line.
+if [ "$(locale charmap 2>/dev/null)" != UTF-8 ]; then
+  if command -v locale >/dev/null 2>&1; then
+    name=$(locale -a 2>/dev/null | grep -iE '^(C|en_US)\.utf-?8$' | head -n 1)
+  else
+    name=C.UTF-8
+  fi
+  if [ -n "$name" ]; then
+    unset LC_ALL
+    LC_CTYPE=$name
+    export LC_CTYPE
+  fi
+fi
+
+if [ -z "${TMUX:-}" ]; then
+  . "$NOCTRA_LEAN/colours"
+  system=$(. /etc/os-release 2>/dev/null && printf %s "$PRETTY_NAME") || system=
+  printf '\n  \033[%sm%s %s\033[0m  \033[%sm%s\033[0m\n' "1;$nc_accent" "$nc_icon" "${NOCTRA_NAME:-$(uname -n)}" "$nc_muted" "${system:-$(uname -sr)}"
+  # sshd leaves these out when a command is given.
+  if [ -n "${SSH_CONNECTION:-}" ] && [ ! -e "$HOME/.hushlogin" ]; then cat /run/motd.dynamic /etc/motd 2>/dev/null; fi
+fi
+
+case ${SHELL##*/} in
+  bash | zsh) shell=$SHELL ;;
+  '' | sh | ash | dash | ksh) shell=$(command -v bash || command -v zsh || command -v sh) ;;
+  # Another shell was chosen on purpose.
+  *) exec "$SHELL" -l ;;
+esac
+SHELL=$shell
+export SHELL
+case ${shell##*/} in
+  bash) exec "$shell" --rcfile "$NOCTRA_LEAN/bash_login" -i ;;
+  zsh)
+    NOCTRA_ZDOTDIR=${ZDOTDIR:-}
+    ZDOTDIR=$NOCTRA_LEAN
+    export NOCTRA_ZDOTDIR ZDOTDIR
+    exec "$shell" -l
+    ;;
+  *)
+    ENV=$NOCTRA_LEAN/shrc
+    export ENV
+    exec "$shell" -l
+    ;;
+esac

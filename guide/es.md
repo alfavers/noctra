@@ -27,6 +27,8 @@ Cada atajo empieza con **Ctrl+A**, después:
 
 Noctra encuentra los proyectos en `~/Projects` y carpetas parecidas.
 
+`noctra ssh` lleva tu prompt y tus atajos a servidores, `noctra container` a contenedores.
+
 ## git · Git
 
 - `gs` estado, `gd` cambios, `ga` preparar, `gc` commit

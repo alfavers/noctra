@@ -1,0 +1,37 @@
+# With the whole of Noctra on the server there is nothing to add.
+if [[ -o interactive && ${TERM:-dumb} != dumb && -z ${_nc_loaded:-} && -z ${NOCTRA_LOADED:-} ]]; then
+  typeset -g _nc_loaded=1
+  source $NOCTRA_LEAN/colours
+  source $NOCTRA_LEAN/common
+  # Only ever more, and a history that is not saved stays so.
+  (( ${HISTSIZE:-0} > 20000 )) || HISTSIZE=20000
+  (( ${SAVEHIST:-0} == 0 || SAVEHIST > 20000 )) || SAVEHIST=20000
+  setopt hist_ignore_dups hist_ignore_space auto_cd interactive_comments no_beep
+  autoload -Uz add-zsh-hook up-line-or-beginning-search down-line-or-beginning-search
+  zle -N up-line-or-beginning-search
+  zle -N down-line-or-beginning-search
+  bindkey '^[[A' up-line-or-beginning-search '^[OA' up-line-or-beginning-search
+  bindkey '^[[B' down-line-or-beginning-search '^[OB' down-line-or-beginning-search
+  bindkey '^[[1;5C' forward-word '^[[1;5D' backward-word '^[[H' beginning-of-line '^[[F' end-of-line '^[[3~' delete-char
+
+  _nc_prompt() {
+    local state=$? r='%{'$'\e[0m''%}' ref name=${NOCTRA_NAME:-%m} mark=$nc_accent e=$'\e['
+    (( state == 0 )) || mark=$nc_red
+    # The server may have a completion of its own.
+    if (( ! $+functions[compdef] )); then
+      autoload -Uz compinit && compinit -i -d $NOCTRA_LEAN/zcompdump
+      zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
+      zstyle ':completion:*' menu select
+    fi
+    [[ ${NOCTRA_PROMPT:-1} != 0 ]] || return $state
+    ref=$(_nc_branch)
+    ref=${ref//\%/%%}
+    unsetopt prompt_subst
+    PROMPT=$'\n'"%{${e}${nc_muted}m%}╭─%{${e}${nc_bg};${nc_accent_b}m%} ${nc_icon} %{${e}0;${_nc_user_style}m%} ${_nc_user//\%/%%} %{${e}0;${nc_orange};${nc_sel_b}m%}@${name} %{${e}0;1;${nc_fg};${nc_sel_b}m%} %(5~|…/%3~|%~) "
+    [[ -z $ref ]] || PROMPT+="%{${e}0;${nc_purple};${nc_alt_b}m%} "$'\ue0a0'" ${ref} "
+    PROMPT+="$r"$'\n'"%{${e}${nc_muted}m%}╰─%{${e}0;1;${mark}m%}❯$r "
+    RPROMPT=
+    return $state
+  }
+  add-zsh-hook precmd _nc_prompt
+fi

@@ -126,10 +126,12 @@ _noctra_complete() {
     doctor) items=(--fix) ;;
     run) (( CURRENT == 3 )) && items=(${(f)"$(noctra _tasks 2>/dev/null)"}) ;;
     new) (( CURRENT == 3 )) && items=(${(f)"$(noctra _templates)"}) ;;
+    ssh) items=(${(f)"$(noctra _hosts)"}) ;;
+    container) (( CURRENT == 3 )) && items=(${(f)"$(noctra _containers)"}) ;;
     lang) items=($NOCTRA_HOME/locales/*.sh(N:t:r)) ;;
     stack) items=($NOCTRA_HOME/config/mise/stacks/*.toml(N:t:r)) ;;
     restore) items=(${XDG_STATE_HOME:-$HOME/.local/state}/noctra/backups/*(N/:t)) ;;
-    install) items=(--yes --lang --theme --stacks --name --config-only --tools --no-tools --desktop --no-desktop --no-shell) ;;
+    install) items=(--yes --lang --theme --stacks --name --config-only --tools --no-tools --desktop --no-desktop --no-shell --lean) ;;
     ai) (( CURRENT == 3 )) && items=(side setup forget) || items=(claude openai mistral claude-code) ;;
     project) _directories; return ;;
   esac
