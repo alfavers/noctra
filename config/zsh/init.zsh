@@ -175,7 +175,7 @@ _noctra_complete() {
     stack) items=($NOCTRA_HOME/config/mise/stacks/*.toml(N:t:r)) ;;
     restore) items=(${XDG_STATE_HOME:-$HOME/.local/state}/noctra/backups/*(N/:t)) ;;
     install) items=(--yes --lang --theme --stacks --name --config-only --tools --no-tools --desktop --no-desktop --no-shell --lean) ;;
-    ai) (( CURRENT == 3 )) && items=(side setup forget) || items=(claude openai mistral claude-code) ;;
+    ai) (( CURRENT == 3 )) && items=(side setup forget) || items=(claude openai mistral ollama claude-code) ;;
     project) _directories; return ;;
   esac
   (( $#items )) && compadd -a items
@@ -206,14 +206,19 @@ bindkey '^X^E' edit-command-line
 # Alt+A turns the text in the command line into a command. It is never run automatically.
 _noctra_ai_command() {
   [[ -n $BUFFER ]] || return 0
-  local answer
+  local answer told
+  told=$(mktemp) || return 1
   zle -R "󱙺 …"
-  if answer=$(print -r -- "$BUFFER" | NO_COLOR=1 noctra _command 2>&1); then
-    # The request stays in the undo history: Ctrl+_ brings it back.
-    BUFFER=$answer CURSOR=$#answer
-  else
-    zle -M -- "$answer"
-  fi
+  {
+    # Hints go below the line, never into it.
+    if answer=$(print -r -- "$BUFFER" | NO_COLOR=1 noctra _command 2>|$told); then
+      # The request stays in the undo history: Ctrl+_ brings it back.
+      BUFFER=$answer CURSOR=$#answer
+    fi
+    [[ ! -s $told ]] || zle -M -- "$(<$told)"
+  } always {
+    command rm -f -- $told
+  }
 }
 zle -N _noctra_ai_command
 bindkey '^[a' _noctra_ai_command

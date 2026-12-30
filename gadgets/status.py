@@ -38,7 +38,7 @@ def entries():
         target, _, name = line.partition("\t")
         # The file may have been written by hand.
         target = understand(target)
-        if target:
+        if target and target not in [row[1] for row in result]:
             result.append([hashlib.sha256(target.encode()).hexdigest()[:12], target, clean(name, 40) or shown(target)])
     return result[:MOST]
 
@@ -207,7 +207,7 @@ def check(rows=None, tell=None):
         for key, one in now.items():
             before = old.get(key)
             times = before.get("silent", 0) if isinstance(before, dict) else 0
-            if one in silent and one["state"] == "bad" and isinstance(times, int):
+            if any(one is other for other in silent) and one["state"] == "bad" and isinstance(times, int):
                 one["silent"] = times + 1
                 if times < 2:
                     one.update(state="offline", why="offline")

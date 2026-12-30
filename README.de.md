@@ -77,8 +77,8 @@ Alles lässt sich einzeln ausschalten, und du wählst zwischen feiner und sparsa
 
 ## KI-Agent
 
-`noctra ai setup` wählt Anbieter und Modell: **Claude**, **OpenAI**, **Mistral** oder deine vorhandene Anmeldung bei
-**Claude Code**. API-Schlüssel liegen im Schlüsselbund des Systems oder in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`
+`noctra ai setup` wählt Anbieter und Modell: **Claude**, **OpenAI**, **Mistral**, deine vorhandene Anmeldung bei
+**Claude Code** oder mit **Ollama** ein Modell auf deinem eigenen Rechner, ohne Schlüssel und ohne Kosten. API-Schlüssel liegen im Schlüsselbund des Systems oder in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`
 und `MISTRAL_API_KEY`, nie im Klartext in einer Datei von Noctra. In WSL verschlüsselt sie Windows.
 
 ![KI-Seitenleiste neben dem Editor](docs/images/side.png)

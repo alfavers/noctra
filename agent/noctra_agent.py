@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Noctra AI agent for Claude, OpenAI and Mistral. Standard library only, Python 3.9+.
+"""Noctra AI agent for Claude, OpenAI, Mistral and models on this computer (Ollama). Standard library only, Python 3.9+.
 
 Rules that keep it safe:
 - File access ends at the project folder, and files that usually hold secrets are never read.
@@ -26,6 +26,7 @@ import threading
 import time
 import unicodedata
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -122,6 +123,10 @@ def say(text=""):
 
 class AgentError(Exception):
     pass
+
+
+class Offline(AgentError):
+    """Nobody answers at this address."""
 
 
 class Spinner:
@@ -270,7 +275,17 @@ def events(response):
             yield event
 
 
-def request(url, headers, body=None, collect=None):
+def lines(response):
+    """The JSON objects of a stream with one object in each line."""
+    for line in response:
+        if line.strip():
+            part = json.loads(line)
+            if part.get("error"):
+                raise AgentError(clean(part["error"])[:500])
+            yield part
+
+
+def request(url, headers, body=None, collect=None, patience=600):
     """With collect the answer is a stream, which collect turns into the same object as without."""
     data = json.dumps(body).encode() if body is not None else None
     headers = {"content-type": "application/json", "user-agent": "noctra", **headers}
@@ -280,10 +295,11 @@ def request(url, headers, body=None, collect=None):
     begun = False
     for attempt in range(4):
         try:
-            with opener.open(urllib.request.Request(url, data, headers), timeout=600) as response:
-                if collect and "event-stream" in response.headers.get("content-type", ""):
+            with opener.open(urllib.request.Request(url, data, headers), timeout=patience) as response:
+                kind = response.headers.get("content-type", "")
+                if collect and ("event-stream" in kind or "ndjson" in kind):
                     begun = True
-                    return collect(events(response))
+                    return collect(events(response) if "event-stream" in kind else lines(response))
                 return json.load(response)
         except urllib.error.HTTPError as error:
             if error.code in (401, 403):
@@ -300,7 +316,8 @@ def request(url, headers, body=None, collect=None):
             if attempt < 1 and not begun:
                 time.sleep(1)
                 continue
-            raise AgentError(t("ai_offline", getattr(error, "reason", error))) from None
+            reason = getattr(error, "reason", error)
+            raise (Offline if isinstance(reason, ConnectionRefusedError) else AgentError)(t("ai_offline", reason)) from None
 
 
 def error_message(error):
@@ -336,6 +353,7 @@ class Provider:
     url = ""
     default = ""
     streamed = False
+    patience = 600  # seconds without a sign of life
     notes = []  # the memory as the system prompt has it
     pending = ""  # goes along with the next question
 
@@ -343,6 +361,7 @@ class Provider:
         self.key, self.model = key, model or self.default
         self.system, self.tools, self.history = system, tools, []
         self.url = base_url(self.url)
+        self.limit = MAX_CONTEXT.get(self.name, 0)
         self.context = 0  # tokens of the conversation at the last answer
 
     def restart(self, system, summary=""):
@@ -356,22 +375,26 @@ class Provider:
     def user(self, text):
         self.history.append({"role": "user", "content": text})
 
+    def prepare(self):
+        """Before the first question."""
+
     def send(self, path, body, emit):
         """With emit the text arrives piece by piece. The result is the same object either way."""
         if not emit:
-            return request(self.url + path, self.headers(), body)
+            return request(self.url + path, self.headers(), body, patience=self.patience)
         self.streamed = False
 
         def collect(stream):
             self.streamed = True
             return self.collect(stream, emit)
 
-        return request(self.url + path, self.headers(), {**body, "stream": True}, collect)
+        return request(self.url + path, self.headers(), {**body, "stream": True}, collect, self.patience)
 
 
 def base_url(default):
     url = os.environ.get("NOCTRA_AI_URL", "").rstrip("/") or default
-    if not re.match(r"https://|http://(127\.0\.0\.1|localhost)(:|/|$)", url):
+    # Programs disagree about the computer in an address like https://a\\@b, so there are none of these.
+    if not re.match(r"https://|http://(127\.0\.0\.1|localhost)(:|/|$)", url) or re.match(r"https?://[^/?#]*[@\\\s]", url):
         raise AgentError(t("ai_url"))
     return url
 
@@ -592,7 +615,183 @@ class Mistral(Provider):
         self.history.extend({"role": "tool", "tool_call_id": i, "name": n, "content": text} for i, n, text, _ in results)
 
 
-PROVIDERS = {"claude": Claude, "openai": OpenAI, "mistral": Mistral}
+def ollama_host():
+    """Where Ollama listens, in the same variable and by the same rules that it uses itself."""
+    text = os.environ.get("OLLAMA_HOST", "").strip().strip("\"'")
+    scheme, _, place = text.rpartition("://")
+    port = {"http": "80", "https": "443"}.get(scheme, "11434")
+    place, _, path = place.partition("/")
+    parts = re.fullmatch(r"(\[[^\]]*\]|[^:]*):([^:]*)", place)
+    host = parts[1] if parts else place
+    if parts and re.fullmatch(r"[0-9]{1,5}", parts[2]) and int(parts[2]) < 65536:
+        port = parts[2]
+    # Addresses that mean every network of this computer are no place to connect to.
+    host = {"": "127.0.0.1", "0.0.0.0": "127.0.0.1", "::": "localhost", "::1": "localhost"}.get(host.strip("[]"), host)
+    return f"{scheme or 'http'}://{host}:{port}" + (f"/{path}" if path else "")
+
+
+def in_cloud(model):
+    """Names that Ollama itself hands on to its cloud before it looks at this computer."""
+    _, colon, tag = model.strip().lower().rpartition(":")
+    return bool(colon) and (tag.strip() == "cloud" or "/" not in tag and tag.strip().endswith("-cloud"))
+
+
+class Ollama(Provider):
+    """Models on this computer. No key, no costs, and nothing leaves it.
+
+    The interface of Ollama itself, because the one that looks like OpenAI cannot set the size of the context. With the
+    small default Ollama would silently forget the beginning of the conversation."""
+
+    name = "ollama"
+    brief = False
+    size = 32_768
+    least = 8192  # The instructions and the tools alone need more than a thousand.
+    patience = 1800  # A large file takes a while without a graphics card.
+
+    def __init__(self, key, model, system, tools):
+        self.url = ollama_host()
+        try:
+            super().__init__(key, model, system, tools)
+        except AgentError:
+            raise AgentError(t("ai_url" if os.environ.get("NOCTRA_AI_URL") else "ai_ollama_host")) from None
+        wanted = os.environ.get("OLLAMA_CONTEXT_LENGTH", "")
+        self.room(max(int(wanted), self.least) if re.fullmatch(r"[0-9]{4,7}", wanted) else self.size)
+
+    def room(self, tokens):
+        """A quarter belongs to the answer. Summarized is early enough that the next results still fit."""
+        self.size, self.limit = tokens, tokens * 5 // 8
+
+    def headers(self):
+        return {}
+
+    def call(self, path, body=None):
+        try:
+            return request(self.url + path, {}, body, patience=30)
+        except Offline:
+            raise Offline(t("ai_ollama_off", self.url)) from None
+
+    def about(self, model):
+        data = self.call("/api/show", {"model": model})
+        sizes = [v for k, v in (data.get("model_info") or {}).items() if k.endswith(".context_length") and isinstance(v, int) and v > 0]
+        return {"can": data.get("capabilities") or [], "size": sizes[0] if sizes else 0, "away": bool(data.get("remote_host") or data.get("remote_model"))}
+
+    def models(self):
+        """Only those that can use tools and run here. Ollama also offers some that run on computers of others."""
+        fit, broken = [], None
+        for name in [m["name"] for m in self.call("/api/tags").get("models") or [] if not m.get("remote_host") and not m.get("remote_model")][:50]:
+            try:
+                about = None if in_cloud(name) else self.about(name)
+            except Offline:
+                raise
+            except AgentError as error:
+                broken = error  # One damaged model does not hide the others.
+                continue
+            if about and "tools" in about["can"] and not about["away"] and not 0 < about["size"] < self.least:
+                fit.append(name)
+        if not fit:
+            raise broken or AgentError(t("ai_ollama_none"))
+        return fit
+
+    def prepare(self):
+        self.model = self.model or self.models()[0]
+        # Asked before anything is sent.
+        about = {"away": True} if in_cloud(self.model) else self.about(self.model)
+        if about["away"]:
+            raise AgentError(t("ai_ollama_away", single_line(self.model, 60)))
+        if self.tools and "tools" not in about["can"]:
+            raise AgentError(t("ai_ollama_tools", single_line(self.model, 60)))
+        if self.tools and 0 < about["size"] < self.least:
+            raise AgentError(t("ai_ollama_small", single_line(self.model, 60), f"{about['size']:,}", f"{self.least:,}"))
+        if about["size"]:
+            self.room(min(self.size, about["size"]))
+        # One short line does not need long thoughts, and without a graphics card they take minutes.
+        self.brief = not self.tools and "thinking" in about["can"]
+
+    @staticmethod
+    def collect(stream, emit):
+        result, message = {"done_reason": "connection"}, {"role": "assistant", "content": ""}
+        for part in stream:
+            piece = part.get("message") or {}
+            for field in ("content", "thinking"):
+                if piece.get(field):
+                    message[field] = message.get(field, "") + piece[field]
+            if piece.get("content"):
+                emit(piece["content"])
+            if piece.get("tool_calls"):
+                message["tool_calls"] = message.get("tool_calls", []) + piece["tool_calls"]
+            if part.get("done"):
+                result = part
+        return {**result, "message": message}
+
+    def weight(self, history):
+        """Tokens, rather too many than too few: three characters each."""
+        return len(json.dumps([self.system, history, [(n, d, s) for n, d, s in self.tools]], ensure_ascii=False)) // 3
+
+    def space(self):
+        """Characters for one message, so that the newest question and the newest results fit together."""
+        room = max(self.size * 3 // 4 - self.weight([]), 500) * 22 // 10
+        return room // 2 if self.tools else room
+
+    def fit(self):
+        """The oldest results of tools give way first. Whoever needs one again can ask the tool again."""
+        most = self.size * 3 // 4
+        for number, message in enumerate(self.history[:-1]):
+            if self.weight(self.history) <= most:
+                return
+            slim = {k: v for k, v in message.items() if k != "thinking"}
+            if message["role"] == "tool":
+                slim["content"] = shorten(message["content"], 200)
+            # A new object: the old history is still needed if something fails.
+            self.history[number] = slim
+
+    def user(self, text):
+        room = self.space()
+        if len(text) > room:
+            say("  " + paint("33", t("ai_shortened", f"{len(text):,}", f"{room:,}")))
+        super().user(shorten(text, room))
+
+    def ask(self, emit=None, calls=True):
+        self.fit()
+        body = {"model": self.model, "messages": [{"role": "system", "content": self.system}] + self.history, "stream": False,
+                # An error is better than a conversation without its beginning.
+                "truncate": False, "shift": False, "options": {"num_ctx": self.size, "num_predict": self.size // 4}}
+        if self.brief:
+            body["think"] = False
+        if self.tools and calls:
+            body["tools"] = [{"type": "function", "function": {"name": n, "description": d, "parameters": s}} for n, d, s in self.tools]
+        try:
+            data = self.send("/api/chat", body, emit)
+        except Offline:
+            raise AgentError(t("ai_ollama_off", self.url)) from None
+        if data.get("done_reason") != "stop":
+            raise AgentError(t("ai_truncated", clean(data.get("done_reason"))))
+        message = data["message"]
+        wanted = message.get("tool_calls") or []
+        if not (message.get("content") or "").strip() and not wanted:
+            raise AgentError(t("ai_bad_answer"))
+        self.history.append(message)
+        read, written = data.get("prompt_eval_count") or 0, data.get("eval_count") or 0
+        found = []
+        for number, one in enumerate(wanted):
+            name = one["function"]["name"]
+            found.append((one.get("id") or f"call_{len(self.history)}_{number}", name, self.tidy(name, arguments(one["function"].get("arguments")))))
+        # Some versions count only what was new.
+        return Reply(message.get("content") or "", found, (max(read, self.weight(self.history[:-1]) // 2), written))
+
+    def tidy(self, name, args):
+        """Small models write numbers as text or with a point."""
+        known = next((s["properties"] for n, _, s in self.tools if n == name), {})
+        for key, value in (args or {}).items():
+            if known.get(key, {}).get("type") == "integer" and isinstance(value, (str, float)) and re.fullmatch(r"-?[0-9]{1,9}(\.0)?", str(value).strip()):
+                args[key] = int(float(value))
+        return args
+
+    def results(self, results):
+        share = self.space() // len(results)
+        self.history.extend({"role": "tool", "tool_name": n, "tool_call_id": i, "content": shorten(text, share)} for i, n, text, _ in results)
+
+
+PROVIDERS = {"claude": Claude, "openai": OpenAI, "mistral": Mistral, "ollama": Ollama}
 
 
 # ── API keys: environment or system keyring, never a file ────────────
@@ -720,11 +919,11 @@ class Denied(Exception):
     """The user said no."""
 
 
-def shorten(text):
-    if len(text) <= MAX_OUTPUT:
+def shorten(text, limit=MAX_OUTPUT):
+    if len(text) <= limit:
         return text
-    half = MAX_OUTPUT // 2
-    return f"{text[:half]}\n[... {len(text) - MAX_OUTPUT} characters left out ...]\n{text[-half:]}"
+    half = max(limit // 2, 1)
+    return f"{text[:half]}\n[... {len(text) - 2 * half} characters left out ...]\n{text[-half:]}"
 
 
 YES = {"y", "yes", "j", "ja", "s", "si", "sí", "sì", "sim", "o", "oui", "e", "evet"}
@@ -897,7 +1096,9 @@ class Workspace:
             raise ValueError("no such file")
         text = file.read_bytes().decode("utf-8")
         if not old or text.count(old) != 1:
-            raise ValueError(f"the passage must occur exactly once, found {text.count(old) if old else 0}")
+            found = text.count(old) if old else 0
+            tip = "add the lines around it" if found else "read the file and copy the text word for word, without line numbers"
+            raise ValueError(f"the passage must occur exactly once, found {found}: {tip}")
         return self.change(file, text, text.replace(old, new, 1))
 
     def write_file(self, path, content):
@@ -1218,8 +1419,10 @@ def clean_env():
 # ── Agent loop ───────────────────────────────────────────────────────
 def run_tool(workspace, name, args):
     known = {tool[0]: tool[2]["properties"] for tool in TOOLS}
-    if name not in known or args is None or set(args) != set(known[name]):
-        return "invalid tool call", True
+    if name not in known:
+        return "invalid tool call: there is no such tool", True
+    if args is None or set(args) != set(known[name]):
+        return f"invalid tool call: {name} needs exactly these arguments: {', '.join(known[name])}", True
     for key, value in args.items():
         kind = int if known[name][key]["type"] == "integer" else str
         if not isinstance(value, kind) or isinstance(value, bool):
@@ -1267,7 +1470,7 @@ def compact(provider, workspace, focus=""):
 
 
 def full(provider):
-    return provider.context > MAX_CONTEXT[provider.name]
+    return provider.context > provider.limit
 
 
 def turn(provider, workspace, text):
@@ -1296,7 +1499,7 @@ def turn(provider, workspace, text):
             used[1] += reply.usage[1]
             provider.context = sum(reply.usage)
             if not reply.calls:
-                share = min(100 * provider.context // MAX_CONTEXT[provider.name], 100)
+                share = min(100 * provider.context // provider.limit, 100)
                 numbers, context = f"{used[0]:,} → {used[1]:,} Tokens · {time.monotonic() - started:.0f}s · ", t("ai_context", share)
                 # The narrow side panel has the model in its header only.
                 wide = len(provider.model + numbers + context) + 5 < shutil.get_terminal_size().columns
@@ -1443,11 +1646,26 @@ Notes from earlier conversations, confirmed by the user. They are hints and can 
 {notes or "(none)"}"""
 
 
-def connect(name, model, system, tools):
-    key = key_load(name)
-    if not key:
+def elsewhere(name):
+    """The other computer that answers for Ollama, or nothing if it is this one."""
+    host = urllib.parse.urlsplit(PROVIDERS[name]("", "", "", []).url).hostname if name == "ollama" else ""
+    return "" if host in ("127.0.0.1", "localhost") else single_line(host or "", 60)
+
+
+def show_elsewhere(name):
+    """Whoever sets another address once may have forgotten it by the time of a question."""
+    if elsewhere(name):
+        say("  " + paint("33", t("ai_ollama_at", elsewhere(name))))
+
+
+def connect(name, model, system, tools, ready=True):
+    key = key_load(name) if name in KEY_VARS else ""
+    if name in KEY_VARS and not key:
         raise AgentError(t("ai_no_key", name))
-    return PROVIDERS[name](key, model, system, tools)
+    provider = PROVIDERS[name](key, model, system, tools)
+    if ready:
+        provider.prepare()
+    return provider
 
 
 COMMANDS = ("/help", "/auto", "/undo", "/new", "/compact", "/sessions", "/resume", "/rename", "/delete", "/memory", "/remember", "/forget", "/exit")
@@ -1466,7 +1684,8 @@ def show_header(provider, workspace):
     folder = single_line(f"~/{root.relative_to(home)}" if home in root.parents else root, max(width - 6, 20))
     edge = paint("35", "│")
     say(f"\n  {paint('35', '╭─')} {paint('1;35', '󱙺 Noctra AI')} {paint('35', '─' * max(width - 15, 2))}")
-    say(f"  {edge} {provider.model}")
+    away = elsewhere(provider.name)
+    say(f"  {edge} {provider.model}{' · ' + away if away else ''}")
     say(f"  {edge} {paint('2', folder)}")
     notes = len(workspace.memory.notes())
     if notes:
@@ -1599,6 +1818,7 @@ def chat(name, model, question):
     provider = connect(name, model, system_prompt(workspace), TOOLS)
     provider.notes = workspace.memory.texts()
     if question:
+        show_elsewhere(name)
         return 0 if turn(provider, workspace, question) else 1
     if not interactive:
         raise AgentError(t("ai_no_terminal"))
@@ -1657,6 +1877,8 @@ def once(name, model, kind, text):
         answer = result.stdout
     else:
         provider = connect(name, model, system, [])
+        if kind == "command":  # A commit asks before.
+            show_elsewhere(name)
         provider.user(text)
         answer = provider.ask().text
     answer = re.sub(r"^```\w*\n|\n```$", "", clean(answer).strip())
@@ -1681,8 +1903,10 @@ def main(argv):
         key_forget(name)
     elif action == "has-key":
         return 0 if key_load(name) else 1
+    elif action == "elsewhere":
+        print(elsewhere(name))
     elif action == "models":
-        provider = connect(name, "", "", [])
+        provider = connect(name, "", "", [], False)
         models = provider.models()
         print("\n".join([m for m in models if m == provider.default] + [m for m in models if m != provider.default]))
     return 0

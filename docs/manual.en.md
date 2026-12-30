@@ -300,6 +300,13 @@ This way has not been tested on a real Windows computer yet.
 `noctra ai setup` sets up the provider, `noctra ai` starts the conversation, `noctra ai "question"` runs a single task.
 Answers appear paragraph by paragraph as they are written. Ctrl+C stops the agent. `noctra ai forget` deletes the stored keys.
 
+**Ollama:** `noctra ai setup ollama` uses a model on your own computer, without a key and without costs. Your code and your questions
+stay there. Install Ollama from ollama.com and load a model that can use tools, for example `ollama pull qwen3:8b`. The setup only
+offers suitable models, and none that Ollama runs in its cloud. Small models make more mistakes than the large ones of the
+providers, so check their changes carefully. Without a graphics card an answer can take minutes. Noctra uses a context of 32,768
+tokens, `OLLAMA_CONTEXT_LENGTH=65536` allows longer conversations and needs more memory. The agent needs a model with at least 8,192.
+`OLLAMA_HOST` names another address. If it is another computer, it needs https, and your code goes there.
+
 **Side panel:** Ctrl+Shift+I or Alt+I opens and closes it, in tmux also Ctrl+A and then a. `noctra ai side`
 does the same. The agent keeps working while the panel is closed, only `/exit` ends it. Every project has its own conversation.
 

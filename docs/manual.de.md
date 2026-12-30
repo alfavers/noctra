@@ -300,6 +300,13 @@ Dieser Weg ist noch nicht auf einem echten Windows-Rechner geprüft.
 `noctra ai setup` richtet den Anbieter ein, `noctra ai` startet das Gespräch, `noctra ai "Frage"` stellt eine einzelne Aufgabe.
 Antworten erscheinen absatzweise, während sie entstehen. Strg+C hält den Agenten an. `noctra ai forget` löscht die gespeicherten Schlüssel.
 
+**Ollama:** `noctra ai setup ollama` nutzt ein Modell auf deinem eigenen Rechner, ohne Schlüssel und ohne Kosten. Dein Code und deine
+Fragen bleiben dort. Installiere Ollama von ollama.com und lade ein Modell, das Werkzeuge benutzen kann, zum Beispiel `ollama pull qwen3:8b`.
+Die Einrichtung bietet nur passende Modelle an und keine, die Ollama in seiner Cloud ausführt. Kleine Modelle machen mehr Fehler als die
+großen der Anbieter, sieh dir ihre Änderungen also genau an. Ohne Grafikkarte kann eine Antwort Minuten dauern. Noctra nutzt einen Kontext
+von 32.768 Tokens, `OLLAMA_CONTEXT_LENGTH=65536` erlaubt längere Gespräche und braucht mehr Arbeitsspeicher. Der Agent braucht ein Modell mit mindestens 8.192.
+`OLLAMA_HOST` nennt eine andere Adresse. Ist es ein anderer Rechner, braucht er https, und dein Code geht dorthin.
+
 **Seitenleiste:** Strg+Umschalt+I oder Alt+I öffnet und schließt sie, in tmux auch Strg+A und dann a. `noctra ai side`
 macht dasselbe. Der Agent arbeitet weiter, wenn sie zu ist, erst `/exit` beendet ihn. Jedes Projekt hat sein eigenes Gespräch.
 

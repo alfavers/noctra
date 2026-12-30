@@ -52,7 +52,7 @@ Kendi ayarlarınızın yeri: `~/.config/noctra/nvim.lua`.
 
 ## ai · AI ajanı
 
-`noctra ai setup` Claude, OpenAI veya Mistral’ı kurar. Ardından `ai` projede sohbeti başlatır.
+`noctra ai setup` Claude, OpenAI, Mistral veya bilgisayarındaki bir modeli (Ollama) kurar. Ardından `ai` projede sohbeti başlatır.
 
 - Neye ihtiyacınız varsa yazmanız yeterli: "Testin neden başarısız olduğunu bul."
 - Her değişiklik ve her komut önce onay ister. `/auto` ajanın kendi başına çalışmasını sağlar, `/undo` değişiklikleri geri alır.

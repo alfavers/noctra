@@ -300,6 +300,13 @@ Bu yol henüz gerçek bir Windows bilgisayarında test edilmedi.
 `noctra ai setup` sağlayıcıyı kurar, `noctra ai` sohbeti başlatır, `noctra ai "soru"` tek bir görev çalıştırır.
 Yanıtlar yazıldıkça paragraf paragraf görünür. Ctrl+C ajanı durdurur. `noctra ai forget` kayıtlı anahtarları siler.
 
+**Ollama:** `noctra ai setup ollama` kendi bilgisayarındaki bir modeli kullanır, anahtar ve ücret gerekmez. Kodun ve soruların orada
+kalır. Ollama’yı ollama.com adresinden kur ve araç kullanabilen bir model yükle, örneğin `ollama pull qwen3:8b`. Kurulum yalnızca uygun
+modelleri sunar, Ollama’nın kendi bulutunda çalıştırdıklarını sunmaz. Küçük modeller, sağlayıcıların büyük modellerinden daha çok hata
+yapar, bu yüzden değişikliklerini dikkatle incele. Ekran kartı yoksa bir yanıt dakikalar sürebilir. Noctra 32.768 token’lık bir bağlam
+kullanır; `OLLAMA_CONTEXT_LENGTH=65536` daha uzun sohbetlere izin verir ve daha çok bellek ister. Ajan en az 8.192 token’lık bir model ister.
+`OLLAMA_HOST` başka bir adres belirtir. Başka bir bilgisayarsa https gerekir ve kodun oraya gider.
+
 **Yan panel:** Ctrl+Shift+I veya Alt+I paneli açar ve kapatır, tmux içinde ayrıca Ctrl+A ve sonra a. `noctra ai side`
 aynısını yapar. Panel kapalıyken ajan çalışmaya devam eder, onu yalnızca `/exit` sonlandırır. Her projenin kendi sohbeti vardır.
 

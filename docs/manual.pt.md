@@ -122,9 +122,9 @@ F10 e F11 também funcionam: próxima linha e entrar na função. No GNOME Termi
 | `noctra focus 25` / `noctra focus stop` | temporizador com um aviso no fim |
 | `noctra todo Text` / `noctra todo done 1` | anotar uma tarefa / marcar como feita |
 | `noctra agenda` / `noctra agenda add` | os compromissos das próximas duas semanas / adicionar um calendário |
-| `noctra status` / `noctra status add dono/projeto` | estado dos teus sites e da tua CI / vigiar um site ou um projeto do GitHub |
-| `noctra gadgets new cafe` / `noctra gadgets test cafe` | criar um gadget teu / experimentá-lo |
-| `noctra notify 30` / `noctra notify off` | notificação para comandos com mais de 30 segundos / desligá-la |
+| `noctra status` / `noctra status add dono/projeto` | estado dos seus sites e da sua CI / monitorar um site ou um projeto do GitHub |
+| `noctra gadgets new cafe` / `noctra gadgets test cafe` | criar um gadget próprio / testá-lo |
+| `noctra notify 30` / `noctra notify off` | notificação para comandos com mais de 30 segundos / desativá-la |
 | `noctra lang` | trocar o idioma |
 | `noctra stack` / `noctra stack rust` | mostrar e adicionar linguagens de programação |
 | `noctra keys` | atalhos |
@@ -226,31 +226,31 @@ Ali vive um gato. Ele corre quando o processador tem muito a fazer, dança com a
 - **Ligar e desligar:** `noctra gadgets` mostra todos, no painel pressione `e`. Direto: `noctra gadgets off cat media`, `noctra gadgets bar off` para o tmux, `noctra gadgets welcome off` para a saudação e `noctra gadgets off` para tudo.
 - **Fina ou econômica:** `noctra gadgets quality high` desenha o gato e o céu com o dobro da resolução e mais fluidez, `eco` com pontos maiores e menos processamento. `auto` usa a fina, e a econômica na bateria e por SSH. No painel, a tecla `h` alterna.
 - **Tempo:** só depois de `noctra gadgets city Recife`. O Open-Meteo.com recebe então o nome para a pesquisa e depois só a posição, arredondada para cerca de um quilômetro. `noctra gadgets city off` a apaga, `noctra gadgets unit f` mostra Fahrenheit. Dados: Open-Meteo.com, CC BY 4.0.
-- **Compromissos:** `noctra agenda add` pede um ficheiro de calendário, uma pasta com esses ficheiros ou o endereço privado de um calendário (iCal, `https://…`), como o oferecem Google, Outlook, iCloud e Nextcloud. O Noctra lê-o a cada 15 minutos e nunca altera nada nele. O endereço é como uma palavra-passe: fica em `~/.config/noctra/calendars.txt`, só tu podes ler esse ficheiro e o `noctra sync` deixa-o de fora. O tmux mostra só a hora do próximo compromisso, nunca o título.
+- **Compromissos:** `noctra agenda add` pede um arquivo de calendário, uma pasta com esses arquivos ou o endereço privado de um calendário (iCal, `https://…`), como Google, Outlook, iCloud e Nextcloud oferecem. O Noctra o lê a cada 15 minutos e nunca altera nada nele. O endereço é como uma senha: fica em `~/.config/noctra/calendars.txt`, só você pode ler esse arquivo, e `noctra sync` o deixa de fora. O tmux mostra apenas a hora do próximo compromisso, nunca o título.
 - **GitHub:** desligado no início. `noctra gadgets on github` mostra os pull requests abertos pelo seu login do `gh`.
-- **Estado:** `noctra status add example.com` vigia um site, `noctra status add dono/projeto` a CI de um projeto do GitHub com o teu `gh` ligado, mesmo que a CI corra noutro lugar e só informe o GitHub. O Noctra pergunta a cada 5 minutos enquanto o tmux com a sua barra ou o painel estiver aberto. Se algo falha, olha uma segunda vez antes de enviar uma notificação, e avisa de novo quando volta a funcionar. O cartão também avisa 14 dias antes de um certificado terminar. `noctra status` termina com o código 1 se algo falha e com 3 se não conseguiu saber, prático em scripts. Os endereços ficam em `~/.config/noctra/status.txt` neste computador.
+- **Estado:** `noctra status add example.com` monitora um site, `noctra status add dono/projeto` a CI de um projeto do GitHub com o seu `gh` conectado, mesmo que a CI rode em outro lugar e só informe o GitHub. O Noctra pergunta a cada 5 minutos enquanto o tmux com a sua barra ou o painel estiver aberto. Se algo falha, ele olha uma segunda vez antes de enviar uma notificação e avisa de novo quando volta a funcionar. O cartão também avisa 14 dias antes de um certificado vencer. `noctra status` termina com o código 1 se algo falha e com 3 se não conseguiu saber, prático em scripts. Os endereços ficam em `~/.config/noctra/status.txt` neste computador.
 - **Relógio mundial:** `noctra gadgets world America/New_York Asia/Tokyo`.
 - Todos os outros valores ficam no seu computador. Alguns não existem em todo lugar: música só no Linux, a temperatura do processador não no macOS.
 - Os gadgets precisam de `python3`. Com `noctra motion off` a imagem fica parada.
 
-## Gadgets teus
+## Seus próprios gadgets
 
-`noctra gadgets new cafe` cria um pequeno programa em `~/.config/noctra/gadgets`, `noctra gadgets test cafe` executa-o e mostra o cartão e todos os erros. A linguagem é livre.
+`noctra gadgets new cafe` cria um pequeno programa em `~/.config/noctra/gadgets`, `noctra gadgets test cafe` o executa e mostra o cartão e todos os erros. A linguagem é livre.
 
-- O que ele escreve torna-se o cartão. A primeira linha é também o texto curto para o tmux e a saudação. Um tabulador leva o resto de uma linha para a direita.
-- `:green Texto` dá cor a uma linha (red, orange, yellow, green, cyan, blue, purple, pink, muted), `:bar 70` desenha uma barra em percentagem, `:graph 1 4 2 8` uma curva.
-- Comentários no início do ficheiro decidem como aparece: `noctra-title`, `noctra-icon`, `noctra-every` (`30s`, `5m`, `1h`), `noctra-bar: on` para o tmux e `noctra-greeting: on` para a saudação.
-- Um programa destes corre com os teus direitos, por isso junta só o que conheces. O Noctra inicia apenas programas que te pertencem e que mais ninguém pode alterar, e para-os após 20 segundos. `noctra sync` não os copia.
-- Sem texto não há cartão. `noctra gadgets off cafe` desliga-o, e um painel aberto encontra um gadget novo depois de reiniciado.
+- O que ele escreve vira o cartão. A primeira linha também é o texto curto para o tmux e a saudação. Um tab leva o resto de uma linha para a direita.
+- `:green Texto` dá cor a uma linha (red, orange, yellow, green, cyan, blue, purple, pink, muted), `:bar 70` desenha uma barra em porcentagem, `:graph 1 4 2 8` uma curva.
+- Comentários no início do arquivo decidem como ele aparece: `noctra-title`, `noctra-icon`, `noctra-every` (`30s`, `5m`, `1h`), `noctra-bar: on` para o tmux e `noctra-greeting: on` para a saudação.
+- Um programa assim roda com as suas permissões, então adicione só o que você conhece. O Noctra inicia apenas programas que pertencem a você e que mais ninguém pode alterar, e os encerra após 20 segundos. `noctra sync` não os copia.
+- Sem texto não há cartão. `noctra gadgets off cafe` o desativa, e um painel aberto encontra um gadget novo depois de reiniciado.
 
 ## Notificações
 
-Se um comando demorou mais de 20 segundos e a sua janela não está à vista, uma notificação diz que terminou ou falhou. `noctra notify 60` muda o tempo, `noctra notify off` desliga-a, `noctra notify test` envia uma de teste.
+Se um comando demorou mais de 20 segundos e a janela dele não está à vista, uma notificação diz que ele terminou ou falhou. `noctra notify 60` muda o tempo, `noctra notify off` desativa, `noctra notify test` envia uma de teste.
 
-- Só indica o programa, por exemplo `just test`, nunca opções, nomes de ficheiros ou o que vem depois.
-- Editores, `ssh`, `less` e outros programas em que trabalhas ficam em silêncio, tal como tudo o que terminas com Ctrl+C. Para juntar mais: `NOCTRA_QUIET=(name)` em `~/.config/noctra/local.zsh`.
-- Por SSH, é o teu próprio terminal que a mostra: kitty, Foot, iTerm2, Ghostty e WezTerm conseguem fazê-lo.
-- Se um terminal não revela se a sua janela está à frente, a notificação chega sempre. Num Mac, o Noctra vê então que programa está à frente.
+- Ela cita só o programa, por exemplo `just test`, nunca opções, nomes de arquivos ou o que vem depois.
+- Editores, `ssh`, `less` e outros programas em que você trabalha ficam em silêncio, assim como tudo o que você encerra com Ctrl+C. Para acrescentar mais: `NOCTRA_QUIET=(name)` em `~/.config/noctra/local.zsh`.
+- Por SSH, o seu próprio terminal a mostra: kitty, Foot, iTerm2, Ghostty e WezTerm conseguem fazer isso.
+- Se um terminal não revela se a janela dele está na frente, a notificação sempre chega. No Mac, o Noctra verifica então qual programa está na frente.
 
 ## Terminais
 
@@ -299,6 +299,13 @@ Este caminho ainda não foi testado em um computador Windows real.
 
 `noctra ai setup` configura o provedor, `noctra ai` inicia a conversa, `noctra ai "pergunta"` executa uma única tarefa.
 As respostas aparecem parágrafo por parágrafo, à medida que são escritas. Ctrl+C interrompe o agente. `noctra ai forget` exclui as chaves armazenadas.
+
+**Ollama:** `noctra ai setup ollama` usa um modelo no seu próprio computador, sem chave e sem custos. Seu código e suas perguntas ficam
+lá. Instale o Ollama a partir de ollama.com e carregue um modelo que saiba usar ferramentas, por exemplo `ollama pull qwen3:8b`. A configuração
+só oferece modelos adequados e nenhum que o Ollama execute na nuvem dele. Modelos pequenos cometem mais erros do que os grandes
+dos provedores, então verifique bem as alterações deles. Sem placa de vídeo, uma resposta pode levar minutos. O Noctra usa um contexto de
+32.768 tokens, `OLLAMA_CONTEXT_LENGTH=65536` permite conversas mais longas e precisa de mais memória. O agente precisa de um modelo com pelo menos 8.192.
+`OLLAMA_HOST` indica outro endereço. Se for outro computador, ele precisa de https, e seu código vai para lá.
 
 **Painel lateral:** Ctrl+Shift+I ou Alt+I abre e fecha o painel, no tmux também Ctrl+A e depois a. `noctra ai side`
 faz o mesmo. O agente continua trabalhando com o painel fechado, só `/exit` o encerra. Cada projeto tem sua própria conversa.

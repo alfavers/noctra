@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.24.0 – 30.12.2026
+
+- `noctra ai setup ollama`: der Agent arbeitet mit einem Modell auf dem eigenen Rechner, ohne Schlüssel und ohne Kosten. Angeboten werden nur Modelle, die Werkzeuge benutzen können und wirklich hier laufen. Lange Gespräche werden rechtzeitig zusammengefasst, statt dass das Modell ihren Anfang still vergisst. Auch `noctra commit` und Alt+A arbeiten damit
+- Portugiesisch: die Texte der letzten beiden Versionen sind jetzt im gleichen brasilianischen Portugiesisch wie der Rest
+- `noctra status`: eine doppelt eingetragene Webseite zählt nur noch einmal
+
 ## 1.23.0 – 30.12.2026
 
 - `noctra status`: überwacht Webseiten (Antwort, Tempo, Ende des Zertifikats) und die CI von GitHub-Projekten, auch eine CI, die auf dem eigenen Rechner läuft und GitHub nur das Ergebnis meldet. Störungen zuerst im Dashboard und in tmux, dazu eine Benachrichtigung, wenn etwas ausfällt und wenn es wieder läuft

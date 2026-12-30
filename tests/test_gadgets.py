@@ -302,6 +302,10 @@ class Gadgets(unittest.TestCase):
                     unittest.mock.patch.object(status, "repository", lambda target: dict(answers[target])):
                 now = status.check([[target, target, target] for target in answers])
             self.assertEqual([one["state"] for one in now.values()], expected)
+        # The one that was heard looks the same as the silent ones in every other way, but it is not one of them.
+        with unittest.mock.patch.object(status, "_site_twice", lambda target: dict(down)):
+            now = status.check([[t, t, t] for t in ("https://a.example", "https://b.example", "http://localhost:1")])
+        self.assertEqual([one["state"] for one in now.values()], ["offline", "offline", "bad"])
         # Two websites on one server that says no: that is a failure. Without any answer it is one after a while.
         rows, told = [["1", "https://a.example", "A"], ["2", "https://b.example", "B"]], []
         answer = fine
@@ -324,7 +328,7 @@ class Gadgets(unittest.TestCase):
         self.assertTrue(status.site(self.server([None]))["heard"])
 
     def test_a_file_written_by_hand(self):
-        sensors.write(status.FILE, "https://[x\nhttps:///x\tA\n\na.example\n x/y \tMine\nhttps://github.com/c/d\n")
+        sensors.write(status.FILE, "https://[x\nhttps:///x\tA\n\na.example\n x/y \tMine\nhttps://github.com/c/d\nhttps://a.example\tTwice\nx/y\n")
         self.assertEqual([row[1:] for row in status.entries()], [["https://a.example", "a.example"], ["x/y", "Mine"], ["c/d", "c/d"]])
 
     def test_status_on_screen(self):

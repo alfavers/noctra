@@ -1,15 +1,21 @@
 # shellcheck shell=bash
 # AI agent: choice of the provider. The agent itself is agent/noctra_agent.py.
 
-AI_PROVIDERS='claude openai mistral claude-code'
+AI_PROVIDERS='claude openai mistral ollama claude-code'
 
 _agent() { NOCTRA_LANG=$NOCTRA_LANG python3 "$NOCTRA_HOME/agent/noctra_agent.py" "$@"; }
 
 ai_label() {
+  local host=
   case $1 in
     claude) echo 'Claude (Anthropic API)' ;;
     openai) echo 'OpenAI' ;;
     mistral) echo 'Mistral' ;;
+    ollama)
+      # Another computer must never be called this one.
+      [ -z "${OLLAMA_HOST:-}${NOCTRA_AI_URL:-}" ] || host=$(_agent elsewhere ollama 2>/dev/null) || host='?'
+      if [ -n "$host" ]; then t ai_ollama_at "$host"; else t ai_ollama; fi
+      ;;
     claude-code) t ai_claude_code ;;
   esac
 }
@@ -37,11 +43,16 @@ ai_setup() { # [provider]
       return 1
     }
   else
-    _agent has-key "$provider" || _agent key "$provider" || return 1
-    if [ -t 0 ] && has fzf; then
+    [ "$provider" = ollama ] || _agent has-key "$provider" || _agent key "$provider" || return 1
+    # Ollama has no key that could be checked, so the list of models shows whether it is ready.
+    if [ "$provider" = ollama ] || { [ -t 0 ] && has fzf; }; then
       model=$(_agent models "$provider") || return 1
+    fi
+    if [ -t 0 ] && has fzf; then
       model=$(printf '%s\n' "$model" | awk '{ print $0 "\t" $0 }' | pick "$(t ai_pick_model)" "$(t pick_hint)") || return 0
       conf_set "ai_model_$provider" "$model"
+    elif [ "$provider" = ollama ] && ! printf '%s\n' "$model" | in_list "$(ai_model ollama)"; then
+      conf_set ai_model_ollama "${model%%$'\n'*}"
     fi
   fi
   conf_set ai_provider "$provider"

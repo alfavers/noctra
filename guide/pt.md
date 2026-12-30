@@ -52,7 +52,7 @@ Suas próprias configurações ficam em `~/.config/noctra/nvim.lua`.
 
 ## ai · Agente de IA
 
-`noctra ai setup` configura Claude, OpenAI ou Mistral. Depois disso, `ai` inicia a conversa no projeto.
+`noctra ai setup` configura Claude, OpenAI, Mistral ou um modelo no seu computador (Ollama). Depois disso, `ai` inicia a conversa no projeto.
 
 - Basta escrever o que você precisa: “Descubra por que o teste falha.”
 - Cada alteração e cada comando pede confirmação antes. `/auto` deixa o agente trabalhar sozinho, `/undo` desfaz as alterações.
@@ -69,8 +69,8 @@ Os arquivos que o agente lê vão para o provedor que você escolheu. Arquivos c
 - `noctra motion off` desativa todas as animações, `noctra motion on` ativa de novo.
 - `noctra dash` abre o painel com tempo, computador e gato. `noctra gadgets` liga ou desliga cada parte, `noctra gadgets city Recife` escolhe a cidade.
 - `noctra focus 25` mede uma sessão de foco, `noctra todo Texto` guarda uma tarefa.
-- `noctra agenda add` junta o teu calendário, `noctra agenda` mostra-o. `noctra notify 30` avisa quando um comando longo termina.
-- `noctra status add example.com` vigia um site ou, com `dono/projeto`, uma CI. `noctra gadgets new cafe` cria um gadget teu.
+- `noctra agenda add` adiciona o seu calendário, `noctra agenda` o mostra. `noctra notify 30` avisa quando um comando longo termina.
+- `noctra status add example.com` monitora um site ou, com `dono/projeto`, uma CI. `noctra gadgets new cafe` cria um gadget próprio.
 - `noctra stack` instala linguagens de programação.
 - Suas próprias configurações do Zsh ficam em `~/.config/noctra/local.zsh`.
 - `noctra sync` leva suas configurações para outros computadores, criptografadas.

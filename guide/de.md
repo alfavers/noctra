@@ -52,7 +52,7 @@ Eigene Einstellungen gehören nach `~/.config/noctra/nvim.lua`.
 
 ## ai · KI-Agent
 
-`noctra ai setup` richtet Claude, OpenAI oder Mistral ein. Danach startet `ai` das Gespräch im Projekt.
+`noctra ai setup` richtet Claude, OpenAI, Mistral oder ein Modell auf deinem Rechner (Ollama) ein. Danach startet `ai` das Gespräch im Projekt.
 
 - Schreib einfach, was du brauchst: „Finde heraus, warum der Test fehlschlägt.“
 - Jede Änderung und jeder Befehl fragt nach. `/auto` lässt den Agenten selbstständig arbeiten, `/undo` nimmt Änderungen zurück.

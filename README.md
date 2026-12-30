@@ -79,7 +79,8 @@ where you are. `noctra gadgets` switches each one on or off, and you choose betw
 
 ## AI agent
 
-`noctra ai setup` selects **Claude**, **OpenAI**, **Mistral** or your existing **Claude Code** login. API keys stay in the
+`noctra ai setup` selects **Claude**, **OpenAI**, **Mistral**, your existing **Claude Code** login or a model on your own computer
+with **Ollama**, without a key and without costs. API keys stay in the
 system keyring or in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `MISTRAL_API_KEY`. In WSL, Windows encrypts them.
 
 ![AI side panel next to the editor](docs/images/side.png)

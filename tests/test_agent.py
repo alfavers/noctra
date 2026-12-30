@@ -1,4 +1,4 @@
-"""The agent against local servers that speak the three provider formats."""
+"""The agent against local servers that speak the formats of the providers."""
 import http.server
 import json
 import os
@@ -58,6 +58,16 @@ def mistral(body, step):
         {"type": "thinking", "thinking": []}, {"type": "text", "text": "done: " + result["content"]}]}}]}
 
 
+def ollama(body, step):
+    assert body["messages"][0]["role"] == "system" and body["options"]["num_ctx"] > 4096 and body["truncate"] is False
+    if step == 0:
+        return {"done": True, "done_reason": "stop", "message": {"role": "assistant", "content": "", "thinking": "hm", "tool_calls": [
+            {"id": "c1", "function": {"index": 0, "name": "edit_file", "arguments": CALL}}]}}
+    result = body["messages"][3]
+    assert result["role"] == "tool" and result["tool_name"] == "edit_file"
+    return {"done": True, "done_reason": "stop", "message": {"role": "assistant", "content": "done: " + result["content"]}}
+
+
 def stream(name, data):
     """The same answer the way each provider streams it, with text and arguments in small pieces."""
     def pieces(text):
@@ -81,6 +91,12 @@ def stream(name, data):
             yield {"type": "content_block_stop", "index": i}
         yield {"type": "message_delta", "delta": {"stop_reason": data["stop_reason"]}, "usage": {"output_tokens": 2}}
         yield {"type": "message_stop"}
+    elif name == "ollama":
+        message = data["message"]
+        for field in ("thinking", "content"):
+            yield from ({"message": {"role": "assistant", "content": "", field: p}, "done": False} for p in pieces(message.get(field, "")))
+        yield from ({"message": {"role": "assistant", "content": "", "tool_calls": [c]}, "done": False} for c in message.get("tool_calls", []))
+        yield {**data, "message": {"role": "assistant", "content": ""}, "prompt_eval_count": 7, "eval_count": 2}
     else:
         choice = data["choices"][0]
         content = choice["message"]["content"]
@@ -95,7 +111,7 @@ def stream(name, data):
 
 
 SCRIPTS = {"claude": ("/v1/messages", "x-api-key", claude), "openai": ("/v1/responses", "authorization", openai),
-           "mistral": ("/v1/chat/completions", "authorization", mistral)}
+           "mistral": ("/v1/chat/completions", "authorization", mistral), "ollama": ("/api/chat", None, ollama)}
 
 
 # Never the keyring of the person who runs the tests: these two stand in for the programs that open it.
@@ -116,13 +132,16 @@ class Server:
 
         class Handler(http.server.BaseHTTPRequestHandler):
             def do_POST(self):
-                body = json.loads(self.rfile.read(int(self.headers["content-length"])))
+                body = json.loads(self.rfile.read(int(self.headers.get("content-length") or 0)) or "{}")
                 outer.requests.append((self.path, dict((k.lower(), v) for k, v in self.headers.items()), body))
                 try:
                     status, headers, data = reply(body, len(outer.requests) - 1)
                 except AssertionError as error:
                     status, headers, data = 400, {}, {"error": {"message": f"bad request {error}"}}
-                if isinstance(data, list):
+                if isinstance(data, list) and self.path == "/api/chat":
+                    headers = {"content-type": "application/x-ndjson", **headers}
+                    raw = "".join(json.dumps(d) + "\n" for d in data).encode()
+                elif isinstance(data, list):
                     headers = {"content-type": "text/event-stream; charset=utf-8", **headers}
                     raw = "".join(f"event: x\r\ndata: {json.dumps(d)}\r\n\r\n" for d in data).encode()
                 else:
@@ -189,7 +208,10 @@ class Providers(Base):
                     self.assertEqual((self.root / "a.txt").read_text(), content)
                     self.assertIn("done", shown.call_args.args[0])
                     self.assertEqual([r[0] for r in server.requests], [path, path])
-                    self.assertIn("secret", server.requests[0][1][header])
+                    if header:
+                        self.assertIn("secret", server.requests[0][1][header])
+                    else:
+                        self.assertFalse(any("secret" in str(headers) for _, headers, _ in server.requests))
 
     def test_streamed_turn(self):
         for name, (path, _, script) in SCRIPTS.items():
@@ -206,7 +228,8 @@ class Providers(Base):
     def test_broken_streams_change_nothing(self):
         for name, (_, _, script) in SCRIPTS.items():
             whole = list(stream(name, script({"messages": [{"role": "user"}], "system": "s", "tools": [{"input_schema": {"type": "object"}, "type": "function", "strict": True}],
-                                              "store": False, "instructions": "s"} if name != "mistral" else {"messages": [{"role": "system"}]}, 0)))
+                                              "store": False, "instructions": "s"} if name not in ("mistral", "ollama") else
+                                             {"messages": [{"role": "system"}], "options": {"num_ctx": 8192}, "truncate": False}, 0)))
             for events in (whole[:-1], whole[:2] + [{"type": "error", "error": {"message": "Overloaded"}, "message": "Overloaded"}], [], [{"type": "new"}]):
                 with self.subTest(provider=name, events=len(events)):
                     server = self.serve(lambda *_, events=events: (200, {}, events))
@@ -270,6 +293,7 @@ class Providers(Base):
             "openai": [{"status": "incomplete", "incomplete_details": {"reason": "max_output_tokens"}, "output": []},
                        {"status": "completed", "output": [{"type": "message", "content": [{"type": "refusal"}]}]}],
             "mistral": [{"choices": [{"finish_reason": "length", "message": {}}]}, {"choices": []}],
+            "ollama": [{"done_reason": "length", "message": {"content": "half"}}, {"done_reason": "stop", "message": {"content": " "}}, {}],
         }
         for name, bodies in replies.items():
             for body in bodies:
@@ -299,6 +323,149 @@ class Providers(Base):
                 agent.base_url("https://x")
 
 
+class Local(Base):
+    """Models on this computer."""
+
+    MODELS = {"small": (["completion", "tools", "thinking"], 8192, ""), "large": (["completion", "tools"], 262_144, ""),
+              "words": (["embedding"], 512, ""), "far:cloud": (["completion", "tools"], 262_144, "https://ollama.com"),
+              "tiny": (["completion", "tools"], 4096, ""), "open:cloud": (["completion", "tools"], 262_144, ""), "open:120b-CLOUD": (["tools"], 262_144, ""),
+              "hidden": (["completion", "tools"], 262_144, "https://ollama.com")}
+
+    def ollama(self, chat=None):
+        def reply(body, step):
+            path = self.server.requests[-1][0]
+            if path == "/api/tags":
+                return 200, {}, {"models": [{"name": n, **({"remote_host": m[2]} if m[2] and n != "hidden" else {})} for n, m in self.MODELS.items()] + [{"name": "broken"}]}
+            if path == "/api/show":
+                if body["model"] not in self.MODELS or body["model"] == "broken":
+                    return 404, {}, {"error": f"model '{body['model']}' not found"}
+                can, size, host = self.MODELS[body["model"]]
+                return 200, {}, {"capabilities": can, "model_info": {"x.context_length": size, "x.y": None}, "remote_host": host}
+            return 200, {}, chat(body) if chat else {"done_reason": "stop", "message": {"role": "assistant", "content": "ls"}}
+
+        self.server = self.serve(reply)
+        return self.server
+
+    def test_only_models_that_run_here_and_can_use_tools(self):
+        self.ollama()
+        self.assertEqual(agent.connect("ollama", "", "", [], False).models(), ["small", "large"])
+        self.assertEqual(agent.connect("ollama", "", "s", agent.TOOLS).model, "small")
+        for model, text in (("words", "ai_ollama_tools"), ("far:cloud", "ai_ollama_away"), ("hidden", "ai_ollama_away"), ("open:cloud", "ai_ollama_away"), ("open:120b-CLOUD", "ai_ollama_away"), ("gone", "not found")):
+            with self.subTest(model=model), self.assertRaises(agent.AgentError) as caught:
+                agent.connect("ollama", model, "s", agent.TOOLS)
+            wanted = agent.t(text, model) if text.startswith("ai_") else text
+            self.assertIn(wanted, str(caught.exception))
+        self.assertFalse(any(path == "/api/chat" or "cloud" in str(body).lower() and body["model"] != "far:cloud" for path, _, body in self.server.requests))
+        with self.assertRaises(agent.AgentError) as caught:
+            agent.connect("ollama", "tiny", "s", agent.TOOLS)
+        self.assertEqual(str(caught.exception), agent.t("ai_ollama_small", "tiny", "4,096", "8,192"))
+        self.assertEqual(agent.connect("ollama", "tiny", "s", []).size, 4096)
+        self.assertEqual([agent.in_cloud(n) for n in ("a:cloud", "a/b:1-cloud", "a-cloud", "cloud", "host:5/x-cloud", "a:cloudy")], [True, True, False, False, False, False])
+
+    def test_all_models_damaged(self):
+        self.server = self.serve(lambda _, step: (200, {}, {"models": [{"name": "m"}]}) if step == 0 else (400, {}, {"error": "bad file"}))
+        with self.assertRaises(agent.AgentError) as caught:
+            agent.connect("ollama", "", "", [], False).models()
+        self.assertIn("bad file", str(caught.exception))
+
+    def test_a_single_question_names_the_other_computer(self):
+        reply = {"capabilities": ["tools"], "done_reason": "stop", "message": {"role": "assistant", "content": "ls"}}
+        for ask in (lambda: agent.once("ollama", "m", "command", "x"), lambda: agent.chat("ollama", "m", "x")):
+            for host, named in (("https://ai.example.com", True), ("127.0.0.1", False)):
+                self.said.reset_mock()
+                with mock.patch.dict(os.environ, {"OLLAMA_HOST": host}), mock.patch.object(agent, "request", lambda *a, **k: reply), \
+                        mock.patch.object(agent, "project_root", lambda: self.root), mock.patch("builtins.print"):
+                    self.assertEqual(ask(), 0)
+                self.assertEqual("ai.example.com" in str(self.said.call_args_list), named)
+
+    def test_another_computer_is_named(self):
+        for host, name in (("", ""), ("localhost:1", ""), ("[::1]", ""), ("https://ai.example.com", "ai.example.com")):
+            with mock.patch.dict(os.environ, {"OLLAMA_HOST": host}):
+                self.assertEqual(agent.elsewhere("ollama"), name)
+
+    def test_shortening_is_told(self):
+        provider = agent.Ollama("", "m", "s", [])
+        provider.user("short")
+        self.said.assert_not_called()
+        provider.user("x" * 200_000)
+        self.assertIn(agent.t("ai_shortened", "200,000", f"{provider.space():,}"), self.said.call_args.args[0])
+        self.assertLess(len(agent.shorten("x" * 1000, 0)), 100)
+
+    def test_a_lost_answer_is_not_called_not_installed(self):
+        self.serve(lambda *_: (200, {}, {}))
+        with mock.patch.object(agent.time, "sleep"), mock.patch.object(agent.urllib.request.OpenerDirector, "open", side_effect=TimeoutError("timed out")), \
+                self.assertRaises(agent.AgentError) as caught:
+            agent.Ollama("", "m", "s", []).ask()
+        self.assertEqual(str(caught.exception), agent.t("ai_offline", "timed out"))
+
+    def test_without_a_model(self):
+        self.serve(lambda *_: (200, {}, {"models": None}))
+        with self.assertRaises(agent.AgentError) as caught:
+            agent.connect("ollama", "", "s", agent.TOOLS)
+        self.assertEqual(str(caught.exception), agent.t("ai_ollama_none"))
+
+    def test_the_context_follows_the_model(self):
+        self.ollama()
+        for model, wanted, size in (("small", "", 8192), ("large", "", 32_768), ("large", "65536", 65_536), ("large", "x", 32_768), ("small", "65536", 8192)):
+            with self.subTest(model=model, wanted=wanted), mock.patch.dict(os.environ, {"OLLAMA_CONTEXT_LENGTH": wanted}):
+                provider = agent.connect("ollama", model, "s", agent.TOOLS)
+                provider.user("x")
+                provider.ask()
+                self.assertEqual(self.server.requests[-1][2]["options"]["num_ctx"], size)
+                self.assertLess(provider.limit, size)
+
+    def test_one_line_needs_no_long_thoughts(self):
+        self.ollama()
+        for model, tools, think in (("small", [], False), ("large", [], None), ("small", agent.TOOLS, None)):
+            provider = agent.connect("ollama", model, "s", tools)
+            provider.user("x")
+            provider.ask()
+            self.assertEqual(self.server.requests[-1][2].get("think"), think)
+
+    def test_old_results_give_way(self):
+        provider = agent.Ollama("", "m", "system", agent.TOOLS)
+        provider.room(8192)
+        provider.user("the task" + "x" * 90_000)
+        for number in range(6):
+            provider.history.append({"role": "assistant", "content": "", "thinking": "t" * 3000, "tool_calls": []})
+            provider.results([(f"c{number}", "read_file", f"{number}" * 90_000, False)])
+        before = list(provider.history)
+        copy = json.dumps(before)
+        provider.fit()
+        self.assertLessEqual(provider.weight(provider.history), 8192 * 3 // 4)
+        self.assertTrue(provider.history[0]["content"].startswith("the task"))
+        self.assertGreater(len(provider.history[0]["content"]), 5000)
+        self.assertGreater(len(provider.history[-1]["content"]), 1000)
+        self.assertEqual(json.dumps(before), copy, "the history for a failure changed too")
+
+    def test_arguments_of_small_models(self):
+        provider = agent.Ollama("", "m", "s", [("f", "", {"properties": {"n": {"type": "integer"}, "s": {"type": "string"}}})])
+        self.assertEqual(provider.tidy("f", {"n": "12", "s": "12"}), {"n": 12, "s": "12"})
+        self.assertEqual(provider.tidy("f", {"n": 3.0}), {"n": 3})
+        self.assertEqual(provider.tidy("f", {"n": "all"}), {"n": "all"})
+        self.assertIsNone(provider.tidy("f", None))
+        self.assertEqual(provider.tidy("g", {"n": "1"}), {"n": "1"})
+
+    def test_addresses(self):
+        for host, url in (("", "http://127.0.0.1:11434"), ("0.0.0.0", "http://127.0.0.1:11434"), ("0.0.0.0:9", "http://127.0.0.1:9"), (":80", "http://127.0.0.1:80"), ("[::1]:7", "http://localhost:7"), ("[::]", "http://localhost:11434"),
+                          ("http://localhost", "http://localhost:80"), ("localhost:1234/ollama", "http://localhost:1234/ollama"), ("localhost:", "http://localhost:11434"), ("localhost:99999", "http://localhost:11434"),
+                          ("https://a.example:443@localhost", "https://a.example:443"), ("\"127.0.0.1:5\"", "http://127.0.0.1:5"),
+                          ("localhost:1/", "http://localhost:1"), ("https://ai.example.com", "https://ai.example.com:443")):
+            with self.subTest(host=host), mock.patch.dict(os.environ, {"OLLAMA_HOST": host}):
+                self.assertEqual(agent.Ollama("", "", "", []).url, url)
+        for host in ("example.com", "http://example.com", "127.0.0.1.example.com", "127.0.0.1@example.com", "ftp://x", "https://a.example\\@localhost", "https://a b"):
+            with self.subTest(host=host), mock.patch.dict(os.environ, {"OLLAMA_HOST": host}), self.assertRaises(agent.AgentError) as caught:
+                agent.Ollama("", "", "", [])
+            self.assertEqual(str(caught.exception), agent.t("ai_ollama_host"))
+
+    def test_nobody_answers(self):
+        with mock.patch.dict(os.environ, {"OLLAMA_HOST": "127.0.0.1:9"}):
+            for ask in (lambda p: p.models(), lambda p: p.prepare(), lambda p: p.ask(), lambda p: p.ask(lambda _: None)):
+                with self.assertRaises(agent.AgentError) as caught:
+                    ask(agent.Ollama("", "m", "", []))
+                self.assertEqual(str(caught.exception), agent.t("ai_ollama_off", "http://127.0.0.1:9"))
+
+
 class Conversation(Base):
     """Memory, compaction and saved conversations against a server that is as strict as the real ones."""
 
@@ -317,7 +484,7 @@ class Conversation(Base):
             if any("reasoning" in json.dumps(m) for m in history):
                 assert past[:len(seen["parts"])] == seen["parts"], "the past was edited"
             seen["parts"] = past
-            summary = body.get("tool_choice") in ("none", {"type": "none"})
+            summary = body.get("tool_choice") in ("none", {"type": "none"}) or name == "ollama" and "tools" not in body
             seen["summaries"] += summary
             text = "SUMMARY goal" if summary else "answer"
             size = 50 if summary else tokens
@@ -327,6 +494,8 @@ class Conversation(Base):
             if name == "openai":
                 return 200, {}, {"status": "completed", "usage": {"input_tokens": size, "output_tokens": 1}, "output": [
                     {"type": "reasoning", "id": "r"}, {"type": "message", "role": "assistant", "content": [{"type": "output_text", "text": text}]}]}
+            if name == "ollama":
+                return 200, {}, {"done_reason": "stop", "prompt_eval_count": size, "message": {"role": "assistant", "content": text}}
             return 200, {}, {"usage": {"prompt_tokens": size}, "choices": [{"finish_reason": "stop", "message": {
                 "role": "assistant", "content": [{"type": "thinking", "thinking": [{"type": "text", "text": "reasoning"}]}, {"type": "text", "text": text}]}}]}
         self.serve(reply)
@@ -372,12 +541,14 @@ class Conversation(Base):
                     if step == 0:
                         data = script(body, 0)
                         data["usage"] = {"input_tokens": 200_000, "prompt_tokens": 200_000}
+                        data["prompt_eval_count"] = 200_000
                         return 200, {}, data
                     text = "SUMMARY" if step == 1 else "finished"
                     return 200, {}, {
                         "claude": {"stop_reason": "end_turn", "content": [{"type": "text", "text": text}]},
                         "openai": {"status": "completed", "output": [{"type": "message", "content": [{"type": "output_text", "text": text}]}]},
-                        "mistral": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": text}}]}}[name]
+                        "mistral": {"choices": [{"finish_reason": "stop", "message": {"role": "assistant", "content": text}}]},
+                        "ollama": {"done_reason": "stop", "message": {"role": "assistant", "content": text}}}[name]
                 self.serve(reply)
                 self.assertTrue(agent.turn(self.talk(name), self.space, "change it"), self.said_text())
                 self.assertEqual((self.root / "a.txt").read_text(), "two\n")
