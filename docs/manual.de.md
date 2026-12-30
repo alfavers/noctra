@@ -227,7 +227,7 @@ Danach genügt auf jedem Rechner `noctra sync`, wenn du etwas geändert hast.
 - **Weitere Dateien:** `noctra sync add ~/.gitconfig` nimmt Dateien oder Ordner aus deinem Home-Ordner auf, `noctra sync remove` nimmt sie heraus.
 - **Nie dabei** sind die KI-Schlüssel und das Gedächtnis der KI. Typische Dateien mit privaten Schlüsseln und Passwörtern lässt Noctra auch in aufgenommenen Ordnern aus. Passwörter in anderen Dateien erkennt es nicht.
 - **Auf zwei Rechnern geändert:** Noctra zeigt den Unterschied und fragt. Alles Überschriebene findest du mit `noctra restore`.
-- **Löschen** gleicht Noctra nicht ab. Nimm die Datei erst mit `noctra sync remove` heraus und lösche sie dann.
+- **Löschen:** Löschst du eine abgeglichene Datei oder ein Theme, fragt der nächste `noctra sync`, ob sie auch auf den anderen Rechnern verschwinden soll. Bei Nein kommt sie zurück. Hat ein anderer Rechner sie inzwischen geändert, bleibt sie. Gelöschtes findest du dort mit `noctra restore`. Alle Rechner brauchen dafür Noctra 1.28. Fehlt etwas nur, weil eine Platte nicht angeschlossen ist, brich mit Strg+C ab. Mit `noctra sync remove` nimmst du einen Eintrag ganz aus dem Abgleich, die Dateien bleiben dann auf jedem Rechner liegen.
 - **Beenden:** `noctra sync off`
 
 ## Eigenes Theme
@@ -239,7 +239,7 @@ Danach genügt auf jedem Rechner `noctra sync`, wenn du etwas geändert hast.
 - **Aus einem anderen Terminal:** `noctra theme import Dracula.conf` liest Themes von kitty, Ghostty und Windows Terminal (JSON).
 - **Ohne Fragen:** `noctra theme new meer --background '#0a1a20' --accent '#ff9966'`, auch mit `--light`, `--soft`, `--strong` oder `--contrast`.
 - **Prüfen:** `noctra theme check meer` listet den Kontrast aller Farben auf, `--fix` repariert sie. Dazu gibt es `noctra theme edit meer` und `noctra theme remove meer`.
-- **Weitergeben:** Ein Theme ist die Datei `~/.config/noctra/themes/meer.theme`. Sie enthält nur Farben, nichts darin wird ausgeführt. `noctra sync` nimmt sie auf deine anderen Rechner mit. Löschst du ein Theme, liegt es dort noch, und der nächste Abgleich bringt es zurück.
+- **Weitergeben:** Ein Theme ist die Datei `~/.config/noctra/themes/meer.theme`. Sie enthält nur Farben, nichts darin wird ausgeführt. `noctra sync` nimmt sie auf deine anderen Rechner mit. Löschst du ein Theme, fragt der nächste Abgleich, ob es auch dort verschwinden soll.
 
 ## Hell, dunkel und hoher Kontrast
 
@@ -325,7 +325,7 @@ Noctra richtet jedes dieser Terminals ein, das es bei `noctra install` findet. S
 | Foot, Terminator | nichts zu tun, neue Fenster nutzen Noctra. Hast du Terminator schon eingerichtet, wählst du **Noctra** mit der rechten Maustaste unter Profile |
 | Konsole, Tilix, COSMIC Terminal | im jeweiligen Terminal `noctra doctor --fix` ausführen, dann neuer Tab. Konsole zeigt ein neues Theme erst nach einem Neustart |
 | Xfce Terminal ab 1.1 | wie Konsole. Es kennt keine Profile, deshalb ändert Noctra die Einstellungen selbst und stellt sie bei der Deinstallation zurück |
-| Terminal von macOS | wie iTerm2, aber ohne Neustart, wenn du die Einrichtung in diesem Terminal ausführst. Ab macOS 26, ältere zeigen nicht alle Farben |
+| Terminal von macOS | wie iTerm2, aber ohne Neustart, wenn du die Einrichtung in diesem Terminal ausführst. Ab macOS 26, ältere zeigen nicht alle Farben. Terminal behält die Farben eines geladenen Profils. Änderst du ein eigenes Theme, bietet Noctra an, es neu zu laden. Von Hand: erst das Profil in den Einstellungen löschen, dann die Datei öffnen, sonst entsteht ein zweites Profil mit einer 1 am Namen. Offene Fenster wechseln dabei zum Standardprofil |
 | Windows Terminal | neu starten und in der Profilliste **Noctra (Ubuntu)** öffnen, siehe unten |
 
 Hast du für WezTerm oder in Alacritty den Abschnitt `[general]` schon selbst angelegt, zeigt die Einrichtung die Zeile, die du

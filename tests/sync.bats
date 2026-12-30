@@ -329,3 +329,238 @@ break" "$HOME/a/odd/#hash" "$HOME/a/-n"
   on b "$ROOT/bin/noctra" sync
   [ ! -e "$HOME/b/.config/noctra/themes/night.theme" ]
 }
+
+@test "sync: what was deleted disappears everywhere, with a question before and a backup after" {
+  two_computers
+  mkdir "$HOME/a/notes"
+  for file in one two three four; do echo "$file" >"$HOME/a/notes/$file"; done
+  on a "$ROOT/bin/noctra" sync add notes
+  on a "$ROOT/bin/noctra" theme new sea --background '#0a1a20' --accent '#ff9966'
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  before=$(git -C "$HOME/repo.git" rev-parse main)
+  rm "$HOME/a/notes/one" "$HOME/a/notes/two" "$HOME/a/notes/four"
+  NOCTRA_YES=0 run on a "$ROOT/bin/noctra" sync </dev/null
+  [ "$status" -ne 0 ]
+  [[ $output == *notes/one* ]]
+  [ "$before" = "$(git -C "$HOME/repo.git" rev-parse main)" ]
+  # It exists again, so it is not deleted anywhere.
+  echo again >"$HOME/a/notes/four"
+  on a "$ROOT/bin/noctra" theme remove sea
+  on a "$ROOT/bin/noctra" sync
+  # Changed there in the meantime: the change wins.
+  echo changed >"$HOME/b/notes/two"
+  on b "$ROOT/bin/noctra" sync
+  [ ! -e "$HOME/b/notes/one" ]
+  [ ! -e "$HOME/b/.config/noctra/themes/sea.theme" ]
+  grep -rqx one "$HOME/b/.local/state/noctra/backups"
+  grep -qx changed "$HOME/b/notes/two"
+  grep -qx again "$HOME/b/notes/four"
+  ! grep -q '=sea$' "$HOME/b/.config/noctra/settings.conf"
+  on a "$ROOT/bin/noctra" sync
+  grep -qx changed "$HOME/a/notes/two"
+  [ ! -e "$HOME/a/notes/one" ]
+  # Nothing left to do on either side.
+  before=$(git -C "$HOME/repo.git" rev-parse main)
+  on b "$ROOT/bin/noctra" sync
+  on a "$ROOT/bin/noctra" sync
+  [ "$before" = "$(git -C "$HOME/repo.git" rev-parse main)" ]
+  # A new file with an old name travels like any other.
+  echo new >"$HOME/b/notes/one"
+  on b "$ROOT/bin/noctra" sync
+  on a "$ROOT/bin/noctra" sync
+  grep -qx new "$HOME/a/notes/one"
+}
+
+@test "sync: a missing file alone deletes nothing" {
+  two_computers
+  mkdir "$HOME/a/notes"
+  echo one >"$HOME/a/notes/one"
+  echo two >"$HOME/a/notes/two"
+  on a "$ROOT/bin/noctra" sync add notes
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  # A key in it keeps it out of the repository, but it is not gone.
+  printf -- '-----BEGIN OPENSSH %s-----\n' 'PRIVATE KEY' >"$HOME/a/notes/one"
+  # The state of an older version says nothing about what was here.
+  rm "$HOME/a/.local/state/noctra/sync/base/seen" "$HOME/a/notes/two"
+  on a "$ROOT/bin/noctra" sync
+  grep -qx two "$HOME/a/notes/two"
+  on b "$ROOT/bin/noctra" sync
+  grep -qx one "$HOME/b/notes/one"
+}
+
+@test "sync: a link to nowhere does not stop the rest" {
+  two_computers
+  mkdir "$HOME/a/notes" "$HOME/b/notes"
+  echo one >"$HOME/a/notes/one"
+  echo two >"$HOME/a/notes/two"
+  ln -s /nowhere/one "$HOME/b/notes/one"
+  on a "$ROOT/bin/noctra" sync add notes
+  on a "$ROOT/bin/noctra" sync
+  run on b "$ROOT/bin/noctra" sync
+  [ "$status" -eq 0 ]
+  [[ $output == *notes/one* ]]
+  grep -qx two "$HOME/b/notes/two"
+  [ -L "$HOME/b/notes/one" ]
+  rm "$HOME/b/notes/one"
+  on b "$ROOT/bin/noctra" sync
+  grep -qx one "$HOME/b/notes/one"
+}
+
+notes() { # more names in the list
+  two_computers
+  mkdir -p "$HOME/a/notes" "$HOME/a/copy"
+  echo one >"$HOME/a/notes/one"
+  echo one >"$HOME/a/copy/one"
+  on a "$ROOT/bin/noctra" sync add notes copy
+  on a "$ROOT/bin/noctra" sync
+}
+
+@test "sync: a deleted name does not take the same file under another name with it" {
+  notes
+  mkdir "$HOME/b/notes"
+  ln -s notes "$HOME/b/copy"
+  on b "$ROOT/bin/noctra" sync
+  rm -r "$HOME/a/copy"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  on a "$ROOT/bin/noctra" sync
+  [ -f "$HOME/b/notes/one" ]
+  [ -f "$HOME/a/notes/one" ]
+  rm -r "$HOME/a/notes"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  [ ! -e "$HOME/b/notes/one" ]
+}
+
+@test "sync: a failed upload after a deletion does not turn into a deletion of the user" {
+  notes
+  on b "$ROOT/bin/noctra" sync
+  rm "$HOME/a/notes/one"
+  on a "$ROOT/bin/noctra" sync
+  echo more >>"$HOME/b/.config/noctra/local.zsh"
+  printf '#!/bin/sh\nexit 1\n' >"$HOME/repo.git/hooks/pre-receive"
+  chmod +x "$HOME/repo.git/hooks/pre-receive"
+  run on b "$ROOT/bin/noctra" sync
+  [ "$status" -ne 0 ]
+  [ ! -e "$HOME/b/notes/one" ]
+  rm "$HOME/repo.git/hooks/pre-receive"
+  echo one >"$HOME/a/notes/one"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  [ -f "$HOME/a/notes/one" ]
+  [ -f "$HOME/b/notes/one" ]
+}
+
+@test "sync: what cannot be looked at is not deleted" {
+  notes
+  on b "$ROOT/bin/noctra" sync
+  mv "$HOME/a/notes" "$HOME/disk"
+  ln -s /nowhere/disk "$HOME/a/notes"
+  on a "$ROOT/bin/noctra" sync
+  if [ "$(id -u)" != 0 ]; then
+    chmod 000 "$HOME/a/copy"
+    run on a "$ROOT/bin/noctra" sync
+    chmod 755 "$HOME/a/copy"
+    [ "$status" -eq 0 ]
+  fi
+  on b "$ROOT/bin/noctra" sync
+  [ -f "$HOME/b/notes/one" ]
+  [ -f "$HOME/b/copy/one" ]
+}
+
+@test "sync: a folder becomes a file, and a file a folder" {
+  notes
+  on b "$ROOT/bin/noctra" sync
+  rm -r "$HOME/a/notes/one"
+  mkdir "$HOME/a/notes/one"
+  echo inside >"$HOME/a/notes/one/x"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  grep -qx inside "$HOME/b/notes/one/x"
+  rm -r "$HOME/a/notes/one"
+  echo file >"$HOME/a/notes/one"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  grep -qx file "$HOME/b/notes/one"
+}
+
+@test "sync: a file that holds a key now stays here and in the repository, without going back and forth" {
+  notes
+  on b "$ROOT/bin/noctra" sync
+  printf -- '-----BEGIN OPENSSH %s-----\n' 'PRIVATE KEY' >"$HOME/a/notes/one"
+  before=$(git -C "$HOME/repo.git" rev-parse main)
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  [ "$before" = "$(git -C "$HOME/repo.git" rev-parse main)" ]
+  grep -q BEGIN "$HOME/a/notes/one"
+}
+
+@test "sync: names keep their bytes in the archive" {
+  two_computers
+  mkdir "$HOME/a/notes"
+  name=$(printf 'Gr\303\274\303\237e')
+  echo x >"$HOME/a/notes/$name"
+  on a "$ROOT/bin/noctra" sync add notes
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" theme ember
+  on b "$ROOT/bin/noctra" sync
+  git -C "$HOME/repo.git" show main:noctra.age | age -d -i "$HOME/key" | LC_ALL=C grep -aqF "notes/$name"
+  [ "$(ls "$HOME/b/notes")" = "$name" ]
+}
+
+@test "sync: a file and a folder of the same name stop nothing" {
+  notes
+  mkdir "$HOME/a/notes/d"
+  echo x >"$HOME/a/notes/d/x"
+  on a "$ROOT/bin/noctra" sync
+  on b "$ROOT/bin/noctra" sync
+  # A folder becomes a file, but something in it was changed on the other computer.
+  rm -r "$HOME/a/notes/d"
+  echo file >"$HOME/a/notes/d"
+  on a "$ROOT/bin/noctra" sync
+  echo changed >"$HOME/b/notes/d/x"
+  # A file becomes a folder, but the file was changed on the other computer.
+  rm "$HOME/a/notes/one"
+  mkdir "$HOME/a/notes/one"
+  echo inside >"$HOME/a/notes/one/x"
+  echo changed >"$HOME/b/notes/one"
+  echo news >"$HOME/b/.config/noctra/local.zsh"
+  on b "$ROOT/bin/noctra" sync
+  on a "$ROOT/bin/noctra" sync
+  grep -qx news "$HOME/a/.config/noctra/local.zsh"
+  grep -qx changed "$HOME/b/notes/d/x"
+  grep -qx inside "$HOME/a/notes/one/x"
+  before=$(git -C "$HOME/repo.git" rev-parse main)
+  on b "$ROOT/bin/noctra" sync
+  on a "$ROOT/bin/noctra" sync
+  [ "$before" = "$(git -C "$HOME/repo.git" rev-parse main)" ]
+}
+
+@test "sync: a file here in the place of a folder there stops nothing, not even the first time" {
+  notes
+  mkdir "$HOME/a/notes/d" "$HOME/b/notes"
+  echo x >"$HOME/a/notes/d/x"
+  on a "$ROOT/bin/noctra" sync
+  echo mine >"$HOME/b/notes/d"
+  on b "$ROOT/bin/noctra" sync
+  grep -qx mine "$HOME/b/notes/d"
+  grep -qx one "$HOME/b/notes/one"
+  # The other one is faster.
+  rm "$HOME/b/notes/d"
+  on b "$ROOT/bin/noctra" sync
+  rm -r "$HOME/a/notes/d"
+  echo file >"$HOME/a/notes/d"
+  echo new >"$HOME/b/notes/d/new"
+  on b "$ROOT/bin/noctra" sync
+  on a "$ROOT/bin/noctra" sync
+  echo news >"$HOME/b/.config/noctra/local.zsh"
+  on b "$ROOT/bin/noctra" sync
+  on a "$ROOT/bin/noctra" sync
+  grep -qx news "$HOME/a/.config/noctra/local.zsh"
+  grep -qx file "$HOME/a/notes/d"
+  grep -qx new "$HOME/b/notes/d/new"
+}

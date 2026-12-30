@@ -227,7 +227,7 @@ Bundan sonra, bir şey değiştirdiğinizde her bilgisayarda `noctra sync` yeter
 - **Daha fazla dosya:** `noctra sync add ~/.gitconfig` ev dizininizden dosya veya klasör ekler, `noctra sync remove` çıkarır.
 - **Asla dahil edilmeyenler:** AI anahtarları ve AI’nın belleği. Noctra, özel anahtar ve parola içeren tipik dosyaları eklediğiniz klasörlerde bile dışarıda bırakır. Diğer dosyalardaki parolaları tanımaz.
 - **İki bilgisayarda değiştirilmişse:** Noctra farkı gösterir ve sorar. Üzerine yazılan her şeyi `noctra restore` ile bulursunuz.
-- **Silme işlemleri** eşitlenmez. Dosyayı önce `noctra sync remove` ile çıkarın, sonra silin.
+- **Silme:** Eşitlenen bir dosyayı veya temayı silerseniz sonraki `noctra sync`, diğer bilgisayarlardan da silinip silinmeyeceğini sorar. Hayır derseniz geri gelir. Bu arada başka bir bilgisayar onu değiştirdiyse kalır. Orada silinenleri `noctra restore` ile bulursunuz. Bunun için tüm bilgisayarlarda Noctra 1.28 gerekir. Bir şey yalnızca disk bağlı olmadığı için eksikse Ctrl+C ile durdurun. `noctra sync remove` bir girdiyi eşitlemeden tamamen çıkarır, dosyalar o zaman her bilgisayarda kalır.
 - **Durdurma:** `noctra sync off`
 
 ## Kendi temanız
@@ -239,7 +239,7 @@ Bundan sonra, bir şey değiştirdiğinizde her bilgisayarda `noctra sync` yeter
 - **Başka bir terminalden:** `noctra theme import Dracula.conf` kitty, Ghostty ve Windows Terminal (JSON) temalarını okur.
 - **Sorusuz:** `noctra theme new deniz --background '#0a1a20' --accent '#ff9966'`, ayrıca `--light`, `--soft`, `--strong` veya `--contrast` ile.
 - **Denetleme:** `noctra theme check deniz` tüm renklerin kontrastını listeler, `--fix` onları onarır. `noctra theme edit deniz` ve `noctra theme remove deniz` de vardır.
-- **Paylaşma:** Tema, `~/.config/noctra/themes/deniz.theme` dosyasıdır. Yalnızca renk içerir, içindeki hiçbir şey çalıştırılmaz. `noctra sync` onu diğer bilgisayarlarınıza taşır. Bir temayı silerseniz orada hâlâ durur ve sonraki eşitleme onu geri getirir.
+- **Paylaşma:** Tema, `~/.config/noctra/themes/deniz.theme` dosyasıdır. Yalnızca renk içerir, içindeki hiçbir şey çalıştırılmaz. `noctra sync` onu diğer bilgisayarlarınıza taşır. Bir temayı silerseniz sonraki eşitleme, orada da silinip silinmeyeceğini sorar.
 
 ## Açık, koyu ve yüksek kontrast
 
@@ -325,7 +325,7 @@ Noctra, `noctra install` sırasında bulduğu bu terminallerin her birini ayarla
 | Foot, Terminator | yapılacak bir şey yok, yeni pencereler Noctra kullanır. Terminator’ı daha önce ayarladıysanız sağ tıklayın ve Profiller altında **Noctra** profilini seçin |
 | Konsole, Tilix, COSMIC Terminal | o terminalde `noctra doctor --fix` çalıştırın, sonra yeni bir sekme açın. Konsole yeni temayı ancak yeniden başlatıldıktan sonra gösterir |
 | Xfce Terminal 1.1 veya üzeri | Konsole gibi. Profilleri yoktur, bu yüzden Noctra ayarların kendisini değiştirir ve kaldırma sırasında eski hâline getirir |
-| macOS Terminal | iTerm2 gibi, ama kurulumu bu terminalde çalıştırırsanız yeniden başlatma gerekmez. macOS 26 ve sonrası için, eski sürümler tüm renkleri göstermez |
+| macOS Terminal | iTerm2 gibi, ama kurulumu bu terminalde çalıştırırsanız yeniden başlatma gerekmez. macOS 26 ve sonrası için, eski sürümler tüm renkleri göstermez. Terminal, yüklenmiş bir profilin renklerini saklar. Kendi temanızı değiştirirseniz Noctra onu yeniden yüklemeyi önerir. Elle: önce profili ayarlarda silin, sonra dosyayı açın, yoksa adının sonunda 1 olan ikinci bir profil oluşur. Açık pencereler bu sırada varsayılan profile geçer |
 | Windows Terminal | yeniden başlatın ve profil listesinden **Noctra (Ubuntu)** profilini açın, aşağıya bakın |
 
 WezTerm için kendi yapılandırmanız veya Alacritty’de kendi `[general]` bölümünüz zaten varsa kurulum, eklemeniz gereken satırı

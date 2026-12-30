@@ -470,8 +470,18 @@ theme_make() { # new|edit|check|import ...
   esac
 }
 
+# Deletes the file of a theme and what was made from it. Sets THEME_OTHER to the one that takes its place.
+theme_drop() { # name
+  local key
+  THEME_OTHER=night
+  [ "$(theme_kind "$1")" = dark ] || THEME_OTHER=dawn
+  apple_forget "$1"
+  backup_file "$THEME_OWN/$1.theme" && rm -f "$THEME_OWN/$1.theme" "$PTYXIS_PALETTES/noctra-$1.palette" "$THEME_DIR/$(_apple_name "$1").terminal" || return 1
+  for key in theme theme_light theme_dark; do [ "$(conf_get "$key")" != "$1" ] || conf_set "$key" "$THEME_OTHER" || return 1; done
+}
+
 theme_remove() { # name
-  local key kind other
+  local current
   if [ -z "$1" ]; then
     err "$(t theme_usage)"
     return 2
@@ -481,15 +491,12 @@ theme_remove() { # name
     return 2
   fi
   confirm "$(t theme_remove_ask "$1")" || return 1
-  kind=$(theme_kind "$1") other=night
-  [ "$kind" = dark ] || other=dawn
-  apple_forget "$1"
-  backup_file "$THEME_OWN/$1.theme" && rm -f "$THEME_OWN/$1.theme" "$PTYXIS_PALETTES/noctra-$1.palette" "$THEME_DIR/$(_apple_name "$1").terminal" || return 1
-  for key in theme_light theme_dark; do [ "$(conf_get "$key")" != "$1" ] || conf_set "$key" "$other"; done
-  if [ "$(conf_get theme)" = "$1" ]; then
-    theme_alone theme_change "$other"
-    apple_switch "$other"
-    ok "$(t theme_removed "$1") $(t theme_set "$other")"
+  current=$(conf_get theme)
+  theme_drop "$1" || return 1
+  if [ "$current" = "$1" ]; then
+    theme_alone theme_change "$THEME_OTHER"
+    apple_switch "$THEME_OTHER"
+    ok "$(t theme_removed "$1") $(t theme_set "$THEME_OTHER")"
   else
     ok "$(t theme_removed "$1")"
   fi

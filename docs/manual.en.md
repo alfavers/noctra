@@ -227,7 +227,7 @@ After that, `noctra sync` on each computer is enough whenever you have changed s
 - **More files:** `noctra sync add ~/.gitconfig` adds files or folders from your home folder, `noctra sync remove` takes them out.
 - **Never included** are the AI keys and the memory of the AI. Noctra leaves out typical files with private keys and passwords, even in folders you added. It does not recognise passwords in other files.
 - **Changed on two computers:** Noctra shows the difference and asks. You find everything overwritten with `noctra restore`.
-- **Deleting** is not synchronised. First take the file out with `noctra sync remove`, then delete it.
+- **Deleting:** If you delete a synchronised file or a theme, the next `noctra sync` asks whether it should disappear from the other computers too. With no it comes back. If another computer has changed it in the meantime, it stays. You find what was deleted there with `noctra restore`. All computers need Noctra 1.28 for this. If something is only missing because a disk is not connected, stop with Ctrl+C. `noctra sync remove` takes an entry out of the synchronisation altogether, the files then stay on every computer.
 - **Stop:** `noctra sync off`
 
 ## Your own theme
@@ -239,7 +239,7 @@ After that, `noctra sync` on each computer is enough whenever you have changed s
 - **From another terminal:** `noctra theme import Dracula.conf` reads themes of kitty, Ghostty and Windows Terminal (JSON).
 - **Without questions:** `noctra theme new sea --background '#0a1a20' --accent '#ff9966'`, also with `--light`, `--soft`, `--strong` or `--contrast`.
 - **Check:** `noctra theme check sea` lists the contrast of all colours, `--fix` repairs them. Also: `noctra theme edit sea`, `noctra theme remove sea`.
-- **Share:** A theme is the file `~/.config/noctra/themes/sea.theme`. It holds only colours, nothing in it is run. `noctra sync` takes it to your other computers. If you remove a theme there is still a copy on the others, and the next sync brings it back.
+- **Share:** A theme is the file `~/.config/noctra/themes/sea.theme`. It holds only colours, nothing in it is run. `noctra sync` takes it to your other computers. If you remove a theme, the next sync asks whether it should disappear there too.
 
 ## Light, dark and high contrast
 
@@ -325,7 +325,7 @@ Noctra sets up each of these terminals it finds during `noctra install`. Install
 | Foot, Terminator | nothing to do, new windows use Noctra. If you have set up Terminator before, right-click and choose **Noctra** under Profiles |
 | Konsole, Tilix, COSMIC Terminal | run `noctra doctor --fix` in that terminal, then open a new tab. Konsole shows a new theme only after a restart |
 | Xfce Terminal 1.1 or newer | like Konsole. It has no profiles, so Noctra changes the settings themselves and restores them when you uninstall |
-| macOS Terminal | like iTerm2, but without a restart, if you run the setup in this terminal. From macOS 26 on, older ones do not show all colours |
+| macOS Terminal | like iTerm2, but without a restart, if you run the setup in this terminal. From macOS 26 on, older ones do not show all colours. Terminal keeps the colours of a loaded profile. If you change a theme of your own, Noctra offers to load it again. By hand: first delete the profile in the settings, then open the file, otherwise you get a second profile with a 1 behind its name. Open windows change to the default profile |
 | Windows Terminal | restart it and open **Noctra (Ubuntu)** in the list of profiles, see below |
 
 If you already have your own configuration for WezTerm, or your own `[general]` section in Alacritty, the setup shows the line you

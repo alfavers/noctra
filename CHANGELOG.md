@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.28.0 – 30.12.2026
+
+- `noctra sync` gleicht Gelöschtes ab: Noctra fragt einmal, ob eine hier gelöschte Datei auch auf den anderen Rechnern verschwinden soll, und sichert sie dort vorher. Was dort inzwischen geändert wurde, bleibt. Alle Rechner brauchen dafür diese Version
+- `noctra sync` bleibt nicht mehr stehen, wenn ein Link ins Leere zeigt oder eine Datei nicht lesbar ist
+- `noctra sync`: Dateinamen mit Umlauten bleiben zwischen Mac und Linux gleich, und eine Datei, in der jetzt ein privater Schlüssel steht, wandert nicht mehr bei jedem Lauf hin und her
+- Terminal von macOS: Nach dem Ändern eines eigenen Themes lädt Noctra das Profil auf Wunsch selbst neu
+
 ## 1.27.0 – 30.12.2026
 
 - `noctra theme new`: ein Assistent für eigene Themes mit Live-Vorschau. Noctra findet aus Hintergrund und Akzent die übrigen Farben, zeigt den Kontrast jeder Farbe und repariert, was schlecht lesbar ist

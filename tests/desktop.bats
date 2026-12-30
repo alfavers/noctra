@@ -221,6 +221,22 @@ X
   [ "$status" -ne 0 ] && [[ $output == *'did not work'* ]]
 }
 
+@test "Terminal.app: a changed theme is loaded again after a question, or the user is told how" {
+  mac
+  mkdir -p "$HOME/.config/noctra/themes"
+  echo 'BG=#101010' >"$HOME/.config/noctra/themes/sea.theme"
+  echo '    "Noctra Sea" = {' >"$STORE/com.apple.Terminal.Window Settings"
+  changed="$HOME/.cache/noctra/theme/Noctra Sea.changed"
+  touch "$HOME/.cache/noctra/theme/Noctra Sea.terminal" "$changed"
+  # Nobody is there to answer, so it is kept for later.
+  [ -z "$(lib 'NOCTRA_YES=0 apple_stale sea' </dev/null)" ]
+  [ -f "$changed" ]
+  [ -z "$(lib 'NOCTRA_YES=1 apple_stale sea')" ]
+  [ ! -f "$changed" ]
+  touch "$changed"
+  [[ $(DENIED=1 lib 'NOCTRA_YES=1 apple_stale sea') == *'Noctra Sea.terminal'* ]]
+}
+
 @test "Terminal.app: Noctra becomes the default, and both choices of the user come back" {
   mac
   export TERM_PROGRAM=Apple_Terminal

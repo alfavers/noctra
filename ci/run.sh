@@ -19,7 +19,11 @@ post() { # state description
 [ "${1:-}" != --no-post ] || NO_POST=1
 
 container() { # name
-  podman build -q -t "noctra-ci-$1" -f "$work/src/ci/Containerfile.$1" "$work/src/ci" >/dev/null &&
+  local old
+  old=$(podman image inspect --format '{{.Id}}' "noctra-ci-$1" 2>/dev/null) || old=
+  podman build -q -t "noctra-ci-$1" -f "$work/src/ci/Containerfile.$1" "$work/src/ci" >/dev/null || return 1
+  # The image before this one is of no use any more. It stays if something still runs in it.
+  if [ -n "$old" ] && [ "$old" != "$(podman image inspect --format '{{.Id}}' "noctra-ci-$1")" ]; then podman rmi "$old" >/dev/null 2>&1 || true; fi
     podman run --rm --network=none -v "$work/src:/src:ro,z" "noctra-ci-$1" bash -c '
       bash --version | head -n 1
       git config --global --add safe.directory /src

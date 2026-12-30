@@ -40,7 +40,7 @@ All tools go into your home directory. Root is only used for missing system pack
 | `noctra new next shop` | new project from one of more than 20 templates |
 | `noctra ssh web1` | to a server, with prompt, colours and shortcuts |
 | `noctra container` | the same for running containers |
-| `noctra sync` | keep settings the same on other computers, encrypted |
+| `noctra sync` | keep settings and files the same on other computers, encrypted, deletions included |
 | `noctra guide` | guide with examples |
 | `noctra dash` | live dashboard with weather, computer, tasks and a cat, `noctra cat`: only the cat |
 | `noctra gadgets` | switch each gadget on or off, `noctra gadgets city Hamburg`: city for the weather, `noctra gadgets quality high` or `eco`: fine or economical |

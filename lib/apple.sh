@@ -100,13 +100,51 @@ apple_forget() { # theme
   if theme_is_own "$1" && [ -f "$name.terminal" ]; then : >"$name.changed"; fi
 }
 
-# A profile that Terminal has read once keeps its colours. Nobody but the user can take it out.
+# Takes a profile out and loads it again. Windows that used it fall back to the default one, so they get it back afterwards.
+_apple_reload() { # profile file
+  osascript - "$1" "$2" >/dev/null 2>&1 <<'EOF'
+on run {wanted, profileFile}
+  tell application "Terminal"
+    set wasDefault to (name of default settings) is wanted
+    set wasStartup to (name of startup settings) is wanted
+    set used to {}
+    repeat with w in windows
+      try
+        repeat with i from 1 to count of tabs of w
+          if (name of current settings of tab i of w) is wanted then set end of used to {id of w, i}
+        end repeat
+      end try
+    end repeat
+    delete settings set wanted
+  end tell
+  do shell script "open -a Terminal " & quoted form of profileFile
+  tell application "Terminal"
+    repeat 50 times
+      if exists settings set wanted then exit repeat
+      delay 0.1
+    end repeat
+    repeat with one in used
+      try
+        set current settings of tab (item 2 of one) of window id (item 1 of one) to settings set wanted
+      end try
+    end repeat
+    if wasDefault then set default settings to settings set wanted
+    if wasStartup then set startup settings to settings set wanted
+  end tell
+end run
+EOF
+}
+
+# A profile that Terminal has read once keeps its colours until it is loaded again.
 apple_stale() { # theme, in Terminal.app
   local name
   name=$(_apple_name "$1")
   [ -f "$THEME_DIR/$name.changed" ] || return 0
+  # In the background nobody could answer or read anything.
+  [ "$NOCTRA_YES" = 1 ] || { [ -t 0 ] && [ -t 1 ]; } || return 0
   rm -f "$THEME_DIR/$name.changed"
   if defaults read com.apple.Terminal 'Window Settings' 2>/dev/null | grep -F "\"$name\"" >/dev/null; then
+    if confirm "$(t theme_apple_ask "$name")" && _apple_reload "$name" "$THEME_DIR/$name.terminal"; then return 0; fi
     info "$(t theme_apple "$name" "open \"$THEME_DIR/$name.terminal\"")"
   fi
 }

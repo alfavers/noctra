@@ -109,7 +109,7 @@ EOF
 
 # True for a file that this version accepts from another computer.
 _sync_accepts() { # path in the folder, list-file
-  local key entry
+  local key
   case $1 in
     settings/*)
       for key in $SYNC_SETTINGS; do [ "settings/$key" != "$1" ] || return 0; done
@@ -121,19 +121,28 @@ _sync_accepts() { # path in the folder, list-file
       return
       ;;
     home/*)
-      ! _sync_refused "${1#home/}" || return 1
-      [ -f "$2" ] || return 1
-      while IFS= read -r entry; do
-        entry=${entry%/}
-        case $entry in '') continue ;; esac
-        case ${1#home/} in "$entry" | "$entry"/*) return 0 ;; esac
-      done <"$2"
+      ! _sync_refused "${1#home/}" && _sync_listed "${1#home/}" "$2"
+      return
       ;;
   esac
   return 1
 }
 
+_sync_listed() { # path below the home folder, list-file
+  local entry
+  [ -f "$2" ] || return 1
+  while IFS= read -r entry; do
+    entry=${entry%/}
+    case $entry in '') continue ;; esac
+    case $1 in "$entry" | "$entry"/*) return 0 ;; esac
+  done <"$2"
+  return 1
+}
+
 _sync_files() { (cd "$1" 2>/dev/null && find . -type f | sed 's|^\./||' | sort); }
+
+# The lines of the input that are not in a file. An empty file is no special case, as it is for some versions of grep.
+_sync_without() { FILE=$1 awk 'BEGIN { while ((getline line < ENVIRON["FILE"]) > 0) there[line] } !($0 in there)'; }
 
 _sync_name() { # path in the folder -> name for the user
   case $1 in
@@ -165,6 +174,119 @@ _sync_known() { # folder path
   esac
 }
 
+# Where a file of the folder lies on this computer. Settings are no files.
+_sync_target() { # path in the folder
+  case $1 in
+    noctra/*) printf '%s' "$NOCTRA_CONFIG/${1#noctra/}" ;;
+    home/*) printf '%s' "$HOME/${1#home/}" ;;
+    *) return 1 ;;
+  esac
+}
+
+# Nobody can say what is there: a folder on the way is a link to nowhere, such as a disk that is missing, or is closed.
+_sync_lost() { # absolute path
+  local folder
+  folder=$(dirname "$1")
+  while [ ! -d "$folder" ]; do
+    [ ! -L "$folder" ] || return 0
+    [ ! -e "$folder" ] || return 1
+    folder=$(dirname "$folder")
+  done
+  [ ! -r "$folder" ] || [ ! -x "$folder" ]
+}
+
+# The same file under another name, because a folder is a link, and that name was not deleted.
+_sync_shared() { # work path
+  local target other
+  target=$(_sync_target "$2") && [ -f "$target" ] && [ ! -L "$target" ] || return 1
+  while IFS= read -r other; do
+    [ -n "$other" ] && [ "$target" -ef "$(_sync_target "$other")" ] || continue
+    grep -qxF -- "$other" "$1/remote/noctra/deleted" || return 0
+  done <<EOF
+$(SAME=$2 awk 'BEGIN { same = ENVIRON["SAME"]; name = same; sub(/.*\//, "", name) }
+    { last = $0; sub(/.*\//, "", last) } last == name && $0 != same' "$1/names")
+EOF
+  return 1
+}
+
+# Deleted on another computer. What was changed here since then is not, it stays and comes back there.
+_sync_dropped() { # work path
+  [ -f "$1/local/$2" ] && [ ! -f "$1/remote/$2" ] && grep -qxF -- "$2" "$1/remote/noctra/deleted" 2>/dev/null &&
+    cmp -s "$1/local/$2" "$SYNC_DIR/base/$2" 2>/dev/null
+}
+
+# A folder in the place of a file, with something in it that stays.
+_sync_occupied() { # work path target
+  local file files
+  [ -d "$3" ] || return 1
+  # What cannot be listed counts as something.
+  files=$(find "$3" ! -type d 2>/dev/null) || return 0
+  while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    file=$2${file#"$3"}
+    if ! _sync_dropped "$1" "$file" || _sync_shared "$1" "$file"; then return 0; fi
+  done <<EOF
+$files
+EOF
+  return 1
+}
+
+# A file here in the place of a folder there, and it stays.
+_sync_blocked() { # work path
+  local above=$2 target
+  while [ "$above" != "${above%/*}" ]; do
+    above=${above%/*}
+    target=$(_sync_target "$above/") || return 1
+    target=${target%/}
+    [ -e "$target" ] && [ ! -d "$target" ] || continue
+    if _sync_dropped "$1" "$above" && ! _sync_shared "$1" "$above"; then return 1; fi
+    return 0
+  done
+  return 1
+}
+
+# A file and a folder of the same name cannot both be in the repository.
+_sync_clash() { # folder path
+  local above=$2
+  [ ! -d "$1/$2" ] || return 0
+  while [ "$above" != "${above%/*}" ]; do
+    above=${above%/*}
+    [ ! -f "$1/$above" ] || return 0
+  done
+  return 1
+}
+
+# What was here after the last run and was deleted since. A file that only cannot be read or synchronised any more is not
+# gone, and one that this version did not know was never here. If another computer changed it meanwhile, the change wins.
+_sync_gone() { # work list-file
+  local path target base=$SYNC_DIR/base
+  [ -f "$base/seen" ] || return 0
+  while IFS= read -r path; do
+    case $path in '' | noctra/sync.list) continue ;; esac
+    if [ -f "$1/local/$path" ] || ! cmp -s "$1/remote/$path" "$base/$path" 2>/dev/null || ! grep -qxF -- "$path" "$base/seen"; then continue; fi
+    target=$(_sync_target "$path") || continue
+    # A folder in its place means that the file is gone.
+    if [ -L "$target" ] || { [ -e "$target" ] && [ ! -d "$target" ]; } || _sync_lost "$target"; then continue; fi
+    if _sync_accepts "$path" "$2" && _sync_known "$1/remote" "$path"; then printf '%s\n' "$path"; fi
+  done <<EOF
+$(_sync_files "$1/remote")
+EOF
+}
+
+# Deletes a file here that was deleted on another computer. It stays in the backups.
+_sync_delete() { # path in the folder
+  local target
+  case $1 in
+    noctra/themes/*)
+      target=${1#noctra/themes/}
+      theme_drop "${target%.theme}"
+      ;;
+    *) target=$(_sync_target "$1") && backup_file "$target" && rm -f "$target" ;;
+  esac || return 1
+  # If this run fails later on, the next one must not take it for a file that the user deleted here.
+  rm -f "$SYNC_DIR/base/$1"
+}
+
 # Writes one file of another computer into place. The old one is in the backups.
 _sync_apply() { # folder path
   local value target
@@ -175,9 +297,9 @@ _sync_apply() { # folder path
       conf_set "${2#settings/}" "$value"
       return
       ;;
-    noctra/*) target=$NOCTRA_CONFIG/${2#noctra/} ;;
-    *) target=$HOME/${2#home/} ;;
   esac
+  target=$(_sync_target "$2") || return 1
+  [ ! -d "$target" ] || find "$target" -depth -type d -exec rmdir {} \; 2>/dev/null || true
   if [ -e "$target" ]; then
     backup_file "$target" && cat "$1/$2" >"$target"
   else
@@ -188,7 +310,9 @@ _sync_apply() { # folder path
 _sync_lock() { # folder target number
   {
     printf 'noctra-sync 1 %s %s\n' "$(_sync_proof)" "$3"
-    (cd "$1" && COPYFILE_DISABLE=1 tar -cf - settings noctra home)
+    # Out of the other format tar of macOS writes ü in two parts, which is another name for Linux.
+    case $(tar --version 2>/dev/null) in *bsdtar*) set -- "$@" --format=gnutar ;; *GNU*) set -- "$@" --format=gnu ;; esac
+    (cd "$1" && COPYFILE_DISABLE=1 tar ${4:+"$4"} -cf - settings noctra home)
   } | age -r "$(age-keygen -y "$SYNC_KEY")" -o "$2"
 }
 
@@ -242,10 +366,10 @@ _sync_decide() { # work path
 
 # One round in a private folder. Returns 3 if another computer was faster.
 _sync_round() { # work
-  local work=$1 path key list taken='' parent='' sent=0 old_theme old_lang old_stacks old_motion old_auto auto='' remote=0
+  local work=$1 path target list taken='' removed='' parent='' sent=0 old_theme old_lang old_stacks old_motion old_auto auto='' remote=0
   old_theme=$(conf_get theme) old_lang=$(conf_get lang) old_stacks=$(conf_get stacks) old_motion=$(conf_get motion) old_auto=$(conf_get theme_auto)
   SYNC_NUMBER=$(cat "$SYNC_DIR/number" 2>/dev/null) || SYNC_NUMBER=0
-  rm -rf "$work/local" "$work/remote" "$work/result" "$work/later"
+  rm -rf "$work/local" "$work/remote" "$work/result" "$work/later" "$work/seen"
   # Interrupted while the last state was stored.
   [ -d "$SYNC_DIR/base" ] || [ ! -d "$SYNC_DIR/base.old" ] || mv "$SYNC_DIR/base.old" "$SYNC_DIR/base"
   mkdir -p "$work/remote" "$work/result/settings" "$work/result/noctra" "$work/result/home" || return 1
@@ -263,6 +387,8 @@ _sync_round() { # work
     remote=1
   fi
 
+  : >"$work/seen"
+  : >>"$work/agreed"
   # The list comes first, it says which other files count.
   _sync_collect "$work/local" "$SYNC_LIST" || return 1
   _sync_decide "$work" noctra/sync.list || return 4
@@ -283,25 +409,47 @@ EOF
     confirm "$(t sync_first_ask)" || return 4
   fi
 
+  _sync_files "$work/local" >"$work/names"
+  _sync_files "$work/remote" >"$work/there"
+  _sync_gone "$work" "$list" >"$work/gone"
+  # Another try after somebody was faster does not ask again.
+  if [ -n "$(_sync_without "$work/agreed" <"$work/gone")" ]; then
+    info "$(t sync_gone)"
+    while IFS= read -r path; do _sync_name "$path" && echo; done <"$work/gone" |
+      awk 'NR <= 20 { print "    " $0 } END { if (NR > 20) print "    … +" NR - 20 }'
+    if [ "$NOCTRA_YES" != 1 ] && [ ! -t 0 ]; then return 4; fi
+    if confirm "$(t sync_gone_ask)"; then cp "$work/gone" "$work/agreed"; else : >"$work/gone"; fi
+  fi
+
   # First every decision, then the changes: whoever stops in between has changed nothing.
   # The questions need the terminal, so the list comes in through another number.
   while IFS= read -r path <&3; do
     # The first line of the list is always there.
-    [ -n "$path" ] || continue
+    case $path in '' | noctra/deleted) continue ;; esac
     [ -f "$work/local/$path" ] || [ -f "$work/remote/$path" ] || continue
+    ! grep -qxF -- "$path" "$work/gone" || continue
+    # A Mac takes ü in one or two parts, or One and one, for the same name. The one in the repository stays.
+    [ ! -f "$work/result/$path" ] || continue
     # With "auto" every computer shows what its own system asks for.
     if [ "$path" = settings/theme ] && [ "$auto" = on ]; then continue; fi
-    case $path in
-      noctra/themes/*)
-        # A theme with a mistake in it stays as it is here until it is corrected.
-        key=$THEME_OWN/${path#noctra/themes/}
-        if [ ! -f "$work/local/$path" ] && { [ -e "$key" ] || [ -L "$key" ]; }; then
-          _sync_put "$work/remote/$path" "$work/result/$path" || return 1
-          printf '%s\n' "$path" >>"$work/later"
-          continue
-        fi
-        ;;
-    esac
+    # What is here but cannot travel stays as it is until it is corrected: a theme with a mistake in it, a file that
+    # cannot be read or holds a key now, a link to nowhere.
+    if [ ! -f "$work/local/$path" ] && target=$(_sync_target "$path") &&
+      { [ -f "$target" ] || [ -L "$target" ] || _sync_lost "$target" || _sync_blocked "$work" "$path" || _sync_occupied "$work" "$path" "$target"; } &&
+      { _sync_accepts "$path" "$list" || { [ "$path" != "${path#home/}" ] && ! _sync_refused_name "${path#home/}" && _sync_listed "${path#home/}" "$list"; }; }; then
+      if [ -L "$target" ] || [ ! -f "$target" ]; then
+        case $path:$([ -f "$target" ] && echo file) in
+          noctra/themes/*:file) ;;
+          *) warn "$(t sync_left "$(_sync_name "$path")")" ;;
+        esac
+      elif [ "$path" != "${path#home/}" ] && [ -r "$target" ]; then
+        warn "$(t sync_refused "$(_sync_name "$path")")"
+      fi
+      _sync_put "$work/remote/$path" "$work/result/$path" || return 1
+      printf '%s\n' "$path" >>"$work/later"
+      printf '%s\n' "$path" >>"$work/seen"
+      continue
+    fi
     if ! _sync_accepts "$path" "$list" || ! _sync_known "$work/remote" "$path"; then
       case $path:$([ -f "$work/local/$path" ] && echo here) in
         home/*) ;;
@@ -309,6 +457,20 @@ EOF
         noctra/themes/*:here) _sync_put "$work/local/$path" "$work/result/$path" || return 1 ;;
         *) [ ! -f "$work/remote/$path" ] || _sync_put "$work/remote/$path" "$work/result/$path" || return 1 ;;
       esac
+      continue
+    fi
+    if _sync_dropped "$work" "$path"; then
+      if _sync_shared "$work" "$path"; then
+        warn "$(t sync_left "$(_sync_name "$path")")"
+        printf '%s\n' "$path" | tee -a "$work/later" >>"$work/seen"
+        continue
+      fi
+      removed="$removed$path
+"
+      continue
+    fi
+    if [ ! -f "$work/remote/$path" ] && _sync_clash "$work/result" "$path"; then
+      warn "$(t sync_left "$(_sync_name "$path")")"
       continue
     fi
     if [ "$path" = settings/theme ] && [ "$old_auto" = on ] && [ -f "$work/remote/$path" ]; then
@@ -323,13 +485,25 @@ EOF
       err "$(t block_failed "$(_sync_name "$path")")"
       return 1
     }
+    printf '%s\n' "$path" >>"$work/seen"
     [ "$SYNC_TAKE" = local ] || taken="$taken$path
 "
   done 3<<EOF
 settings/theme_auto
-$({ _sync_files "$work/local" && _sync_files "$work/remote"; } | sort -u | grep -vx settings/theme_auto)
+$({ cat "$work/there" && _sync_without "$work/there" <"$work/names"; } | grep -vx settings/theme_auto)
 EOF
 
+  # A folder can have become a file or the other way round, so what goes makes room first.
+  while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    _sync_delete "$path" || {
+      err "$(t block_failed "$(_sync_name "$path")")"
+      return 1
+    }
+    printf '  %s−%s %s\n' "$C_ACCENT" "$C_RESET" "$(_sync_name "$path")"
+  done <<EOF
+$removed
+EOF
   while IFS= read -r path; do
     [ -n "$path" ] || continue
     _sync_apply "$work/result" "$path" || {
@@ -340,6 +514,11 @@ EOF
   done <<EOF
 $taken
 EOF
+
+  # The other computers delete only what is named here. Whatever exists again is taken off. The order must be the same everywhere.
+  _sync_files "$work/result" >"$work/files"
+  path=$({ cat "$work/remote/noctra/deleted" 2>/dev/null || true; } | cat - "$work/gone" | sed '/^$/d' | LC_ALL=C sort -u | _sync_without "$work/files")
+  [ -z "$path" ] || printf '%s\n' "$path" >"$work/result/noctra/deleted" || return 1
 
   [ "$old_lang" = "$(conf_get lang)" ] || i18n_load "$(conf_get lang)"
   if [ "${old_auto:-off}" != "$(conf_get theme_auto off)" ]; then
@@ -355,12 +534,16 @@ EOF
   [ "$remote" = 1 ] || sent=1
   while IFS= read -r path; do
     [ -n "$path" ] || continue
-    cmp -s "$work/result/$path" "$work/remote/$path" && continue
-    printf '  %s↑%s %s\n' "$C_ACCENT" "$C_RESET" "$(_sync_name "$path")"
+    cmp -s "$work/result/$path" "$work/remote/$path" 2>/dev/null && continue
     sent=1
+    [ "$path" != noctra/deleted ] || continue
+    printf '  %s↑%s %s\n' "$C_ACCENT" "$C_RESET" "$(_sync_name "$path")"
   done <<EOF
 $(_sync_files "$work/result")
 EOF
+  while IFS= read -r path; do
+    printf '  %s−%s %s\n' "$C_ACCENT" "$C_RESET" "$(_sync_name "$path")"
+  done <"$work/gone"
   # A file that is no longer on the list disappears from the repository as well.
   [ "$(_sync_files "$work/result")" = "$(_sync_files "$work/remote")" ] || sent=1
 
@@ -378,7 +561,7 @@ EOF
     }
   fi
   rm -rf "$SYNC_DIR/base.new" "$SYNC_DIR/base.old"
-  cp -Rp "$work/result" "$SYNC_DIR/base.new" || return 1
+  cp -Rp "$work/result" "$SYNC_DIR/base.new" && sort -u "$work/seen" >"$SYNC_DIR/base.new/seen" || return 1
   # What was put off has not been seen here. Otherwise a change of another computer would be lost without a question.
   while IFS= read -r path; do
     [ -n "$path" ] || continue
@@ -390,7 +573,7 @@ EOF
   { [ ! -d "$SYNC_DIR/base" ] || mv "$SYNC_DIR/base" "$SYNC_DIR/base.old"; } &&
     mv "$SYNC_DIR/base.new" "$SYNC_DIR/base" && printf '%s\n' "$SYNC_NUMBER" >"$SYNC_DIR/number" || return 1
   rm -rf "$SYNC_DIR/base.old"
-  if [ -z "$taken" ] && [ "$sent" = 0 ]; then ok "$(t sync_same)"; else ok "$(t sync_done)"; fi
+  if [ -z "$taken$removed" ] && [ "$sent" = 0 ]; then ok "$(t sync_same)"; else ok "$(t sync_done)"; fi
   [ "$old_stacks" = "$(conf_get stacks)" ] || info "$(t sync_stacks "$(conf_get stacks)")"
 }
 
