@@ -100,6 +100,7 @@ und `MISTRAL_API_KEY`, nie im Klartext in einer Datei von Noctra. In WSL verschl
 - Strg+Umschalt+I oder Alt+I öffnet ihn als Seitenleiste. Er arbeitet weiter, wenn sie zu ist.
 - Er hat ein Gedächtnis und fasst lange Gespräche zusammen.
 - Jedes Gespräch bleibt gespeichert. `/sessions` zeigt alle zum Öffnen, Umbenennen und Löschen.
+- `noctra ai until "just test"` arbeitet in Runden, bis der Befehl wirklich durchläuft. Noctra startet ihn selbst, und ungeprüfte Änderungen sind gekennzeichnet.
 - Im Auto-Modus (`/auto`) arbeitet er selbstständig. Seine Befehle laufen dann in einer Sandbox ohne Netz (nur Linux).
 - Der Agent liest nur im Projektordner. Dateien wie `.env` und private Schlüssel sind gesperrt.
 - Jede Änderung siehst du als Diff, jeden Befehl im Klartext. Beides braucht deine Zustimmung, außer im Auto-Modus.

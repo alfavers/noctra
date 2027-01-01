@@ -136,6 +136,7 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra container` | laufenden Container wählen und mit Noctra betreten |
 | `noctra sync` / `noctra sync add .gitconfig` | Einstellungen mit anderen Rechnern abgleichen / weitere Datei aufnehmen |
 | `noctra ai`, `ai` | KI-Agent, siehe unten |
+| `noctra ai until "just test"` | die KI arbeitet, bis der Befehl durchläuft |
 | `noctra commit`, `gcm` | Commit-Nachricht für vorgemerkte Änderungen vorschlagen lassen |
 | `noctra theme` | Theme mit Live-Vorschau wechseln, oder direkt: `noctra theme dawn` |
 | `noctra theme auto` | hell und dunkel mit dem System |
@@ -430,6 +431,7 @@ macht dasselbe. Der Agent arbeitet weiter, wenn sie zu ist, erst `/exit` beendet
 | Im Gespräch | Wirkung |
 |---|---|
 | `/auto` | Auto-Modus an und aus |
+| `/until Befehl` | arbeiten, bis dieser Befehl durchläuft; `/until off` beendet das |
 | `/undo` | Dateiänderungen der letzten Aufgabe zurücknehmen |
 | `/compact` | Gespräch zusammenfassen; dahinter kann stehen, was wichtig ist |
 | `/sessions` | alle Gespräche dieses Projekts mit Nummer, Datum und Modell zeigen |
@@ -458,6 +460,18 @@ lesbare Dateien in `~/.config/noctra/memory`. Passwörter und Schlüssel gehöre
 
 **Lange Gespräche** fasst der Agent von selbst zusammen. Nach jeder Antwort steht, wie voll der Kontext ist. Alle Gespräche
 liegen unverschlüsselt in `~/.local/state/noctra/ai`.
+
+### Arbeiten, bis es wirklich läuft
+
+`noctra ai until "just test"` lässt die KI in Runden arbeiten: ändern, prüfen, nachbessern. Eine Aufgabe kannst du anhängen: `noctra ai until "just test" "Füge eine Suche hinzu"`. Im Gespräch geht dasselbe mit `/until just test`, danach gilt es für jede weitere Aufgabe.
+
+- **Noctra prüft selbst:** Den Befehl startet Noctra, nicht die KI. Nur sein Ergebnis beendet die Arbeit, nicht ihre Aussage.
+- **Grenzen:** Nach 8 Runden ist Schluss, ebenso, wenn die KI nichts mehr ändert. `/undo` nimmt die Änderungen aller Runden auf einmal zurück.
+- **Zustimmung:** Änderungen fragen wie immer nach, mit `a` erlaubst du alle. Die Prüfung läuft in der Sandbox, denn die KI kann geschrieben haben, was dort startet. Kommt sie nicht durch oder gibt es keine Sandbox, fragt Noctra einmal, ob dieser Befehl normal laufen darf.
+- **Geänderte Tests:** Hat die KI auch Tests geändert, steht es am Ende dabei. Sieh sie dir an, denn ein Test lässt sich auch bestehen, indem man ihn abschwächt.
+- **Kosten:** Jede Runde ist eine neue Anfrage an deinen Anbieter.
+
+Auch ohne `/until` steht nach jeder Aufgabe mit Änderungen, welcher Befehl danach zuletzt erfolgreich lief, oder dass die Änderungen ungeprüft sind. Was ein normal erlaubter Befehl selbst an Dateien ändert oder löscht, zählt Noctra nicht mit.
 
 ## Anpassen
 

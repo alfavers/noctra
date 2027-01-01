@@ -136,6 +136,7 @@ Funzionano anche F10 e F11: riga successiva ed entrata nella funzione. In GNOME 
 | `noctra container` | scegli un container in esecuzione ed entraci con Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | mantieni le stesse impostazioni su altri computer / aggiungi un altro file |
 | `noctra ai`, `ai` | agente AI, vedi sotto |
+| `noctra ai until "just test"` | l’IA lavora finché il comando riesce |
 | `noctra commit`, `gcm` | fai proporre all’AI un messaggio di commit per le modifiche in staging |
 | `noctra theme` | cambia il tema con anteprima dal vivo, o direttamente: `noctra theme dawn` |
 | `noctra theme auto` | chiaro e scuro con il sistema |
@@ -430,6 +431,7 @@ fa lo stesso. L’agente continua a lavorare mentre il pannello è chiuso, solo 
 | Nella conversazione | Effetto |
 |---|---|
 | `/auto` | attiva e disattiva la modalità automatica |
+| `/until comando` | lavorare finché questo comando riesce; `/until off` termina |
 | `/undo` | annulla le modifiche ai file dell’ultima richiesta |
 | `/compact` | riassumi la conversazione; puoi aggiungere ciò che conta |
 | `/sessions` | mostra tutte le conversazioni di questo progetto con numero, data e modello |
@@ -458,6 +460,18 @@ file leggibili in `~/.config/noctra/memory`. Password e chiavi non vanno messe l
 
 **Le conversazioni lunghe** vengono riassunte automaticamente. Dopo ogni risposta vedi quanto è pieno il contesto. Tutte le conversazioni
 sono salvate in chiaro in `~/.local/state/noctra/ai`.
+
+### Lavorare finché funziona davvero
+
+`noctra ai until "just test"` fa lavorare l’IA a giri: modificare, verificare, migliorare. Puoi aggiungere un compito: `noctra ai until "just test" "Aggiungi una ricerca"`. In una conversazione `/until just test` fa lo stesso e vale poi per ogni richiesta.
+
+- **Noctra verifica da sé:** il comando lo avvia Noctra, non l’IA. Solo il suo risultato chiude il lavoro, non ciò che dice l’IA.
+- **Limiti:** finisce dopo 8 giri, o appena l’IA non modifica più nulla. `/undo` annulla in una volta le modifiche di tutti i giri.
+- **Consenso:** le modifiche chiedono come sempre, con `a` le permetti tutte. La verifica gira nella sandbox, perché l’IA può aver scritto ciò che vi parte. Se non riesce, o non c’è una sandbox, Noctra chiede una volta se questo comando può girare normalmente.
+- **Test modificati:** se l’IA ha modificato anche dei test, alla fine c’è scritto. Guardali, perché un test riesce anche se lo si indebolisce.
+- **Costi:** ogni giro è una nuova richiesta al tuo fornitore.
+
+Anche senza `/until`, ogni richiesta con modifiche termina con l’ultimo comando riuscito dopo, o con la nota che le modifiche non sono verificate. I file che un comando permesso normalmente modifica o elimina da sé non sono contati.
 
 ## Personalizzare
 

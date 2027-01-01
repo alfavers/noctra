@@ -136,6 +136,7 @@ F10 e F11 também funcionam: próxima linha e entrar na função. No GNOME Termi
 | `noctra container` | escolher um container em execução e entrar nele com o Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | manter as configurações iguais em outros computadores / adicionar outro arquivo |
 | `noctra ai`, `ai` | agente de IA, veja abaixo |
+| `noctra ai until "just test"` | a IA trabalha até o comando passar |
 | `noctra commit`, `gcm` | deixar a IA sugerir uma mensagem de commit para as alterações no stage |
 | `noctra theme` | trocar o tema com pré-visualização ao vivo, ou diretamente: `noctra theme dawn` |
 | `noctra theme auto` | claro e escuro com o sistema |
@@ -430,6 +431,7 @@ faz o mesmo. O agente continua trabalhando com o painel fechado, só `/exit` o e
 | Na conversa | Efeito |
 |---|---|
 | `/auto` | ativar e desativar o modo automático |
+| `/until comando` | trabalhar até este comando passar; `/until off` encerra |
 | `/undo` | desfazer as alterações de arquivos da última tarefa |
 | `/compact` | resumir a conversa; você pode acrescentar o que importa |
 | `/sessions` | mostrar todas as conversas deste projeto com número, data e modelo |
@@ -458,6 +460,18 @@ arquivos legíveis em `~/.config/noctra/memory`. Senhas e chaves não devem fica
 
 **Conversas longas** são resumidas automaticamente. Após cada resposta, você vê o quanto o contexto está cheio. Todas as conversas
 são armazenadas sem criptografia em `~/.local/state/noctra/ai`.
+
+### Trabalhar até funcionar de verdade
+
+`noctra ai until "just test"` faz a IA trabalhar em rodadas: alterar, verificar, melhorar. Você pode acrescentar uma tarefa: `noctra ai until "just test" "Adicione uma busca"`. Em uma conversa, `/until just test` faz o mesmo e passa a valer para cada pedido.
+
+- **O Noctra verifica por conta própria:** quem inicia o comando é o Noctra, não a IA. Só o resultado dele encerra o trabalho, não o que a IA diz.
+- **Limites:** termina após 8 rodadas, ou quando a IA não altera mais nada. `/undo` desfaz de uma vez as alterações de todas as rodadas.
+- **Consentimento:** as alterações perguntam como sempre, com `a` você permite todas. A verificação roda no sandbox, porque a IA pode ter escrito o que começa ali. Se não passar, ou se não houver sandbox, o Noctra pergunta uma vez se este comando pode rodar normalmente.
+- **Testes alterados:** se a IA também alterou testes, isso aparece no fim. Olhe para eles, pois um teste também passa quando é enfraquecido.
+- **Custo:** cada rodada é um novo pedido ao seu provedor.
+
+Mesmo sem `/until`, cada pedido com alterações termina com o último comando que passou depois, ou com o aviso de que as alterações não foram verificadas. Arquivos que um comando permitido normalmente altera ou apaga não são contados.
 
 ## Personalizar
 

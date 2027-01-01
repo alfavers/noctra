@@ -136,6 +136,7 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra container` | çalışan bir konteyner seç ve Noctra ile içine gir |
 | `noctra sync` / `noctra sync add .gitconfig` | ayarları diğer bilgisayarlarda aynı tut / başka bir dosya ekle |
 | `noctra ai`, `ai` | AI ajanı, aşağıya bakın |
+| `noctra ai until "just test"` | yapay zekâ komut başarılı olana kadar çalışır |
 | `noctra commit`, `gcm` | stage edilmiş değişiklikler için AI’ya commit mesajı önert |
 | `noctra theme` | temayı canlı önizlemeyle değiştir veya doğrudan: `noctra theme dawn` |
 | `noctra theme auto` | sisteme göre açık ve koyu |
@@ -430,6 +431,7 @@ aynısını yapar. Panel kapalıyken ajan çalışmaya devam eder, onu yalnızca
 | Sohbette | Etki |
 |---|---|
 | `/auto` | otomatik modu aç/kapat |
+| `/until komut` | bu komut başarılı olana kadar çalış; `/until off` bitirir |
 | `/undo` | son görevdeki dosya değişikliklerini geri al |
 | `/compact` | sohbeti özetle; önemli olanı ekleyebilirsiniz |
 | `/sessions` | bu projenin tüm sohbetlerini numara, tarih ve modelle göster |
@@ -458,6 +460,18 @@ izleyen bir servis. Önce `gd` ile değişikliklere bakın.
 
 **Uzun sohbetler** otomatik olarak özetlenir. Her yanıttan sonra bağlamın ne kadar dolu olduğunu görürsünüz. Tüm sohbetler
 `~/.local/state/noctra/ai` içinde şifrelenmeden saklanır.
+
+### Gerçekten çalışana kadar
+
+`noctra ai until "just test"` yapay zekâyı turlar hâlinde çalıştırır: değiştir, denetle, düzelt. Bir görev de ekleyebilirsiniz: `noctra ai until "just test" "Bir arama ekle"`. Sohbette `/until just test` aynısını yapar ve sonraki her istek için geçerli olur.
+
+- **Noctra kendisi denetler:** Komutu yapay zekâ değil Noctra başlatır. İşi yalnızca onun sonucu bitirir, yapay zekânın sözü değil.
+- **Sınırlar:** 8 turdan sonra ya da yapay zekâ artık bir şey değiştirmeyince biter. `/undo` tüm turların değişikliklerini bir kerede geri alır.
+- **Onay:** Değişiklikler her zamanki gibi sorar, `a` hepsine izin verir. Denetim korumalı alanda çalışır, çünkü orada başlayanı yapay zekâ yazmış olabilir. Geçmezse ya da korumalı alan yoksa Noctra bu komutun normal çalışıp çalışamayacağını bir kez sorar.
+- **Değişen testler:** Yapay zekâ testleri de değiştirdiyse sonunda yazar. Onlara bakın, çünkü bir test zayıflatılarak da geçilebilir.
+- **Maliyet:** Her tur, sağlayıcınıza yeni bir istektir.
+
+`/until` olmadan da değişiklik içeren her istek, sonrasında başarılı olan son komutla ya da değişikliklerin denetlenmediği notuyla biter. Normal izin verilen bir komutun kendi değiştirdiği ya da sildiği dosyalar sayılmaz.
 
 ## Özelleştirme
 

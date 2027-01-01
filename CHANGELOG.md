@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.34.0 – 01.01.2027
+
+- `noctra ai until "just test"` und `/until`: Die KI arbeitet in Runden, bis dein Befehl durchläuft. Noctra startet ihn selbst, höchstens acht Runden, `/undo` nimmt alle zurück
+- Nach jeder Aufgabe mit Änderungen steht, welcher Befehl danach erfolgreich lief, oder dass sie ungeprüft sind. Geänderte Tests werden genannt
+
 ## 1.33.0 – 01.01.2027
 
 - `noctra workspace restore` bringt nach einem Neustart des Rechners alle Sitzungen, Fenster, Aufteilungen und Ordner von tmux zurück, auch als erster Eintrag in `noctra project`. Gemerkt werden nur Orte und Programmnamen, nie Eingaben oder Ausgaben

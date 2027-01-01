@@ -136,6 +136,7 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra container` | choisir un conteneur actif et y entrer avec Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | garder les mêmes réglages sur d’autres ordinateurs / ajouter un fichier |
 | `noctra ai`, `ai` | agent IA, voir plus bas |
+| `noctra ai until "just test"` | l’IA travaille jusqu’à ce que la commande réussisse |
 | `noctra commit`, `gcm` | proposer un message de commit pour les modifications indexées |
 | `noctra theme` | changer de thème avec aperçu en direct, ou directement : `noctra theme dawn` |
 | `noctra theme auto` | clair et sombre avec le système |
@@ -430,6 +431,7 @@ fait la même chose. L’agent continue de travailler quand il est fermé, seul 
 | Dans la conversation | Effet |
 |---|---|
 | `/auto` | activer ou désactiver le mode automatique |
+| `/until commande` | travailler jusqu’à ce que cette commande réussisse ; `/until off` y met fin |
 | `/undo` | annuler les modifications de fichiers de la dernière tâche |
 | `/compact` | résumer la conversation ; ajoutez au besoin ce qui compte |
 | `/sessions` | afficher toutes les conversations du projet avec numéro, date et modèle |
@@ -458,6 +460,18 @@ fichiers lisibles dans `~/.config/noctra/memory`. Les mots de passe et les clés
 
 **Les longues conversations** sont résumées automatiquement. Après chaque réponse, vous voyez le remplissage du contexte. Toutes les conversations
 sont enregistrées sans chiffrement dans `~/.local/state/noctra/ai`.
+
+### Travailler jusqu’à ce que cela marche vraiment
+
+`noctra ai until "just test"` fait travailler l’IA par tours : modifier, vérifier, améliorer. Vous pouvez ajouter une tâche : `noctra ai until "just test" "Ajoute une recherche"`. Dans une conversation, `/until just test` fait de même et vaut ensuite pour chaque demande.
+
+- **Noctra vérifie lui-même :** c’est Noctra qui lance la commande, pas l’IA. Seul son résultat met fin au travail, pas ce que dit l’IA.
+- **Limites :** fin après 8 tours, ou dès que l’IA ne modifie plus rien. `/undo` annule d’un coup les modifications de tous les tours.
+- **Accord :** les modifications demandent comme toujours, `a` les autorise toutes. La vérification tourne dans le bac à sable, car l’IA a pu écrire ce qui y démarre. Si elle ne réussit pas, ou sans bac à sable, Noctra demande une fois si cette commande peut tourner normalement.
+- **Tests modifiés :** si l’IA a aussi modifié des tests, c’est indiqué à la fin. Regardez-les, car un test réussit aussi quand on l’affaiblit.
+- **Coût :** chaque tour est une nouvelle requête à votre fournisseur.
+
+Même sans `/until`, chaque demande avec des modifications se termine par la dernière commande réussie ensuite, ou par la mention que les modifications ne sont pas vérifiées. Les fichiers qu’une commande autorisée normalement modifie ou supprime elle-même ne sont pas comptés.
 
 ## Personnaliser
 

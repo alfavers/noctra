@@ -759,6 +759,145 @@ print(bytes.fromhex(text).decode() if "PtrToString" in script else text.encode()
         self.assertIn("Tabs statt", provider.system)
 
 
+class Rounds(Base):
+    """The model works until a command of the user passes. Its own words do not count."""
+
+    def setUp(self):
+        super().setUp()
+        self.space.edits_allowed = True
+        self.space.check, self.space.unboxed = "grep -q three a.txt", True
+
+    def script(self, *steps):
+        """Each step is an edit or a text."""
+        steps, self.asked = list(steps), []
+
+        def reply(body, _):
+            self.asked.append(body["messages"][-1]["content"])
+            step = steps.pop(0)
+            if isinstance(step, str):
+                return 200, {}, {"stop_reason": "end_turn", "content": [{"type": "text", "text": step}], "usage": {"input_tokens": 5, "output_tokens": 2}}
+            name, args = step
+            return 200, {}, {"stop_reason": "tool_use", "usage": {"input_tokens": 5, "output_tokens": 2},
+                    "content": [{"type": "tool_use", "id": f"c{len(steps)}", "name": name, "input": args}]}
+        self.serve(reply)
+        self.provider = agent.PROVIDERS["claude"]("key", "", "system", agent.TOOLS)
+
+    def edit(self, old, new, path="a.txt"):
+        return "edit_file", {"path": path, "old": old, "new": new}
+
+    def test_until_it_passes(self):
+        (self.root / "a.txt").write_text("one\n")
+        self.script(self.edit("one", "two"), "All done, the tests pass!", self.edit("two", "three"), "now really")
+        kept = []
+        self.assertTrue(agent.work(self.provider, self.space, "", lambda: kept.append(1)))
+        self.assertEqual((self.root / "a.txt").read_text(), "three\n")
+        self.assertIn("grep -q three", str(self.asked[0]))
+        self.assertIn("still fails", str(self.asked[2]))
+        self.assertEqual(len(kept), 2)
+        # All rounds are one request.
+        self.space.undo()
+        self.assertEqual((self.root / "a.txt").read_text(), "one\n")
+
+    def test_it_ends_without_success(self):
+        (self.root / "a.txt").write_text("one\n")
+        self.script(self.edit("one", "two"), "done", "I cannot do it")
+        self.assertFalse(agent.work(self.provider, self.space, ""))
+        (self.root / "a.txt").write_text("0\n")
+        self.script(*[step for i in range(9) for step in (self.edit(str(i), str(i + 1)), "done")])
+        self.assertFalse(agent.work(self.provider, self.space, "count"))
+        self.assertEqual((self.root / "a.txt").read_text(), f"{agent.MAX_ROUNDS}\n")
+
+    def test_nothing_to_do_and_questions(self):
+        (self.root / "a.txt").write_text("three\n")
+        self.script()
+        self.assertTrue(agent.work(self.provider, self.space, ""))
+        (self.root / "a.txt").write_text("one\n")
+        self.script("It counts.")
+        with mock.patch.object(self.space, "verify", side_effect=AssertionError):
+            self.assertTrue(agent.work(self.provider, self.space, "What is this?", always=False))
+        # Called once from a shell, only the command decides.
+        self.script("I cannot do that.", "No.")
+        self.assertFalse(agent.work(self.provider, self.space, "make it pass"))
+
+    def test_changes_of_a_command_count(self):
+        (self.root / "a.txt").write_text("one\n")
+        self.script(("run_command", {"command": "echo two >a.txt", "reason": ""}), "done", ("run_command", {"command": "echo three >a.txt", "reason": ""}), "done")
+        with mock.patch.object(self.space, "confirm"):
+            self.assertTrue(agent.work(self.provider, self.space, "go", always=False))
+
+    def test_the_model_hears_of_undo_first(self):
+        (self.root / "a.txt").write_text("one\n")
+        self.script(self.edit("one", "three"), "done")
+        self.provider.pending = "(The user took back your last file changes.)\n\n"
+        self.assertTrue(agent.work(self.provider, self.space, ""))
+        self.assertIn("took back", str(self.asked[0]))
+        self.assertEqual(self.provider.pending.count("took back"), 0)
+        # Without an answer it waits for the next request.
+        (self.root / "a.txt").write_text("one\n")
+        self.provider.pending = "(The user took back your last file changes.)\n\n"
+        with mock.patch.object(self.provider, "ask", side_effect=agent.AgentError("no net")):
+            self.assertFalse(agent.work(self.provider, self.space, ""))
+        self.assertEqual(self.provider.pending.count("took back"), 1)
+
+    def test_stopped_after_ten_minutes_is_not_passed(self):
+        with mock.patch.object(self.space, "execute", return_value=(0, " (stopped after 10 minutes)", "")):
+            self.assertFalse(self.space.verify()[0])
+
+    def test_no_sandbox_asks_once(self):
+        (self.root / "a.txt").write_text("one\n")
+        self.space.unboxed = False
+        self.script(self.edit("one", "two"), "done", self.edit("two", "three"), "done")
+        with mock.patch.object(agent, "Box", side_effect=agent.Unsafe("no")), mock.patch.object(self.space, "confirm") as confirm:
+            self.assertTrue(agent.work(self.provider, self.space, ""))
+        self.assertEqual(confirm.call_count, 1)
+        with mock.patch.object(agent, "Box", side_effect=agent.Unsafe("no")), mock.patch.object(self.space, "confirm", side_effect=agent.Denied):
+            self.space.unboxed = False
+            self.assertFalse(agent.work(self.provider, self.space, ""))
+
+    def test_no_is_an_answer_for_all_rounds(self):
+        self.space.unboxed = False
+
+        class Box:
+            prefix = ()
+
+            def __init__(self, _):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_):
+                pass
+        with mock.patch.object(agent, "Box", Box), mock.patch.object(self.space, "confirm", side_effect=agent.Denied) as confirm:
+            for _ in range(3):
+                self.assertFalse(self.space.verify()[0])
+        self.assertEqual(confirm.call_count, 1)
+
+    def test_what_is_proven(self):
+        (self.root / "a.txt").write_text("one\n")
+        self.space.check = ""
+        for steps, proof in (((self.edit("one", "two"), "done"), ""),
+                             ((self.edit("two", "six"), ("run_command", {"command": "true", "reason": ""}), "done"), "true"),
+                             ((("run_command", {"command": "true", "reason": ""}), self.edit("six", "two"), "done"), ""),
+                             ((self.edit("two", "six"), ("run_command", {"command": "false", "reason": ""}), "done"), ""),
+                             ((self.edit("six", "two"), ("run_command", {"command": "true", "reason": ""}), ("run_command", {"command": "false", "reason": ""}), "done"), "")):
+            self.script(*steps)
+            with mock.patch.object(self.space, "confirm"):
+                self.assertTrue(agent.work(self.provider, self.space, "go"))
+            self.assertEqual((self.space.proof, self.space.changed()), (proof, ["a.txt"]))
+
+    def test_changed_tests_are_named(self):
+        for name in ("tests/a.py", "src/foo.test.ts", "a_test.go", "test_a.py", "spec/x.rb", "conftest.py", "src/FooTest.java", "justfile", "Makefile", "web/package.json", "jest.config.js"):
+            self.assertTrue(agent.TESTS.search(name), name)
+        for name in ("src/latest.py", "contest/a.py", "attestation.go", "src/inspect.ts"):
+            self.assertFalse(agent.TESTS.search(name), name)
+
+    def test_the_command_is_one_visible_line(self):
+        for text in ("a\nb", "a\u202eb", "a\x1bb"):
+            with self.assertRaises(ValueError):
+                agent.choose_check(self.space, text)
+
+
 class Auto(Base):
     def setUp(self):
         super().setUp()
@@ -825,6 +964,11 @@ class Sandbox(Base):
         for folder in [self.root, *(f for f in self.root.rglob("*") if f.is_dir() and ".git" not in f.parts)]:
             subprocess.run(["git", "status"], cwd=folder, capture_output=True)
         self.assertFalse(self.evil.exists())
+
+    def test_a_check_leaves_nothing_behind(self):
+        self.space.check = "touch left && test -e left"
+        self.assertTrue(self.space.verify()[0])
+        self.assertFalse((self.root / "left").exists())
 
     def test_changes_are_taken_over_and_undone(self):
         (self.root / "src").mkdir()

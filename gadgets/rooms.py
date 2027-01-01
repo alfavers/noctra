@@ -3,6 +3,7 @@
 Only places are remembered: sessions, windows, panes, their folders and the names of the programs. Never what was typed or shown.
 """
 import json
+import math
 import os
 import re
 import shlex
@@ -126,18 +127,9 @@ def sound(session):
     return None
 
 
-def booted():
-    """When the computer was started, or 0."""
-    if sensors.MAC:
-        found = re.search(r"sec = (\d+)", sensors.run("/usr/sbin/sysctl", "-n", "kern.boottime") or "")
-    else:
-        found = re.search(r"^btime (\d+)", sensors.read("/proc/stat", ""), re.M)
-    return int(found[1]) if found else 0
-
-
 def alive(process, seen):
     """Another tmux that still runs is no earlier one. Before the start of the computer the number belonged to somebody else."""
-    if seen < booted():
+    if seen < time.time() - (sensors.uptime() or math.inf):
         return False
     name = sensors.read(f"/proc/{process}/comm") if os.path.isdir("/proc/self") else sensors.run("ps", "-o", "comm=", "-p", process)
     return os.path.basename((name or "").strip()).startswith("tmux")

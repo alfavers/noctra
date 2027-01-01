@@ -136,6 +136,7 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra container` | pick a running container and enter it with Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | keep settings the same on other computers / add another file |
 | `noctra ai`, `ai` | AI agent, see below |
+| `noctra ai until "just test"` | the AI works until the command passes |
 | `noctra commit`, `gcm` | let the AI suggest a commit message for staged changes |
 | `noctra theme` | change the theme with a live preview, or directly: `noctra theme dawn` |
 | `noctra theme auto` | light and dark with the system |
@@ -430,6 +431,7 @@ does the same. The agent keeps working while the panel is closed, only `/exit` e
 | In the conversation | Effect |
 |---|---|
 | `/auto` | auto mode on and off |
+| `/until command` | work until this command passes; `/until off` ends that |
 | `/undo` | take back the file changes of the last task |
 | `/compact` | summarize the conversation; you can add what matters |
 | `/sessions` | show all conversations of this project with number, date and model |
@@ -458,6 +460,18 @@ readable files in `~/.config/noctra/memory`. Passwords and keys do not belong th
 
 **Long conversations** are summarized automatically. After every answer you see how full the context is. All conversations
 are stored unencrypted in `~/.local/state/noctra/ai`.
+
+### Work until it really runs
+
+`noctra ai until "just test"` lets the AI work in rounds: change, check, improve. You can add a task: `noctra ai until "just test" "Add a search"`. In a conversation `/until just test` does the same, and then applies to every further request.
+
+- **Noctra checks itself:** Noctra starts the command, not the AI. Only its result ends the work, not what the AI says.
+- **Limits:** it ends after 8 rounds, or as soon as the AI changes nothing more. `/undo` takes back the changes of all rounds at once.
+- **Consent:** changes ask as always, `a` allows all of them. The check runs in the sandbox, because the AI may have written what starts there. If it does not pass, or there is no sandbox, Noctra asks once whether this command may run normally.
+- **Changed tests:** if the AI changed tests as well, the end says so. Look at them, because a test can also be passed by weakening it.
+- **Cost:** every round is a new request to your provider.
+
+Without `/until` too, every request with changes ends with the last command that passed afterwards, or with the note that the changes are not checked. Files that a normally allowed command changes or deletes itself are not counted.
 
 ## Customize
 

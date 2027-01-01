@@ -60,7 +60,7 @@ ai_setup() { # [provider]
 }
 
 cmd_ai() {
-  local provider
+  local provider words
   if [ "${1:-}" = side ]; then
     ai_side_toggle
     return
@@ -79,12 +79,28 @@ cmd_ai() {
       ok "$(t ai_forgotten)"
       return 0
       ;;
+    until)
+      words=${2:-}
+      if [ -z "${words//[[:space:]]/}" ]; then
+        err "$(t ai_until_usage)"
+        return 2
+      fi
+      ;;
   esac
   provider=$(ai_provider)
   if [ -z "$provider" ]; then
     ai_setup || return
     provider=$(ai_provider)
     [ -n "$provider" ] || return 0
+  fi
+  if [ "${1:-}" = until ]; then
+    shift
+    if [ "$provider" = claude-code ]; then
+      err "$(t ai_until_claude_code)"
+      return 1
+    fi
+    _agent until "$provider" "$(ai_model "$provider")" "$@"
+    return
   fi
   if [ "$provider" = claude-code ]; then
     # No agent gets the variables of the project.

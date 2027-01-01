@@ -102,6 +102,7 @@ system keyring or in `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` and `MISTRAL_API_KEY`
 - Ctrl+Shift+I or Alt+I opens it as a side panel. It keeps working while the panel is closed.
 - It has a memory and summarizes long conversations.
 - Every conversation is saved. `/sessions` shows them all to open, rename and delete.
+- `noctra ai until "just test"` works in rounds until the command really passes. Noctra runs it itself, and unchecked changes are marked.
 - In auto mode (`/auto`) it works on its own. Its commands then run in a sandbox without network (Linux only).
 - The agent only reads inside the project folder. Files such as `.env` and private keys are blocked.
 - Every change is shown as a diff and every command in plain text. Both need your consent, except in auto mode.

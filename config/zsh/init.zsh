@@ -201,7 +201,7 @@ _noctra_complete() {
     stack) items=($NOCTRA_HOME/config/mise/stacks/*.toml(N:t:r)) ;;
     restore) items=(${XDG_STATE_HOME:-$HOME/.local/state}/noctra/backups/*(N/:t)) ;;
     install) items=(--yes --lang --theme --stacks --name --config-only --tools --no-tools --desktop --no-desktop --no-shell --lean) ;;
-    ai) (( CURRENT == 3 )) && items=(side setup forget) || items=(claude openai mistral ollama claude-code) ;;
+    ai) (( CURRENT == 3 )) && items=(side setup forget until) || items=(claude openai mistral ollama claude-code) ;;
     project) _directories; return ;;
   esac
   (( $#items )) && compadd -a items
