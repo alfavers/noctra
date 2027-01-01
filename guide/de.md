@@ -14,7 +14,7 @@ Kürzel vergessen? `noctra keys`. Etwas klemmt? `noctra doctor`.
 - `z name` springt zu einem häufig besuchten Ordner, `y` öffnet den Dateimanager.
 - `nr` startet, testet und baut dein Projekt, `noctra new` legt ein neues an.
 - `noctra env set NAME` legt ein Geheimnis des Projekts in den Schlüsselbund, `nr` gibt es dem Programm mit. `.env`-Dateien gehen weiterhin.
-- `noctra db` zeigt die Datenbanken des Projekts, nur lesend: SQLite sowie PostgreSQL und MySQL in Containern.
+- `noctra db` zeigt die Datenbanken des Projekts, nur lesend: SQLite sowie PostgreSQL und MySQL in Containern. `f` folgt Verweisen in andere Tabellen.
 - `ll`, `la` und `lt` listen Dateien, `b datei` zeigt sie farbig, `md datei` setzt Markdown.
 - **Alt+A** macht aus „große Dateien finden“ einen Befehl, ohne ihn auszuführen.
 

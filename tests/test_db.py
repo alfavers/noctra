@@ -426,6 +426,243 @@ class Viewer(Base):
         self.assertIn("only reads", self.text(screen))
         self.assertEqual(screen.rows, [["450"]])
 
+    def connected(self):
+        link = sqlite3.connect(self.path)
+        link.executescript("""CREATE TABLE parts(a INTEGER, b TEXT, boss INTEGER REFERENCES parts, PRIMARY KEY(a, b));
+            CREATE TABLE lines(id INTEGER PRIMARY KEY, x INTEGER, y TEXT, o INTEGER REFERENCES ORDERS, FOREIGN KEY(x, y) REFERENCES Parts);
+            INSERT INTO parts VALUES(1, 'it''s', NULL), (1, 'b', NULL), (2, 'b', NULL);
+            INSERT INTO lines VALUES(1, 1, 'it''s', 7), (2, 2, 'b', NULL), (3, NULL, 'b', 7);""")
+        link.commit()
+        link.close()
+
+    def table(self, screen, name):
+        screen.trail = []
+        screen.load(next(one for one in screen.tables if one["name"] == name))
+        self.wait(screen)
+
+    def test_following_references(self):
+        self.connected()
+        screen = self.open()
+        self.table(screen, "orders")
+        self.assertIn("↗ user_id", self.text(screen))
+        self.press(screen, "j", "l", "f")
+        self.assertEqual((screen.table["name"], screen.rows[0][:2], len(screen.rows)), ("users", ["3", "100%_!"], 1))
+        self.assertRegex(self.text(screen), r"orders › users +id = 3")
+        # From there to all orders of this person, and back step by step to the same places.
+        self.press(screen, "f")
+        self.assertRegex(self.text(screen), r"← orders +user_id = 3 +150")
+        self.press(screen, "\r")
+        self.assertEqual((len(screen.rows), {row[1] for row in screen.rows}), (150, {"3"}))
+        self.press(screen, "s", "s")
+        self.assertEqual({row[1] for row in screen.rows}, {"3"})
+        for w, h in ((20, 6), (40, 10), (69, 12), (300, 60)):
+            self.text(screen, w, h)
+        self.press(screen, "\x1b", "\x1b")
+        self.assertEqual((screen.table["name"], screen.row, screen.column, len(screen.rows), screen.equal), ("orders", 1, 1, view.PAGE, []))
+        self.press(screen, "\x1b")
+        self.assertEqual((screen.pane, screen.trail), ("tables", []))
+
+    def test_references_of_two_columns_and_without_a_name(self):
+        self.connected()
+        screen = self.open()
+        self.table(screen, "lines")
+        self.press(screen, "l", "l", "f")
+        self.assertEqual((screen.table["name"], [row[:2] for row in screen.rows]), ("parts", [["1", "it's"]]))
+        self.press(screen, "\x1b", "l", "f")
+        self.assertEqual((screen.table["name"], screen.rows[0][0]), ("orders", "7"))
+        # An empty reference leads nowhere, half of one as well.
+        self.press(screen, "\x1b", "j", "f")
+        self.assertEqual([one["table"]["name"] for one in screen.menu], ["parts"])
+        self.press(screen, "\x1b", "j", "h", "f")
+        self.assertEqual([one["table"]["name"] for one in screen.menu], ["orders"])
+        self.assertTrue(all(len(one["pairs"]) in (1, 2) for one in screen.links))
+        self.table(screen, "names")
+        self.press(screen, "f")
+        self.assertIn("No other table", self.text(screen))
+        self.press(screen, ":", *"select 1", "\r", "f")
+        self.assertIn("only in tables", self.text(screen))
+
+    def test_values_in_a_condition(self):
+        base = self.sqlite()
+        for value, sql in (("5", "(\"a\" = '5' OR \"a\" = 5)"), ("007", "\"a\" = '007'"), ("it's", "\"a\" = 'it''s'"), (b"\0'", "\"a\" = X'0027'"), ("1;2", "\"a\" = '1;2'")):
+            self.assertEqual(base.equals("a", value), sql)
+        server = mock.Mock(quoted=base.quoted)
+        self.assertEqual(db.Postgres.equals(server, "a", "x\\';ü"), "\"a\" = U&'x\\+00005c\\+000027\\+00003bü'")
+        self.assertEqual(db.Postgres.equals(server, "a", "2027-01-01 10:00:00+01"), "\"a\" = '2027-01-01 10:00:00+01'")
+        self.assertEqual(db.Postgres.equals(server, "a", "Jürgen"), "\"a\" = 'Jürgen'")
+        self.assertEqual(db.MySQL.equals(db.MySQL.__new__(db.MySQL), "a", "x\\';"), "`a` = _utf8mb4 0x785c273b")
+        self.assertEqual(db.MySQL.equals(db.MySQL.__new__(db.MySQL), "a", ""), "`a` = ''")
+
+    def test_the_plan(self):
+        screen = self.open()
+        self.table(screen, "orders")
+        self.press(screen, "/", *"open", "\r", "x")
+        self.assertRegex(self.text(screen), r"SCAN orders[\s\S]*Yellow")
+        self.press(screen, "x", ":", *"select * from users where id = 2", "\r", "x")
+        self.assertRegex(self.text(screen), "SEARCH users")
+        self.assertNotIn("Yellow", self.text(screen))
+        for w, h in ((20, 6), (40, 10)):
+            self.text(screen, w, h)
+        for kind, row, bad in (("postgres", "  ->  Seq Scan on a", True), ("postgres", "Index Scan using b", False), ("sqlite", "SCAN a USING INDEX b", True), ("sqlite", "SCAN CONSTANTS", True), ("sqlite", "SCAN 2 CONSTANT ROWS", False), ("sqlite", "SCAN CONSTANT ROW", False), ("sqlite", "SCAN f VIRTUAL TABLE INDEX 0:M1", False), ("sqlite", "  SCAN a", True)):
+            self.assertEqual(db.slow(kind, ["plan"], [row]), bad, row)
+        self.assertTrue(db.slow("mysql", ["id", "type"], ["1", "ALL"]))
+        self.assertRaises(db.AgentError, self.sqlite().plan, "pragma table_info(users)")
+        self.assertRaises(db.AgentError, self.sqlite().plan, "explain select 1")
+
+    def test_earlier_questions(self):
+        screen = self.open()
+        self.press(screen, "\x12")
+        self.assertIn("No questions yet", self.text(screen))
+        self.press(screen, "\r", "\x1b", ":", *"select 1", "\r", ":", "\x15", *"select 2", "\r", ":", "\x15", *" select 'secret'", "\r")
+        self.assertEqual(stat.S_IMODE(screen.past.path.stat().st_mode), 0o600)
+        self.assertNotIn("secret", screen.past.path.read_text())
+        # Another window knows them too. The kept one stands at the top.
+        screen = self.open()
+        self.press(screen, ":", "\x12")
+        self.assertEqual(screen.menu, ["select 2", "select 1"])
+        self.press(screen, "j", "*")
+        self.assertIn("★ select 1", self.text(screen))
+        self.press(screen, "\r")
+        self.assertEqual(screen.rows, [["1"]])
+        self.press(screen, "\x12", "j", "x")
+        self.assertEqual(screen.menu, ["select 1"])
+        self.press(screen, "\x1b[C")
+        self.assertEqual(screen.prompt[:2], ("sql", "select 1"))
+        for i in range(db.MOST_PAST + 5):
+            screen.past.add(f"select {i + 10}")
+        self.assertEqual((len(screen.past.asked), screen.past.kept), (db.MOST_PAST, ["select 1"]))
+        screen.past.path.write_text("[1]")
+        self.assertEqual(db.Past(screen.source).all(), [])
+
+    def test_into_a_file(self):
+        screen = self.open()
+        before = os.getcwd()
+        self.addCleanup(os.chdir, before)
+        os.chdir(self.root)
+        self.table(screen, "orders")
+        self.press(screen, "e")
+        self.assertIn("orders.csv", self.text(screen))
+        self.press(screen, "\r")
+        self.assertIn("450 rows saved", self.text(screen))
+        self.assertEqual((len((self.root / "orders.csv").read_text().splitlines()), stat.S_IMODE((self.root / "orders.csv").stat().st_mode)), (451, 0o600))
+        # Nothing is overwritten.
+        self.press(screen, "e")
+        self.assertEqual(screen.prompt[1], "orders-2.csv")
+        self.press(screen, "\x15", *"orders.csv", "\r")
+        self.assertIn("already exists", self.text(screen))
+        self.press(screen, "l", "f", "e", "\x15", *"one.json", "\r")
+        self.assertEqual([one["id"] for one in json.loads((self.root / "one.json").read_text())], ["2"])
+        self.press(screen, "e", "\x15", *"nowhere/x", "\r")
+        self.assertIn("nowhere/x.csv", self.text(screen))
+        with mock.patch.object(view, "MOST", 10):
+            self.press(screen, ":", *"select * from orders", "\r", "e", "\x15", *"part", "\r")
+        self.assertIn("Only the first 10", self.text(screen))
+        self.assertEqual(len((self.root / "part.csv").read_text().splitlines()), 11)
+
+    def test_back_while_and_after_something_runs(self):
+        link = sqlite3.connect(self.path)
+        link.executemany("INSERT INTO users(id, name) VALUES(?, ?)", [(i, f"user{i}") for i in range(4, 460)])
+        link.commit()
+        link.close()
+        screen = self.open()
+        self.table(screen, "users")
+        # Both tables have a full page. What was cut for one row must not be shown for the other.
+        self.press(screen, "f")
+        screen.menu[0]["equal"] = []
+        self.press(screen, "\r", "\r")
+        self.assertIn("open", self.text(screen))
+        self.press(screen, "\x1b", "\x1b", "\r")
+        self.assertIn("Jürgen", self.text(screen))
+        self.press(screen, "\x1b")
+        self.table(screen, "orders")
+        self.press(screen, "l")
+        for keys in (("f", "\x7f"), ("f", "\x1b", "\x7f")):
+            for key in keys:
+                screen.key(key, 20)
+            self.assertFalse(screen.busy)
+            time.sleep(0.05)
+            screen.listen()
+            self.assertEqual((screen.table["name"], screen.names[1], len(screen.rows)), ("orders", "user_id", view.PAGE))
+        screen.trail = [{name: getattr(screen, name) for name in screen.PLACE}]
+        screen.key("G", 20)
+        screen.key("\x7f", 20)
+        time.sleep(0.05)
+        screen.listen()
+        self.text(screen)
+
+    def test_an_order_counts_when_its_rows_are_here(self):
+        screen = self.open()
+        self.table(screen, "orders")
+        self.press(screen, "l", "s")
+        before = os.getcwd()
+        self.addCleanup(os.chdir, before)
+        os.chdir(self.root)
+        (self.root / "there.csv").write_text("x")
+        self.press(screen, "e", "\x15", *"there", "\r")
+        self.assertEqual(screen.order, "user_id")
+        self.press(screen, "e", "\x15", *"new", "\r")
+        rows = [line.split(",")[1] for line in (self.root / "new.csv").read_text().splitlines()[1:]]
+        self.assertEqual(rows, sorted(rows))
+        screen.key("s", 20)
+        screen.key("\x1b", 20)
+        self.assertEqual((screen.order, screen.down), ("user_id", False))
+        self.press(screen, "G", "G", "G")
+        self.assertEqual(len({row[0] for row in screen.rows}), 450)
+        for name in (".", "/", "..", "~", "sub/", str(self.root)):
+            self.press(screen, "e", "\x15", *name, "\r")
+            self.assertIn("Not a name", self.text(screen), name)
+        # Also where nothing may be read, and with a name that is too long.
+        closed = self.root / "closed"
+        closed.mkdir(mode=0)
+        self.addCleanup(closed.chmod, 0o700)
+        for name in (f"{closed}/a/b", "ä" * 200):
+            self.press(screen, "e", "\x15", *name, "\r")
+            self.assertEqual(screen.note[0], "red" if os.getuid() or len(name) == 200 else screen.note[0])
+        for key in "ss":
+            screen.key(key, 20)
+        self.wait(screen)
+        self.assertEqual((screen.order, screen.down), (None, False))
+        for key in "ss":
+            screen.key(key, 20)
+        self.wait(screen)
+        self.assertEqual((screen.order, screen.down), ("user_id", True))
+        # Half of a file does not stay.
+        with mock.patch.object(db, "output", side_effect=OSError(28, "No space left")):
+            self.press(screen, "e", "\x15", *"full", "\r")
+        self.assertIn("No space", self.text(screen))
+        self.assertFalse((self.root / "full.csv").exists())
+
+    def test_what_is_refused_is_not_written_down(self):
+        screen = self.open()
+        self.press(screen, ":", *"alter user bob password 'hunter2'", "\r", ":", "\x15", *"select 5", "\r")
+        self.assertNotIn("hunter2", screen.past.path.read_text())
+        screen.past.keep("select 5")
+        screen.past.add("select 6")
+        self.assertEqual(self.open().history, ["select 5", "select 6"])
+
+    def test_references_that_cannot_be_read(self):
+        screen = self.open()
+        self.table(screen, "orders")
+        with mock.patch.object(screen.base, "links", side_effect=db.AgentError("too slow")):
+            self.press(screen, "l", "f")
+        self.assertIn("too slow", self.text(screen))
+        # Whoever goes on in the meantime is not pulled away.
+        for key in ("j", "\t"):
+            screen.links = None
+            screen.key("f", 20)
+            screen.key(key, 20)
+            self.wait(screen)
+            self.assertEqual((screen.table["name"], screen.over, screen.links is None), ("orders", "", False))
+        self.press(screen, "\t", "f")
+        self.assertEqual(screen.table["name"], "users")
+
+    def test_all_keys(self):
+        screen = self.open()
+        self.press(screen, "?")
+        self.assertRegex(self.text(screen, 110, 30), r"f +connected[\s\S]*\^R +history")
+        self.press(screen, "?")
+        self.assertEqual(screen.over, "")
+
     def test_the_way_out(self):
         screen = self.open()
         self.assertFalse(screen.key("\x1b", 20))
@@ -477,7 +714,8 @@ class Commands(Base):
         self.assertEqual(self.run_it("query", "select 'a,b' x, null y", "--csv")[1], 'x,y\n"a,b",\n')
         self.assertIn("More rows", self.run_it("query", "select * from orders", "--limit", "3")[1])
         self.assertIn("Jürgen", self.run_it("show", "users", "--on", "shop.sqlite")[1])
-        for wrong in (("show",), ("query",), ("list", "x"), ("--limit", "x"), ("--what",)):
+        self.assertIn("SCAN orders", self.run_it("explain", "select * from orders")[1])
+        for wrong in (("explain",), ("show",), ("query",), ("list", "x"), ("--limit", "x"), ("--what",)):
             self.assertEqual(self.run_it(*wrong)[0], 2, wrong)
         with mock.patch.object(Screen, "tty", True):
             for form in ("--csv", "--json"):

@@ -182,6 +182,7 @@ Um projeto costuma precisar de senhas e chaves. Com o Noctra, elas podem ficar n
 | `noctra db list` | todos os bancos de dados encontrados |
 | `noctra db tables` / `noctra db show orders` | as tabelas / as primeiras linhas de uma |
 | `noctra db query "select …"` | uma pergunta em SQL, com `--json` ou `--csv` para scripts, `--limit 50` para o número de linhas |
+| `noctra db explain "select …"` | como o banco encontra as linhas, sem fazer a pergunta |
 
 Com vários bancos de dados, `--on NOME` escolhe um deles.
 
@@ -189,7 +190,11 @@ Com vários bancos de dados, `--on NOME` escolhe um deles.
 - **Outros contêineres:** O Noctra não os abre sozinho, só pelo nome: `noctra db NOME`.
 - **Senhas salvas pelos programas:** `noctra db` não usa `~/.mylogin.cnf`. Se uma linha de `~/.pgpass` começa com `*:`, esse arquivo não vale para outros servidores indicados em um arquivo do projeto. Linhas com um host fixo funcionam enquanto não houver uma linha assim.
 - **O que é preciso:** nada para SQLite e para bancos de dados em Docker ou Podman. Para um servidor em outro lugar, `psql` ou `mariadb` (ou `mysql`) precisa estar instalado.
-- **Teclas:** as setas movem, Enter mostra a linha inteira, `s` ordena, `/` busca em todas as colunas, `d` mostra a estrutura, `y` copia, `:` pergunta em SQL, Esc volta.
+- **Teclas:** as setas movem, Enter mostra a linha inteira, `s` ordena, `/` busca em todas as colunas, `d` mostra a estrutura, `y` copia, `:` pergunta em SQL, `?` mostra todas as teclas, Esc volta.
+- **Seguir referências:** `↗` marca as colunas que apontam para outra tabela. `f` salta para a linha correspondente. Em qualquer outra coluna mostra tudo o que está ligado à linha, também as tabelas que se referem a ela, com o número de linhas. Esc volta passo a passo.
+- **Plano:** `x` mostra como o banco encontra as linhas. Amarelo significa que um passo percorre todas as linhas.
+- **Em arquivo:** `e` salva a visão com busca e ordem como CSV ou JSON, conforme a extensão do nome, até 100.000 linhas. Arquivos existentes não mudam.
+- **Histórico:** Ctrl+R mostra perguntas anteriores em SQL. Enter pergunta de novo, → edita, `*` guarda uma para sempre, `x` apaga. Ficam sem criptografia em `~/.local/state/noctra/db`, legíveis só por você. Uma pergunta que começa com um espaço não é salva.
 - **Somente leitura:** O Noctra aceita uma pergunta de leitura por vez, em servidores sem `;` nem dentro de um texto, e manda o banco de dados recusar mudanças. Isso protege de enganos. Funções do banco de dados com outros efeitos são executadas mesmo assim, então use para dados importantes uma conta que só possa ler.
 - **Limites:** Uma pergunta termina após 15 segundos. A senha vai pelo ambiente, nunca em uma linha de comando. O Noctra não envia uma senha do shell ou do chaveiro para um endereço que só está em `.env`. O SQLite pode colocar seus arquivos auxiliares `-wal` e `-shm` ao lado de um banco de dados.
 

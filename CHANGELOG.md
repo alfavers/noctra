@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.29.0 – 01.01.2027
+
+- `noctra db` folgt Verweisen: `f` springt von einem Fremdschlüssel zur passenden Zeile und zeigt umgekehrt alle Tabellen, die auf eine Zeile verweisen, samt Anzahl. Esc führt zurück
+- `noctra db explain` und die Taste `x` zeigen den Plan einer Abfrage. Die Ansicht hebt Schritte hervor, die alle Zeilen durchgehen
+- Strg+R zeigt frühere Fragen in SQL, `*` merkt sich eine dauerhaft. Mit einem Leerzeichen am Anfang wird eine Frage nicht gespeichert, und was Noctra ablehnt, ebenfalls nicht
+- `e` speichert die Ansicht als CSV oder JSON, `?` zeigt alle Tasten
+
 ## 1.28.0 – 30.12.2026
 
 - `noctra sync` gleicht Gelöschtes ab: Noctra fragt einmal, ob eine hier gelöschte Datei auch auf den anderen Rechnern verschwinden soll, und sichert sie dort vorher. Was dort inzwischen geändert wurde, bleibt. Alle Rechner brauchen dafür diese Version

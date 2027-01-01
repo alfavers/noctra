@@ -182,6 +182,7 @@ Un projet a souvent besoin de mots de passe et de clés. Avec Noctra, ils peuven
 | `noctra db list` | toutes les bases trouvées |
 | `noctra db tables` / `noctra db show orders` | les tables / les premières lignes d’une table |
 | `noctra db query "select …"` | une question en SQL, avec `--json` ou `--csv` pour les scripts, `--limit 50` pour le nombre de lignes |
+| `noctra db explain "select …"` | comment la base trouve les lignes, sans poser la question |
 
 S’il y a plusieurs bases, `--on NOM` en choisit une.
 
@@ -189,7 +190,11 @@ S’il y a plusieurs bases, `--on NOM` en choisit une.
 - **Autres conteneurs :** Noctra ne les ouvre pas de lui-même, seulement par leur nom : `noctra db NOM`.
 - **Mots de passe enregistrés par les programmes :** `noctra db` n’utilise pas `~/.mylogin.cnf`. Si une ligne de `~/.pgpass` commence par `*:`, ce fichier ne vaut pas pour les autres serveurs nommés par un fichier du projet. Les lignes avec un hôte fixe fonctionnent tant qu’il n’y a pas de telle ligne.
 - **Ce qu’il faut :** rien pour SQLite ni pour les bases dans Docker ou Podman. Pour un serveur ailleurs, `psql` ou `mariadb` (ou `mysql`) doit être installé.
-- **Touches :** les flèches déplacent, Entrée montre la ligne entière, `s` trie, `/` cherche dans toutes les colonnes, `d` montre la structure, `y` copie, `:` interroge en SQL, Échap revient.
+- **Touches :** les flèches déplacent, Entrée montre la ligne entière, `s` trie, `/` cherche dans toutes les colonnes, `d` montre la structure, `y` copie, `:` interroge en SQL, `?` montre toutes les touches, Échap revient.
+- **Suivre les références :** `↗` marque les colonnes qui renvoient à une autre table. `f` y saute à la ligne correspondante. Dans toute autre colonne, il montre tout ce qui est lié à la ligne, y compris les tables qui y renvoient, avec le nombre de lignes. Échap revient pas à pas.
+- **Plan :** `x` montre comment la base trouve les lignes. Le jaune signifie qu’une étape parcourt toutes les lignes.
+- **Vers un fichier :** `e` enregistre la vue avec sa recherche et son ordre en CSV ou JSON, selon l’extension du nom, jusqu’à 100 000 lignes. Les fichiers existants restent intacts.
+- **Historique :** Ctrl+R montre les questions précédentes en SQL. Entrée repose la question, → la modifie, `*` en garde une durablement, `x` supprime. Elles sont stockées sans chiffrement dans `~/.local/state/noctra/db`, lisibles par vous seul. Une question qui commence par une espace n’est pas enregistrée.
 - **Lecture seule :** Noctra accepte une seule question de lecture à la fois, pour les serveurs sans `;` même dans un texte, et demande à la base de refuser les modifications. Cela protège des erreurs. Les fonctions de la base qui ont d’autres effets s’exécutent quand même : pour des données importantes, prenez un compte qui peut seulement lire.
 - **Limites :** Une question s’arrête après 15 secondes. Le mot de passe passe par l’environnement, jamais par une ligne de commande. Noctra n’envoie pas un mot de passe du shell ou du trousseau à une adresse qui ne figure que dans `.env`. SQLite peut placer ses fichiers auxiliaires `-wal` et `-shm` à côté d’une base.
 

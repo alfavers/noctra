@@ -6,12 +6,15 @@
   noctra_db.py tables [--on name]           the tables
   noctra_db.py show <table> [--on name]     columns and the first rows
   noctra_db.py query <sql> [--on name]      one question in SQL
+  noctra_db.py explain <sql> [--on name]    how the database finds the answer, without asking for it
                     --csv | --json          for other programs, --limit <rows>
 
 SQLite is read by Python itself. PostgreSQL and MySQL are asked through their own programs, on this computer or inside
 of the container in which the database runs. Passwords go through the environment, never into a command line.
 """
 import csv
+import fcntl
+import hashlib
 import io
 import json
 import os
@@ -31,6 +34,7 @@ import noctra_env
 from noctra_agent import AgentError, single_line, t
 
 WAIT = 15  # Seconds for one question
+MOST_PAST = 300  # Questions that are remembered
 SKIP = {"node_modules", "vendor", "dist", "build", "target", "venv", "__pycache__", "site-packages"}
 SCHEMES = {"postgres": "postgres", "postgresql": "postgres", "pgsql": "postgres", "psql": "postgres", "postgis": "postgres",
            "mysql": "mysql", "mysql2": "mysql", "mariadb": "mysql", "sqlite": "sqlite", "sqlite3": "sqlite", "file": "sqlite"}
@@ -363,16 +367,51 @@ class Database:
         pattern = self.text("%" + re.sub(r"([%_!])", r"!\1", words) + "%")
         return " OR ".join(self.match(self.quoted(one), pattern) for one in columns)
 
-    def page(self, table, columns, words="", order=None, down=False, limit=200, offset=0, keys=()):
-        sql = f"SELECT * FROM {self.full(table)}"
+    def equals(self, column, value):
+        """A value that came from the database itself. It is a text here, whatever it was there."""
+        return f"{self.quoted(column)} = {self.text(value)}"
+
+    def where(self, columns, words, equal):
+        parts = [self.equals(name, value) for name, value in equal]
         if words and columns:
-            sql += f" WHERE {self.matches(columns, words)}"
+            parts.append(f"({self.matches(columns, words)})")
+        return " WHERE " + " AND ".join(parts) if parts else ""
+
+    def page_sql(self, table, columns, words="", order=None, down=False, limit=200, offset=0, keys=(), equal=()):
+        sql = f"SELECT * FROM {self.full(table)}{self.where(columns, words, equal)}"
         # Without an order the pages could overlap. The key also keeps rows with the same value apart.
         parts = [self.quoted(order) + (" DESC" if down else "")] if order else []
         parts += [self.quoted(one) for one in keys if one != order]
         if parts:
             sql += " ORDER BY " + ", ".join(parts)
-        return self.run(sql + f" LIMIT {int(limit)} OFFSET {int(offset)}", limit)
+        return sql + f" LIMIT {int(limit)} OFFSET {int(offset)}"
+
+    def page(self, table, columns, words="", order=None, down=False, limit=200, offset=0, keys=(), equal=()):
+        return self.run(self.page_sql(table, columns, words, order, down, limit, offset, keys, equal), limit)
+
+    def counts(self, wanted):
+        """How many rows there are for each table and its values, all in one question."""
+        parts = [f"(SELECT count(*) FROM {self.full(table)}{self.where((), '', equal)}) AS {self.quoted(f'n{i}')}" for i, (table, equal) in enumerate(wanted)]
+        _, rows = self.run("SELECT " + ", ".join(parts), 1)
+        return [int(one) for one in rows[0]]
+
+    def plan(self, sql):
+        """How the database would find the rows. It is asked for the plan only, the question itself does not run."""
+        sql = question(sql, self.source.kind)
+        if not re.match(r"\(*\s*(select|with|values|table)\b", sql, re.I):
+            raise AgentError(t("db_no_plan"))
+        return self.steps(sql)
+
+    def steps(self, sql):
+        return self.run("EXPLAIN " + sql, 2000)
+
+    def links(self):
+        """Every reference between tables: from, to and the pairs of columns."""
+        found = {}
+        for number, *names in self.references():
+            one = found.setdefault(number, {"from": names[0], "to": names[1], "pairs": []})
+            one["pairs"].append((names[2], names[3]))
+        return list(found.values())
 
     def query(self, sql, limit=1000):
         """Columns, rows and whether there are more."""
@@ -421,6 +460,41 @@ class SQLite(Database):
     @staticmethod
     def match(column, pattern):
         return f"CAST({column} AS TEXT) LIKE {pattern} ESCAPE '!'"
+
+    def equals(self, column, value):
+        name = self.quoted(column)
+        if isinstance(value, bytes):
+            return f"{name} = X'{value.hex()}'"
+        # A column without a type keeps numbers and texts apart.
+        number = re.fullmatch(r"0|-?[1-9]\d{0,17}", value)
+        return f"({name} = {self.text(value)} OR {name} = {value})" if number else f"{name} = {self.text(value)}"
+
+    def steps(self, sql):
+        _, rows = self.run("EXPLAIN QUERY PLAN " + sql, 2000)
+        depth = {}
+        for number, above, _, _ in rows:
+            depth[number] = depth.get(above, -1) + 1
+        return ["plan"], [["  " * depth[row[0]] + row[3]] for row in rows]
+
+    def references(self):
+        _, rows = self.run("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite!_%' ESCAPE '!' ORDER BY name", 5000)
+        names, found = {name.casefold(): name for name, in rows}, []
+        for table in names.values():
+            try:
+                _, links = self.run(f"PRAGMA foreign_key_list({self.quoted(table)})", 1000)
+                for number, place, to, column, other, *_ in sorted(links, key=lambda one: (int(one[0]), int(one[1]))):
+                    to = names.get(to.casefold())
+                    if to and other is None:
+                        # Without a name it is the primary key.
+                        _, rows = self.run(f"PRAGMA table_info({self.quoted(to)})", 2000)
+                        keys = [row[1] for row in sorted(rows, key=lambda row: int(row[5])) if row[5] != "0"]
+                        other = keys[int(place)] if int(place) < len(keys) else None
+                    if to and other:
+                        found.append(((table, number), [table], [to], column, other))
+            except AgentError:
+                if self.stopped:
+                    raise
+        return found
 
     def stop(self):
         self.stopped = True
@@ -571,6 +645,11 @@ class Postgres(Program):
     names = ("psql",)
     system = "n.nspname NOT IN ('pg_catalog', 'information_schema') AND n.nspname NOT LIKE 'pg\\_%'"
 
+    def equals(self, column, value):
+        # Nothing of the value is left that could end the text. If the server understands such texts differently, it refuses them.
+        text = re.sub(r"['\\;\x00-\x1f\x7f-\x9f]", lambda sign: f"\\+{ord(sign[0]):06x}", value)
+        return f"{self.quoted(column)} = {'' if text == value else 'U&'}'{text}'"
+
     @staticmethod
     def match(column, pattern):
         return f"CAST({column} AS text) ILIKE {pattern} ESCAPE '!'"
@@ -621,6 +700,16 @@ class Postgres(Program):
             WHERE a.attrelid = {oid} AND a.attnum > 0 AND NOT a.attisdropped GROUP BY a.attnum, 1, 2, 3, 5 ORDER BY a.attnum""", 2000)
         return [{"name": name, "type": kind, "null": full != "t", "key": key == "t", "default": default, "to": to or ""} for name, kind, full, key, default, to in rows]
 
+    def references(self):
+        # A table in parts repeats its references for every part. Only the first ones count.
+        _, rows = self.run("""SELECT k.oid, n.nspname, c.relname, fn.nspname, fc.relname, a.attname, fa.attname
+            FROM pg_constraint k CROSS JOIN LATERAL unnest(k.conkey, k.confkey) WITH ORDINALITY AS u(one, other, place)
+            JOIN pg_class c ON c.oid = k.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+            JOIN pg_class fc ON fc.oid = k.confrelid JOIN pg_namespace fn ON fn.oid = fc.relnamespace
+            JOIN pg_attribute a ON a.attrelid = k.conrelid AND a.attnum = u.one JOIN pg_attribute fa ON fa.attrelid = k.confrelid AND fa.attnum = u.other
+            WHERE k.contype = 'f' AND k.conparentid = 0 ORDER BY 2, 3, k.conname, u.place""", 20_000)
+        return [(oid, [schema, name], [far, other], column, to) for oid, schema, name, far, other, column, to in rows]
+
 
 class MySQL(Program):
     names = ("mariadb", "mysql")
@@ -630,6 +719,17 @@ class MySQL(Program):
 
     def text(self, value):
         return "'" + value.replace("\\", "\\\\").replace("'", "''") + "'"
+
+    def equals(self, column, value):
+        # As a number, no sign of the value can mean anything else to the server.
+        return f"{self.quoted(column)} = " + (f"_utf8mb4 0x{value.encode('utf-8', 'replace').hex()}" if value else "''")
+
+    def references(self):
+        where = "table_schema = DATABASE()" if self.login()[4] else "table_schema NOT IN ('mysql', 'sys', 'information_schema', 'performance_schema')"
+        _, rows = self.run(f"""SELECT constraint_name AS a, table_schema AS b, table_name AS c, referenced_table_schema AS d, referenced_table_name AS e,
+            column_name AS f, referenced_column_name AS g FROM information_schema.key_column_usage
+            WHERE {where} AND referenced_table_name IS NOT NULL ORDER BY 2, 3, 1, ordinal_position""".replace("\n", " "), 20_000)
+        return [((name, schema, table), [schema, table], [far, other], column, to) for name, schema, table, far, other, column, to in rows]
 
     @staticmethod
     def match(column, pattern):
@@ -700,6 +800,69 @@ def connect(source):
     return KINDS[source.kind](source)
 
 
+def slow(kind, columns, row):
+    """A step of a plan that goes through all rows."""
+    if kind == "mysql":
+        return {"ALL", "index"} & {value for name, value in zip(columns, row) if name.lower() == "type"} != set()
+    return bool(re.search(r"\bSeq Scan\b" if kind == "postgres" else r"^\s*SCAN (?!(\d+ )?CONSTANT ROWS?\b|\()(?!.* VIRTUAL TABLE )", row[0] or ""))
+
+
+# ── What was asked before ────────────────────────────────────────────
+class Past:
+    """The questions of one database, on this computer and only for the user. Kept ones come first and never go."""
+
+    def __init__(self, source):
+        state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+        name = hashlib.sha256(repr((source.kind, source.place(), source.user)).encode("utf-8", "replace")).hexdigest()[:24]
+        self.path = state / "noctra" / "db" / f"{name}.json"
+        self.asked, self.kept = self.read()
+
+    def read(self):
+        try:
+            data = json.loads(self.path.read_text("utf-8"))
+            return tuple([one for one in data[key] if isinstance(one, str)] for key in ("asked", "kept"))
+        except (OSError, ValueError, KeyError, TypeError, RecursionError):
+            return [], []
+
+    def change(self, work):
+        try:
+            self.path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            with open(os.open(self.path.parent / "lock", os.O_CREAT | os.O_RDWR, 0o600), "r+") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                self.write(work)
+        except OSError:
+            self.write(work)
+
+    def write(self, work):
+        if self.path.exists():  # Another window may have asked something in the meantime.
+            self.asked, self.kept = self.read()
+        work()
+        self.asked = self.asked[-MOST_PAST:]
+        try:
+            new = self.path.with_suffix(f".{os.getpid()}")
+            with open(os.open(new, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600), "w", encoding="utf-8", errors="replace") as stream:
+                json.dump({"asked": self.asked, "kept": self.kept}, stream, ensure_ascii=False)
+            os.replace(new, self.path)
+        except OSError:
+            pass  # Then it lasts as long as this window.
+
+    def add(self, sql):
+        """As in the shell, a space in front means: do not write this down."""
+        if sql[:1] != " ":
+            self.change(lambda: setattr(self, "asked", [*(one for one in self.asked if one != sql), sql]))
+
+    def keep(self, sql):
+        self.change(lambda: self.kept.remove(sql) if sql in self.kept else self.kept.append(sql))
+
+    def drop(self, sql):
+        def work():
+            self.asked, self.kept = ([one for one in some if one != sql] for some in (self.asked, self.kept))
+        self.change(work)
+
+    def all(self):
+        return [*self.kept, *(one for one in reversed(self.asked) if one not in self.kept)]
+
+
 # ── Commands ─────────────────────────────────────────────────────────
 def written(value):
     """A value for one line of a table."""
@@ -724,9 +887,10 @@ def choose(sources, wanted, others=()):
     return sources[0]
 
 
-def output(columns, rows, form):
+def output(columns, rows, form, stream=None):
     # A file gets every sign as it is. A terminal would obey some of them.
-    screen = sys.stdout.isatty()
+    stream = stream or sys.stdout
+    screen = stream.isatty()
     if form == "json":
         # Two columns can have the same name. Then the later one gets a number.
         names = []
@@ -736,9 +900,9 @@ def output(columns, rows, form):
                 name, number = f"{one}_{number}", number + 1
             names.append(name)
         text = json.dumps([dict(zip(names, (value.hex() if isinstance(value, bytes) else value for value in row))) for row in rows], ensure_ascii=False, indent=2)
-        print(re.sub("[\x7f-\x9f\u200e\u200f\u2028-\u202e\u2066-\u2069]", lambda sign: f"\\u{ord(sign[0]):04x}", text))
+        print(re.sub("[\x7f-\x9f\u200e\u200f\u2028-\u202e\u2066-\u2069]", lambda sign: f"\\u{ord(sign[0]):04x}", text), file=stream)
     elif form == "csv":
-        writer = csv.writer(sys.stdout, lineterminator="\n")
+        writer = csv.writer(stream, lineterminator="\n")
         for row in (columns, *rows):
             row = [value.hex() if isinstance(value, bytes) else value for value in row]
             writer.writerow([agent.visible(value) if screen and value else value for value in row])
@@ -764,7 +928,7 @@ def main(argv):
         else:
             rest.append(one)
     action = rest[0] if rest else ""
-    sizes = {"list": 1, "tables": 1, "show": 2, "query": 2}
+    sizes = {"list": 1, "tables": 1, "show": 2, "query": 2, "explain": 2}
     if len(rest) != sizes.get(action, len(rest[:1])) or action.startswith("-"):
         noctra_env.say("  " + t("db_usage"))
         return 2
@@ -797,6 +961,8 @@ def main(argv):
         output(columns, rows, form)
         if more:
             noctra_env.say(noctra_env.paint("2", "  " + t("db_more", len(rows))))
+    elif action == "explain":
+        output(*database.plan(rest[1]), form)
     else:
         tables = database.tables()
         table = next((one for one in tables if rest[1] in (one["name"], ".".join(one["path"]))), None)

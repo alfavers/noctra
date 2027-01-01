@@ -182,6 +182,7 @@ Ein Projekt braucht oft Passwörter und Schlüssel. Mit Noctra können sie im Sc
 | `noctra db list` | alle gefundenen Datenbanken |
 | `noctra db tables` / `noctra db show orders` | die Tabellen / die ersten Zeilen einer Tabelle |
 | `noctra db query "select …"` | eine Frage in SQL, für Skripte mit `--json` oder `--csv`, Zahl der Zeilen mit `--limit 50` |
+| `noctra db explain "select …"` | zeigt, wie die Datenbank die Zeilen findet, ohne die Frage zu stellen |
 
 Bei mehreren Datenbanken wählt `--on NAME` eine davon.
 
@@ -189,7 +190,11 @@ Bei mehreren Datenbanken wählt `--on NAME` eine davon.
 - **Andere Container:** Sie öffnet Noctra nicht von selbst, nur mit Namen: `noctra db NAME`.
 - **Gespeicherte Passwörter der Programme:** `~/.mylogin.cnf` benutzt `noctra db` nicht. Beginnt in `~/.pgpass` eine Zeile mit `*:`, gilt die Datei nicht für andere Server, die eine Datei des Projekts nennt. Zeilen mit festem Host funktionieren, solange es keine solche Zeile gibt.
 - **Was es braucht:** nichts für SQLite und für Datenbanken in Docker oder Podman. Für einen Server anderswo muss `psql` oder `mariadb` (oder `mysql`) installiert sein.
-- **Tasten:** Pfeile bewegen, Enter zeigt die ganze Zeile, `s` sortiert, `/` sucht in allen Spalten, `d` zeigt den Aufbau, `y` kopiert, `:` fragt in SQL, Esc geht zurück.
+- **Tasten:** Pfeile bewegen, Enter zeigt die ganze Zeile, `s` sortiert, `/` sucht in allen Spalten, `d` zeigt den Aufbau, `y` kopiert, `:` fragt in SQL, `?` zeigt alle Tasten, Esc geht zurück.
+- **Verweisen folgen:** `↗` markiert Spalten, die auf eine andere Tabelle zeigen. `f` springt dort zur passenden Zeile, in jeder anderen Spalte zeigt es alles, was mit der Zeile verbunden ist, auch Tabellen, die auf sie verweisen, samt Anzahl. Esc führt Schritt für Schritt zurück.
+- **Plan:** `x` zeigt, wie die Datenbank die Zeilen findet. Gelb heißt, dass ein Schritt alle Zeilen durchgeht.
+- **In eine Datei:** `e` speichert die Ansicht mit Suche und Reihenfolge als CSV oder JSON, je nach Endung des Namens, höchstens 100.000 Zeilen. Vorhandene Dateien bleiben.
+- **Verlauf:** Strg+R zeigt frühere Fragen in SQL. Enter fragt noch einmal, → ändert, `*` merkt sich eine dauerhaft, `x` löscht. Sie liegen unverschlüsselt in `~/.local/state/noctra/db`, nur für dich lesbar. Mit einem Leerzeichen am Anfang wird eine Frage nicht gespeichert.
 - **Nur lesen:** Noctra nimmt jeweils eine lesende Frage an, bei Servern ohne `;` auch innerhalb von Texten, und weist die Datenbank an, Änderungen abzulehnen. Das schützt vor Versehen. Funktionen der Datenbank mit anderen Wirkungen laufen trotzdem, nimm für wichtige Daten also ein Konto, das nur lesen darf.
 - **Grenzen:** Eine Frage endet nach 15 Sekunden. Das Passwort geht über die Umgebung, nie in eine Befehlszeile. Ein Passwort aus Shell oder Schlüsselbund schickt Noctra nicht an eine Adresse, die nur in `.env` steht. SQLite kann seine Hilfsdateien `-wal` und `-shm` neben eine Datenbank legen.
 

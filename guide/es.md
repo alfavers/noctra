@@ -14,7 +14,7 @@
 - `z nombre` salta a una carpeta frecuente, `y` abre el gestor de archivos.
 - `nr` inicia, prueba y compila tu proyecto, `noctra new` crea uno nuevo.
 - `noctra env set NOMBRE` guarda un secreto del proyecto en el llavero, `nr` se lo da al programa. Los archivos `.env` siguen funcionando.
-- `noctra db` muestra las bases de datos del proyecto, solo lectura: SQLite, y PostgreSQL y MySQL en contenedores.
+- `noctra db` muestra las bases de datos del proyecto, solo lectura: SQLite, y PostgreSQL y MySQL en contenedores. `f` sigue las referencias a otras tablas.
 - `ll`, `la` y `lt` listan archivos, `b archivo` los muestra en color, `md archivo` da formato a Markdown.
 - **Alt+A** convierte «buscar archivos grandes» en un comando, sin ejecutarlo.
 

@@ -14,7 +14,7 @@ Esqueceu um atalho? `noctra keys`. Algo travou? `noctra doctor`.
 - `z nome` salta para uma pasta que você visita com frequência, `y` abre o gerenciador de arquivos.
 - `nr` inicia, testa e compila seu projeto, `noctra new` cria um novo.
 - `noctra env set NOME` guarda um segredo do projeto no chaveiro, `nr` o entrega ao programa. Arquivos `.env` continuam funcionando.
-- `noctra db` mostra os bancos de dados do projeto, somente leitura: SQLite, e PostgreSQL e MySQL em contêineres.
+- `noctra db` mostra os bancos de dados do projeto, somente leitura: SQLite, e PostgreSQL e MySQL em contêineres. `f` segue referências a outras tabelas.
 - `ll`, `la` e `lt` listam arquivos, `b arquivo` os mostra em cores, `md arquivo` renderiza Markdown.
 - **Alt+A** transforma “encontrar arquivos grandes” em um comando, sem executá-lo.
 

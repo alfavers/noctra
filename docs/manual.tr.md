@@ -182,6 +182,7 @@ Bir proje çoğu zaman parola ve anahtar ister. Noctra ile bunlar okunabilir bir
 | `noctra db list` | bulunan tüm veritabanları |
 | `noctra db tables` / `noctra db show orders` | tablolar / bir tablonun ilk satırları |
 | `noctra db query "select …"` | SQL ile tek soru, betikler için `--json` veya `--csv`, satır sayısı için `--limit 50` |
+| `noctra db explain "select …"` | veritabanının satırları nasıl bulduğu, soruyu sormadan |
 
 Birden çok veritabanı varsa `--on AD` birini seçer.
 
@@ -189,7 +190,11 @@ Birden çok veritabanı varsa `--on AD` birini seçer.
 - **Diğer kapsayıcılar:** Noctra onları kendiliğinden açmaz, yalnızca adıyla: `noctra db AD`.
 - **Programların kaydettiği parolalar:** `noctra db`, `~/.mylogin.cnf` dosyasını kullanmaz. `~/.pgpass` içinde bir satır `*:` ile başlıyorsa bu dosya, projedeki bir dosyanın belirttiği başka sunucular için geçerli olmaz. Böyle bir satır olmadığı sürece sabit sunuculu satırlar çalışır.
 - **Ne gerekir:** SQLite için ve Docker ya da Podman içindeki veritabanları için hiçbir şey. Başka yerdeki bir sunucu için `psql` veya `mariadb` (ya da `mysql`) kurulu olmalıdır.
-- **Tuşlar:** oklar gezdirir, Enter tüm satırı gösterir, `s` sıralar, `/` tüm sütunlarda arar, `d` yapıyı gösterir, `y` kopyalar, `:` SQL ile sorar, Esc geri döner.
+- **Tuşlar:** oklar gezdirir, Enter tüm satırı gösterir, `s` sıralar, `/` tüm sütunlarda arar, `d` yapıyı gösterir, `y` kopyalar, `:` SQL ile sorar, `?` tüm tuşları gösterir, Esc geri döner.
+- **Başvuruları izle:** `↗` başka bir tabloyu gösteren sütunları işaretler. `f` oradaki ilgili satıra atlar. Diğer her sütunda satıra bağlı olan her şeyi, ona başvuran tabloları da satır sayısıyla gösterir. Esc adım adım geri döner.
+- **Plan:** `x` veritabanının satırları nasıl bulduğunu gösterir. Sarı, bir adımın tüm satırları dolaştığı anlamına gelir.
+- **Dosyaya:** `e` görünümü araması ve sırasıyla, adın uzantısına göre CSV veya JSON olarak kaydeder, en çok 100.000 satır. Var olan dosyalar değişmez.
+- **Geçmiş:** Ctrl+R önceki SQL sorularını gösterir. Enter yeniden sorar, → düzenler, `*` birini kalıcı saklar, `x` siler. `~/.local/state/noctra/db` içinde şifresiz durur, yalnızca siz okuyabilirsiniz. Boşlukla başlayan bir soru kaydedilmez.
 - **Salt okunur:** Noctra her seferinde tek bir okuma sorusu kabul eder, sunucularda metin içinde bile `;` olmadan, ve veritabanına değişiklikleri reddetmesini söyler. Bu, yanlışlıklara karşı korur. Veritabanının başka etkileri olan işlevleri yine de çalışır; önemli veriler için yalnızca okuyabilen bir hesap kullanın.
 - **Sınırlar:** Bir soru 15 saniye sonra biter. Parola ortam üzerinden gider, asla bir komut satırına yazılmaz. Noctra, kabuktan veya anahtarlıktan gelen bir parolayı yalnızca `.env` içinde duran bir adrese göndermez. SQLite, `-wal` ve `-shm` yardımcı dosyalarını veritabanının yanına koyabilir.
 

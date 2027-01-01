@@ -182,6 +182,7 @@ A project often needs passwords and keys. With Noctra they can stay in the keyri
 | `noctra db list` | all databases that were found |
 | `noctra db tables` / `noctra db show orders` | the tables / the first rows of one |
 | `noctra db query "select …"` | one question in SQL, with `--json` or `--csv` for scripts, `--limit 50` for the number of rows |
+| `noctra db explain "select …"` | how the database finds the rows, without asking the question |
 
 With several databases, `--on NAME` picks one of them.
 
@@ -189,7 +190,11 @@ With several databases, `--on NAME` picks one of them.
 - **Other containers:** They are not opened on their own, only by name: `noctra db NAME`.
 - **Passwords stored by the programs:** `noctra db` does not use `~/.mylogin.cnf`. If a line in `~/.pgpass` starts with `*:`, that file does not apply to other servers named by a file of the project. Lines with a fixed host work as long as there is no such line.
 - **What it needs:** nothing for SQLite and for databases in Docker or Podman. For a server elsewhere, `psql` or `mariadb` (or `mysql`) has to be installed.
-- **Keys:** arrows to move, Enter for the whole row, `s` sorts, `/` searches in all columns, `d` shows the structure, `y` copies, `:` asks in SQL, Esc goes back.
+- **Keys:** arrows to move, Enter for the whole row, `s` sorts, `/` searches in all columns, `d` shows the structure, `y` copies, `:` asks in SQL, `?` shows all keys, Esc goes back.
+- **Follow references:** `↗` marks columns that point to another table. `f` jumps to the matching row there. In any other column it lists everything connected to the row, including tables that refer to it, with the number of rows. Esc goes back step by step.
+- **Plan:** `x` shows how the database finds the rows. Yellow means that a step goes through all rows.
+- **To a file:** `e` saves the view with its search and order as CSV or JSON, depending on the ending of the name, up to 100,000 rows. Existing files stay as they are.
+- **History:** Ctrl+R shows earlier questions in SQL. Enter asks again, → edits, `*` keeps one for good, `x` deletes. They are stored unencrypted in `~/.local/state/noctra/db`, readable only by you. A question that starts with a space is not stored.
 - **Read only:** Noctra accepts one reading question at a time, for servers without a `;` even inside of a text, and tells the database to refuse changes. That protects from mistakes. Functions of the database with other effects still run, so for important data use an account that can only read.
 - **Limits:** A question ends after 15 seconds. The password goes through the environment, never into a command line. Noctra does not send a password from your shell or keyring to an address that only stands in `.env`. SQLite can put its helper files `-wal` and `-shm` next to a database.
 

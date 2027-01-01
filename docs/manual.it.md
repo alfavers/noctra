@@ -182,6 +182,7 @@ Un progetto ha spesso bisogno di password e chiavi. Con Noctra possono restare n
 | `noctra db list` | tutti i database trovati |
 | `noctra db tables` / `noctra db show orders` | le tabelle / le prime righe di una |
 | `noctra db query "select …"` | una domanda in SQL, con `--json` o `--csv` per gli script, `--limit 50` per il numero di righe |
+| `noctra db explain "select …"` | come il database trova le righe, senza porre la domanda |
 
 Con più database, `--on NOME` ne sceglie uno.
 
@@ -189,7 +190,11 @@ Con più database, `--on NOME` ne sceglie uno.
 - **Altri container:** Noctra non li apre da solo, soltanto per nome: `noctra db NOME`.
 - **Password salvate dai programmi:** `noctra db` non usa `~/.mylogin.cnf`. Se una riga di `~/.pgpass` inizia con `*:`, quel file non vale per altri server indicati in un file del progetto. Le righe con un host fisso funzionano finché non c’è una riga simile.
 - **Che cosa serve:** nulla per SQLite e per i database in Docker o Podman. Per un server altrove deve essere installato `psql` o `mariadb` (o `mysql`).
-- **Tasti:** le frecce muovono, Invio mostra la riga intera, `s` ordina, `/` cerca in tutte le colonne, `d` mostra la struttura, `y` copia, `:` interroga in SQL, Esc torna indietro.
+- **Tasti:** le frecce muovono, Invio mostra la riga intera, `s` ordina, `/` cerca in tutte le colonne, `d` mostra la struttura, `y` copia, `:` interroga in SQL, `?` mostra tutti i tasti, Esc torna indietro.
+- **Seguire i riferimenti:** `↗` segna le colonne che puntano a un’altra tabella. `f` salta lì alla riga corrispondente. In ogni altra colonna mostra tutto ciò che è collegato alla riga, anche le tabelle che la richiamano, con il numero di righe. Esc torna indietro passo dopo passo.
+- **Piano:** `x` mostra come il database trova le righe. Giallo significa che un passo scorre tutte le righe.
+- **Su file:** `e` salva la vista con ricerca e ordine come CSV o JSON, secondo l’estensione del nome, fino a 100.000 righe. I file esistenti restano intatti.
+- **Cronologia:** Ctrl+R mostra le domande precedenti in SQL. Invio chiede di nuovo, → modifica, `*` ne conserva una per sempre, `x` elimina. Sono salvate senza cifratura in `~/.local/state/noctra/db`, leggibili solo da te. Una domanda che inizia con uno spazio non viene salvata.
 - **Sola lettura:** Noctra accetta una domanda di lettura alla volta, per i server senza `;` nemmeno dentro un testo, e dice al database di rifiutare le modifiche. Questo protegge dagli errori. Le funzioni del database con altri effetti vengono comunque eseguite, quindi per dati importanti usa un account che può solo leggere.
 - **Limiti:** Una domanda termina dopo 15 secondi. La password passa dall’ambiente, mai da una riga di comando. Noctra non invia una password della shell o del portachiavi a un indirizzo che sta solo in `.env`. SQLite può mettere i suoi file ausiliari `-wal` e `-shm` accanto a un database.
 
