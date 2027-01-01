@@ -133,6 +133,7 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | several servers side by side / one command for all / show what runs there |
 | `noctra speed` | measure the speed of the internet |
 | `noctra scene` / `noctra scene saver 10` | living scenes, also as a screensaver |
+| `noctra backdrop` / `noctra backdrop off` | moving background behind the text |
 | `noctra container` | pick a running container and enter it with Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | keep settings the same on other computers / add another file |
 | `noctra ai`, `ai` | AI agent, see below |
@@ -272,6 +273,15 @@ For dev containers, enter Noctra as dotfiles in VS Code. Every new dev container
 - **No lock:** it asks for no password. Use your system to lock the screen.
 - **Where it starts:** always in tmux, otherwise only while the shell waits for a command. Outside of tmux a new setting applies in new windows.
 - **Colours** come from your theme. With animations off (`noctra motion off`) there is one still picture. On battery and over SSH there are fewer pictures per second.
+
+## Moving background
+
+`noctra backdrop` puts a moving picture behind the text, in the colours of your theme: `aurora` northern lights, `space` star clouds, `pond` water, `snow` snow, `embers` embers.
+
+- **Setting it:** `noctra backdrop` opens a selection, and the window shows it at once. `noctra backdrop space soft` does it directly, the strengths are `soft`, `normal` and `strong`. `noctra backdrop off` switches it off. At first it is off.
+- **Where it works:** in kitty from 0.49 on and in Ghostty, also with tmux and Neovim inside. Ghostty reads the setting again with Ctrl+Shift+, and on a Mac with Cmd+Shift+,. Other terminals such as Ptyxis or GNOME Terminal cannot do this, `noctra scene` is there for them.
+- **Load:** the graphics card draws it. In kitty the picture moves only while you work in the window or a program prints something there, then it stands still and costs nothing. On battery it costs running time, so `off` is better there.
+- **Readability:** the brightness has a fixed limit, text, bars and selections stay as they are. Pale comments are easiest to read with `soft` and hardest with `strong`. With `noctra motion off` it is a still picture.
 
 ## Several computers
 

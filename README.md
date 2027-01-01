@@ -4,7 +4,7 @@ The terminal for people who build: Zsh, kitty, tmux, Neovim, an AI agent and mor
 If you prefer GNOME Terminal, Ptyxis, iTerm2, the macOS Terminal, Ghostty, WezTerm, Alacritty, Foot, Konsole, Tilix, Terminator, Xfce Terminal, COSMIC Terminal or Windows Terminal, they get the same theme.
 One script sets everything up. [Deutsche Version](README.de.md)
 
-![Menu](docs/images/menu.png)
+![Scenes, dashboard, database and themes in 40 seconds](docs/images/demo.gif)
 
 ## Installation
 
@@ -28,6 +28,8 @@ All tools go into your home directory. Root is only used for missing system pack
 
 ## Use
 
+![Menu](docs/images/menu.png)
+
 `noctra` opens the menu. Everything also works directly:
 
 | Command | Purpose |
@@ -42,6 +44,7 @@ All tools go into your home directory. Root is only used for missing system pack
 | `noctra note` | notes for each project, in tmux with Ctrl+A, then `N` |
 | `noctra float` | floating terminal that stays, in tmux with Ctrl+A, then `t` |
 | `noctra scene` | living scenes that answer the mouse: koi pond, starflight, camp fire, fireworks, northern lights, code rain; also as a screensaver |
+| `noctra backdrop` | moving background behind the text, in kitty and Ghostty: northern lights, star clouds, water, snow, embers |
 | `noctra speed` | internet test with live curves, a grade for answers under load, and a history |
 | `noctra ssh web1` | to a server, with prompt, colours and shortcuts; `--tiles` opens several side by side, `--run` sends one command to all, `--look` shows what runs there |
 | `noctra container` | the same for running containers |
@@ -68,6 +71,10 @@ All tools go into your home directory. Root is only used for missing system pack
 | `noctra update` | update |
 | `noctra restore` | list backups and bring them back |
 | `noctra uninstall` | remove Noctra from your configuration |
+
+![Moving backgrounds](docs/images/backdrop.png)
+
+`noctra backdrop`: northern lights, star clouds, water and embers behind the text, in kitty and Ghostty
 
 Everything in detail is in the manual: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md) · [Italiano](docs/manual.it.md) · [Português](docs/manual.pt.md) · [Türkçe](docs/manual.tr.md)
 

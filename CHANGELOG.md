@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.35.0 – 01.01.2027
+
+- `noctra backdrop`: ein bewegter Hintergrund hinter dem Text, in kitty ab 0.49 und in Ghostty: Nordlicht, Sternennebel, Wasser, Schnee und Glut, in den Farben deines Themes und in drei Stärken. Anfangs aus
+- In kitty bewegt er sich nur, solange du in dem Fenster arbeitest oder ein Programm dort etwas ausgibt, und steht danach still
+- Die README zeigt Noctra in Bewegung
+
 ## 1.34.0 – 01.01.2027
 
 - `noctra ai until "just test"` und `/until`: Die KI arbeitet in Runden, bis dein Befehl durchläuft. Noctra startet ihn selbst, höchstens acht Runden, `/undo` nimmt alle zurück

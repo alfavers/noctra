@@ -51,6 +51,13 @@ i18n_load() {
 t() { # key [args...]
   local var=MSG_$1
   shift
+  # Part of a name can come from a setting, and bash runs commands inside of an index like x[$(command)].
+  case $var in
+    *[!A-Za-z0-9_]*)
+      printf '%s' "$var"
+      return 0
+      ;;
+  esac
   # Message strings are the format; they come from this repository only.
   # shellcheck disable=SC2059
   printf "${!var:-$var}" "$@"

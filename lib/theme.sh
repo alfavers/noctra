@@ -150,6 +150,7 @@ EOF
 
   motion_render "$out"
   terminal_render "$out" "$black" "$white"
+  backdrop_render "$out"
   # shellcheck disable=SC2086
   gnome_render "$1" $ANSI
   # shellcheck disable=SC2086

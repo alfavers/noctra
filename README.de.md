@@ -4,7 +4,7 @@ Das Terminal für alle, die bauen: Zsh, kitty, tmux, Neovim, ein KI-Agent und ü
 Nutzt du lieber GNOME Terminal, Ptyxis, iTerm2, das Terminal von macOS, Ghostty, WezTerm, Alacritty, Foot, Konsole, Tilix, Terminator, Xfce Terminal, COSMIC Terminal oder Windows Terminal, bekommen sie dasselbe Theme.
 Ein Skript richtet alles ein. [English version](README.md)
 
-![Menü](docs/images/menu.png)
+![Szenen, Dashboard, Datenbank und Themes in 40 Sekunden](docs/images/demo.gif)
 
 ## Installation
 
@@ -28,6 +28,8 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 
 ## Bedienung
 
+![Menü](docs/images/menu.png)
+
 `noctra` öffnet das Menü. Alles geht auch direkt:
 
 | Befehl | Zweck |
@@ -42,6 +44,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra note` | Notizen zu jedem Projekt, in tmux mit Strg+A, dann `N` |
 | `noctra float` | schwebendes Terminal, das bleibt, in tmux mit Strg+A, dann `t` |
 | `noctra scene` | lebendige Szenen, die auf die Maus reagieren: Koi-Teich, Sternenflug, Lagerfeuer, Feuerwerk, Nordlicht, Code-Regen; auch als Bildschirmschoner |
+| `noctra backdrop` | bewegter Hintergrund hinter dem Text, in kitty und Ghostty: Nordlicht, Sternennebel, Wasser, Schnee, Glut |
 | `noctra speed` | Internet-Test mit Live-Kurven, Note für Antworten unter Last und Verlauf |
 | `noctra ssh web1` | auf einen Server, mit Prompt, Farben und Kürzeln; `--tiles` öffnet mehrere nebeneinander, `--run` schickt einen Befehl an alle, `--look` zeigt, was dort läuft |
 | `noctra container` | dasselbe für laufende Container |
@@ -68,6 +71,10 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra update` | aktualisieren |
 | `noctra restore` | Sicherungen auflisten und zurückspielen |
 | `noctra uninstall` | aus deiner Konfiguration entfernen |
+
+![Bewegte Hintergründe](docs/images/backdrop.png)
+
+`noctra backdrop`: Nordlicht, Sternennebel, Wasser und Glut hinter dem Text, in kitty und Ghostty
 
 Ausführlich steht alles im Handbuch: [Deutsch](docs/manual.de.md) · [English](docs/manual.en.md) · [Français](docs/manual.fr.md) · [Español](docs/manual.es.md) · [Italiano](docs/manual.it.md) · [Português](docs/manual.pt.md) · [Türkçe](docs/manual.tr.md)
 

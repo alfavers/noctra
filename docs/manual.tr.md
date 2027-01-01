@@ -133,6 +133,7 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | birkaç sunucu yan yana / hepsi için tek komut / orada ne çalıştığını göster |
 | `noctra speed` | internet hızını ölç |
 | `noctra scene` / `noctra scene saver 10` | canlı sahneler, ekran koruyucu olarak da |
+| `noctra backdrop` / `noctra backdrop off` | metnin arkasında hareketli arka plan |
 | `noctra container` | çalışan bir konteyner seç ve Noctra ile içine gir |
 | `noctra sync` / `noctra sync add .gitconfig` | ayarları diğer bilgisayarlarda aynı tut / başka bir dosya ekle |
 | `noctra ai`, `ai` | AI ajanı, aşağıya bakın |
@@ -272,6 +273,15 @@ Dev container’lar için VS Code’da Noctra’yı dotfiles olarak girin. Böyl
 - **Kilit değildir:** parola sormaz. Kilitlemek için sisteminizi kullanın.
 - **Nerede başlar:** tmux içinde her zaman, dışında yalnızca kabuk komut beklerken. tmux dışında yeni ayar yeni pencerelerde geçerlidir.
 - **Renkler** temanızdan gelir. Animasyonlar kapalıysa (`noctra motion off`) tek bir durağan resim görünür. Pilde ve SSH üzerinden saniyede daha az resim vardır.
+
+## Hareketli arka plan
+
+`noctra backdrop` metnin arkasına temanızın renklerinde hareketli bir resim koyar: `aurora` kuzey ışıkları, `space` yıldız bulutları, `pond` su, `snow` kar, `embers` kor.
+
+- **Ayarlama:** `noctra backdrop` bir seçim açar, pencere onu hemen gösterir. `noctra backdrop space soft` bunu doğrudan yapar, güçler `soft`, `normal` ve `strong`. `noctra backdrop off` kapatır. Başlangıçta kapalıdır.
+- **Nerede çalışır:** kitty 0.49 ve sonrasında ve Ghostty içinde, tmux ve Neovim ile de. Ghostty ayarı Ctrl+Shift+, ile, Mac’te Cmd+Shift+, ile yeniden okur. Ptyxis veya GNOME Terminal gibi diğer terminaller bunu yapamaz, onlar için `noctra scene` var.
+- **Yük:** resmi ekran kartı çizer. kitty içinde resim yalnızca pencerede çalışırken veya bir program orada bir şey yazarken hareket eder, sonra durur ve hiçbir şey harcamaz. Pilde çalışma süresini kısaltır, orada `off` daha iyidir.
+- **Okunaklılık:** parlaklığın sabit bir sınırı vardır, metin, çubuklar ve seçim olduğu gibi kalır. Soluk yorumlar en kolay `soft`, en zor `strong` ile okunur. `noctra motion off` ile duran bir resimdir.
 
 ## Birden fazla bilgisayar
 

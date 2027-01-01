@@ -133,6 +133,7 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | mehrere Server nebeneinander / ein Befehl für alle / zeigen, was dort läuft |
 | `noctra speed` | Geschwindigkeit des Internets messen |
 | `noctra scene` / `noctra scene saver 10` | lebendige Szenen, auch als Bildschirmschoner |
+| `noctra backdrop` / `noctra backdrop off` | bewegter Hintergrund hinter dem Text |
 | `noctra container` | laufenden Container wählen und mit Noctra betreten |
 | `noctra sync` / `noctra sync add .gitconfig` | Einstellungen mit anderen Rechnern abgleichen / weitere Datei aufnehmen |
 | `noctra ai`, `ai` | KI-Agent, siehe unten |
@@ -272,6 +273,15 @@ Für Dev-Container trägst du Noctra in VS Code als Dotfiles ein. Jeder neue Dev
 - **Keine Sperre:** Er fragt nach keinem Passwort. Zum Sperren ist dein System da.
 - **Wo er startet:** in tmux immer, sonst nur, wenn die Shell auf einen Befehl wartet. Neue Einstellungen gelten außerhalb von tmux in neuen Fenstern.
 - **Farben** kommen aus deinem Theme. Sind die Animationen aus (`noctra motion off`), steht ein ruhiges Bild da. Im Akkubetrieb und über SSH gibt es weniger Bilder je Sekunde.
+
+## Bewegter Hintergrund
+
+`noctra backdrop` legt ein bewegtes Bild hinter den Text, in den Farben deines Themes: `aurora` Nordlicht, `space` Sternennebel, `pond` Wasser, `snow` Schnee, `embers` Glut.
+
+- **Einstellen:** `noctra backdrop` öffnet eine Auswahl, das Fenster zeigt sie sofort. Direkt geht `noctra backdrop space soft`, die Stärken sind `soft`, `normal` und `strong`. `noctra backdrop off` schaltet ab. Anfangs ist er aus.
+- **Wo es geht:** in kitty ab 0.49 und in Ghostty, auch mit tmux und Neovim darin. Ghostty liest die Einstellung mit Strg+Umschalt+, neu ein, auf dem Mac mit Cmd+Umschalt+,. Andere Terminals wie Ptyxis oder das GNOME Terminal können das nicht, dort gibt es `noctra scene`.
+- **Last:** Die Grafikkarte zeichnet. In kitty bewegt sich das Bild nur, solange du in dem Fenster arbeitest oder ein Programm dort etwas ausgibt, danach steht es und braucht nichts. Im Akkubetrieb kostet es Laufzeit, dann besser `off`.
+- **Lesbarkeit:** Die Helligkeit hat eine feste Obergrenze, Text, Leisten und Auswahl bleiben unverändert. Blasse Kommentare sind mit `soft` am besten zu lesen, mit `strong` am schlechtesten. Mit `noctra motion off` ist es ein stehendes Bild.
 
 ## Mehrere Rechner
 

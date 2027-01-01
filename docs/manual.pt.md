@@ -133,6 +133,7 @@ F10 e F11 também funcionam: próxima linha e entrar na função. No GNOME Termi
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | vários servidores lado a lado / um comando para todos / mostrar o que roda lá |
 | `noctra speed` | medir a velocidade da internet |
 | `noctra scene` / `noctra scene saver 10` | cenas vivas, também como protetor de tela |
+| `noctra backdrop` / `noctra backdrop off` | fundo em movimento atrás do texto |
 | `noctra container` | escolher um container em execução e entrar nele com o Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | manter as configurações iguais em outros computadores / adicionar outro arquivo |
 | `noctra ai`, `ai` | agente de IA, veja abaixo |
@@ -272,6 +273,15 @@ Para dev containers, informe o Noctra como dotfiles no VS Code. Cada novo dev co
 - **Sem bloqueio:** ele não pede senha. Para bloquear, use o seu sistema.
 - **Onde começa:** sempre no tmux; fora dele, só quando o shell espera um comando. Fora do tmux, um novo ajuste vale em janelas novas.
 - **As cores** vêm do seu tema. Sem animações (`noctra motion off`) há uma imagem parada. Na bateria e por SSH há menos imagens por segundo.
+
+## Fundo em movimento
+
+`noctra backdrop` coloca uma imagem em movimento atrás do texto, nas cores do seu tema: `aurora` aurora boreal, `space` nuvens de estrelas, `pond` água, `snow` neve, `embers` brasas.
+
+- **Ajustar:** `noctra backdrop` abre uma seleção e a janela a mostra na hora. `noctra backdrop space soft` faz isso diretamente, as intensidades são `soft`, `normal` e `strong`. `noctra backdrop off` desliga. No início está desligado.
+- **Onde funciona:** no kitty a partir da 0.49 e no Ghostty, também com tmux e Neovim. O Ghostty lê o ajuste de novo com Ctrl+Shift+, e no Mac com Cmd+Shift+,. Outros terminais como Ptyxis ou GNOME Terminal não conseguem, para eles existe `noctra scene`.
+- **Carga:** quem desenha é a placa de vídeo. No kitty a imagem só se move enquanto você trabalha na janela ou um programa escreve algo nela, depois fica parada e não custa nada. Na bateria reduz a autonomia, aí é melhor `off`.
+- **Legibilidade:** o brilho tem um limite fixo, texto, barras e seleção ficam como estão. Comentários pálidos são mais fáceis de ler com `soft` e mais difíceis com `strong`. Com `noctra motion off` é uma imagem parada.
 
 ## Vários computadores
 

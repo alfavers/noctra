@@ -133,6 +133,7 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | plusieurs serveurs côte à côte / une commande pour tous / montrer ce qui y tourne |
 | `noctra speed` | mesurer la vitesse d’internet |
 | `noctra scene` / `noctra scene saver 10` | des scènes vivantes, aussi comme économiseur d’écran |
+| `noctra backdrop` / `noctra backdrop off` | arrière-plan animé derrière le texte |
 | `noctra container` | choisir un conteneur actif et y entrer avec Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | garder les mêmes réglages sur d’autres ordinateurs / ajouter un fichier |
 | `noctra ai`, `ai` | agent IA, voir plus bas |
@@ -272,6 +273,15 @@ Pour les dev containers, indiquez Noctra comme dotfiles dans VS Code. Chaque nou
 - **Aucun verrou :** il ne demande pas de mot de passe. Pour verrouiller, utilisez votre système.
 - **Où il démarre :** toujours dans tmux, sinon seulement quand le shell attend une commande. Hors de tmux, un nouveau réglage vaut dans les nouvelles fenêtres.
 - **Les couleurs** viennent de votre thème. Sans animations (`noctra motion off`), une image reste immobile. Sur batterie et par SSH, il y a moins d’images par seconde.
+
+## Arrière-plan animé
+
+`noctra backdrop` place une image animée derrière le texte, aux couleurs de votre thème : `aurora` aurore boréale, `space` nuages d’étoiles, `pond` eau, `snow` neige, `embers` braises.
+
+- **Réglage :** `noctra backdrop` ouvre une sélection et la fenêtre la montre aussitôt. `noctra backdrop space soft` le fait directement, les intensités sont `soft`, `normal` et `strong`. `noctra backdrop off` le désactive. Au départ il est désactivé.
+- **Où cela marche :** dans kitty à partir de 0.49 et dans Ghostty, aussi avec tmux et Neovim. Ghostty relit le réglage avec Ctrl+Maj+, et sur Mac avec Cmd+Maj+,. D’autres terminaux comme Ptyxis ou GNOME Terminal ne le peuvent pas, `noctra scene` est là pour eux.
+- **Charge :** c’est la carte graphique qui dessine. Dans kitty, l’image ne bouge que pendant que vous travaillez dans la fenêtre ou qu’un programme y affiche quelque chose, puis elle s’arrête et ne coûte rien. Sur batterie, l’autonomie diminue, mieux vaut alors `off`.
+- **Lisibilité :** la luminosité a une limite fixe, le texte, les barres et la sélection ne changent pas. Les commentaires pâles se lisent le mieux avec `soft` et le moins bien avec `strong`. Avec `noctra motion off`, c’est une image fixe.
 
 ## Plusieurs ordinateurs
 

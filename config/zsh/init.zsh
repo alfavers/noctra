@@ -151,6 +151,7 @@ _noctra_complete() {
       (( CURRENT == 3 )) && items+=(auto new edit check import remove)
       ;;
     motion) items=(on off) ;;
+    backdrop) items=(aurora space pond snow embers soft normal strong off list) ;;
     notify) items=(on off 20 60 test) ;;
     agenda)
       [[ $words[3] != add ]] || { _files; return }

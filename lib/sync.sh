@@ -5,7 +5,7 @@
 SYNC_KEY=$NOCTRA_CONFIG/sync.key
 SYNC_LIST=$NOCTRA_CONFIG/sync.list
 SYNC_DIR=$NOCTRA_STATE/sync
-SYNC_SETTINGS='lang theme theme_auto theme_light theme_dark name stacks motion gadgets gadgets_set gadgets_bar gadgets_welcome gadgets_quality notify notify_after weather_unit world_zones ai_provider ai_model_claude ai_model_openai ai_model_mistral ai_model_claude-code'
+SYNC_SETTINGS='lang theme theme_auto theme_light theme_dark name stacks motion backdrop backdrop_light gadgets gadgets_set gadgets_bar gadgets_welcome gadgets_quality notify notify_after weather_unit world_zones ai_provider ai_model_claude ai_model_openai ai_model_mistral ai_model_claude-code'
 
 _sync_git() {
   # A repository without working files: nothing of it is ever written into a folder.
@@ -165,6 +165,8 @@ _sync_known() { # folder path
       ;;
     settings/lang) i18n_available | in_list "$value" ;;
     settings/motion | settings/theme_auto | settings/gadgets | settings/gadgets_bar | settings/gadgets_welcome | settings/notify) [ "$value" = on ] || [ "$value" = off ] ;;
+    settings/backdrop) { echo off && backdrop_names; } | in_list "$value" ;;
+    settings/backdrop_light) printf 'soft\nnormal\nstrong\n' | in_list "$value" ;;
     settings/gadgets_set) matches "$value" '^[a-z0-9_,+-]*$' ;;
     settings/notify_after) matches "$value" '^[1-9][0-9]{0,4}$' ;;
     settings/gadgets_quality) printf 'auto\nhigh\neco\n' | in_list "$value" ;;
@@ -366,8 +368,9 @@ _sync_decide() { # work path
 
 # One round in a private folder. Returns 3 if another computer was faster.
 _sync_round() { # work
-  local work=$1 path target list taken='' removed='' parent='' sent=0 old_theme old_lang old_stacks old_motion old_auto auto='' remote=0
+  local work=$1 path target list taken='' removed='' parent='' sent=0 old_theme old_lang old_stacks old_motion old_auto old_backdrop auto='' remote=0
   old_theme=$(conf_get theme) old_lang=$(conf_get lang) old_stacks=$(conf_get stacks) old_motion=$(conf_get motion) old_auto=$(conf_get theme_auto)
+  old_backdrop=$(conf_get backdrop)$(conf_get backdrop_light)
   SYNC_NUMBER=$(cat "$SYNC_DIR/number" 2>/dev/null) || SYNC_NUMBER=0
   rm -rf "$work/local" "$work/remote" "$work/result" "$work/later" "$work/seen"
   # Interrupted while the last state was stored.
@@ -525,7 +528,7 @@ EOF
     if look_on; then look_start || true; else look_stop; fi
   fi
   theme_alone look_update || true
-  if [ "$old_theme$old_lang$old_motion$old_auto" != "$(conf_get theme)$(conf_get lang)$(conf_get motion)$(conf_get theme_auto)" ] ||
+  if [ "$old_theme$old_lang$old_motion$old_auto$old_backdrop" != "$(conf_get theme)$(conf_get lang)$(conf_get motion)$(conf_get theme_auto)$(conf_get backdrop)$(conf_get backdrop_light)" ] ||
     printf '%s' "$taken" | grep -qxF "noctra/themes/$(conf_get theme night).theme"; then
     theme_alone theme_refresh || return 1
   fi
