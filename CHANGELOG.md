@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.35.1 – 01.01.2027
+
+- `noctra sync`: Eine Datei, die auf dem Mac anders geschrieben ist als auf den anderen Rechnern, zum Beispiel `One` und `one` oder mit anders gespeicherten Umlauten, kommt nach dem Löschen nicht mehr zurück
+- `noctra sync`: Ein alter Eintrag in der Liste der gelöschten Dateien löscht keine Datei mehr, die danach umbenannt und neu aufgenommen wurde
+
 ## 1.35.0 – 01.01.2027
 
 - `noctra backdrop`: ein bewegter Hintergrund hinter dem Text, in kitty ab 0.49 und in Ghostty: Nordlicht, Sternennebel, Wasser, Schnee und Glut, in den Farben deines Themes und in drei Stärken. Anfangs aus

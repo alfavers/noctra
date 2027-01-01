@@ -213,8 +213,26 @@ EOF
 
 # Deleted on another computer. What was changed here since then is not, it stays and comes back there.
 _sync_dropped() { # work path
-  [ -f "$1/local/$2" ] && [ ! -f "$1/remote/$2" ] && grep -qxF -- "$2" "$1/remote/noctra/deleted" 2>/dev/null &&
-    cmp -s "$1/local/$2" "$SYNC_DIR/base/$2" 2>/dev/null
+  [ -f "$1/local/$2" ] && [ ! -f "$1/remote/$2" ] &&
+    cmp -s "$1/local/$2" "$SYNC_DIR/base/$2" 2>/dev/null && _sync_told "$1" "$2"
+}
+
+# Is it in the list of what was deleted? A Mac takes One and one, or ü in one or two parts, for the same name, and the
+# list has the one of the repository. The list also keeps names from long ago, so a name counts only if
+# the file was here under exactly that name after the last run. For another spelling two more things must be true, for a
+# wrong yes deletes a file:
+# - it is one copy in the work folder, where hard links and linked folders have a copy for each name,
+# - it is one file in its real place too, which can be a disk that tells One from one.
+_sync_told() { # work path
+  local other target
+  [ -f "$1/remote/noctra/deleted" ] || return 1
+  if grep -qxF -- "$2" "$1/remote/noctra/deleted" && grep -qxF -- "$2" "$SYNC_DIR/base/seen" 2>/dev/null; then return 0; fi
+  while IFS= read -r other; do
+    if [ -n "$other" ] && [ "$1/local/$2" -ef "$1/local/$other" ] &&
+      target=$(_sync_target "$2") && [ "$target" -ef "$(_sync_target "$other")" ] &&
+      grep -qxF -- "$other" "$SYNC_DIR/base/seen" 2>/dev/null; then return 0; fi
+  done <"$1/remote/noctra/deleted"
+  return 1
 }
 
 # A folder in the place of a file, with something in it that stays.

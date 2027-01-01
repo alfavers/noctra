@@ -564,3 +564,42 @@ notes() { # more names in the list
   grep -qx file "$HOME/a/notes/d"
   grep -qx new "$HOME/b/notes/d/new"
 }
+
+@test "a deleted file is known under the other spelling of a Mac, and only then" {
+  # Where the file system does not take One and one for the same name, a second name for the same file stands in.
+  work=$HOME/work base=$HOME/state/base
+  mkdir -p "$work/local/home/n" "$work/remote/noctra" "$base/home/n" "$HOME/n"
+  for folder in "$work/local/home/n" "$HOME/n"; do
+    echo text >"$folder/One"
+    [ -e "$folder/one" ] || ln "$folder/One" "$folder/one"
+  done
+  echo text >"$base/home/n/One"
+  echo home/n/one >"$base/seen"
+  echo home/n/one >"$work/remote/noctra/deleted"
+  dropped() { bash -euo pipefail -c '. "$1/lib/env.sh"; . "$1/lib/sync.sh"; SYNC_DIR=$2; _sync_dropped "$3" "$4"' - "$ROOT" "$HOME/state" "$work" home/n/One; }
+  dropped
+  # A name that was deleted long before this file came says nothing about it.
+  echo home/n/One >"$base/seen"
+  run dropped
+  [ "$status" -ne 0 ]
+  echo home/n/One >"$work/remote/noctra/deleted"
+  dropped
+  echo home/n/one >"$base/seen"
+  run dropped
+  [ "$status" -ne 0 ]
+  echo home/n/one >"$work/remote/noctra/deleted"
+  # Changed since then, so it stays.
+  echo new >"$work/local/home/n/One"
+  run dropped
+  [ "$status" -ne 0 ]
+  echo text >"$work/local/home/n/One"
+  dropped
+  # Two files of their own, and only one of them was deleted. A Mac has both only on a disk that tells them apart.
+  for folder in "$HOME/n" "$work/local/home/n"; do
+    rm "$folder/one"
+    [ -e "$folder/One" ] || return 0
+    echo text >"$folder/one"
+    run dropped
+    [ "$status" -ne 0 ]
+  done
+}

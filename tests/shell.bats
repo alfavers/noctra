@@ -196,12 +196,23 @@ EOF
     done
     return 1
   }
+  # A server that is still ending removes the socket, and it may be the one of the next server.
+  close_shell() {
+    local pid
+    pid=$(tmux -L light display-message -p '#{pid}')
+    tmux -L light kill-server
+    for _ in $(seq 100); do
+      kill -0 "$pid" 2>/dev/null || return 0
+      sleep 0.05
+    done
+    return 1
+  }
   # What the own configuration prints comes first, so that it cannot shift the logo.
   echo 'print one; print two' >"$HOME/.config/noctra/local.zsh"
   noctra motion off
   open_shell && sleep 0.5
   expected=$(screen -e)
-  tmux -L light kill-server
+  close_shell
   noctra motion on
   open_shell
   seen=0
@@ -214,13 +225,13 @@ EOF
   [ "$seen" = 1 ]
   sleep 1.2
   [ "$(screen -e | head -9)" = "$(head -9 <<<"$expected")" ]
-  tmux -L light kill-server
+  close_shell
   open_shell && sleep 0.15
   tmux -L light send-keys 'echo typed-$((40 + 2))' Enter
   sleep 0.6
   [ "$(screen -e | head -9)" = "$(head -9 <<<"$expected")" ]
   [ "$(screen | grep -c '^typed-42$')" = 1 ]
-  tmux -L light kill-server
+  close_shell
   # Keys that move the prompt: nothing of the logo may appear in a wrong place.
   for key in C-l C-c Enter paste; do
     open_shell && sleep 0.2
@@ -234,7 +245,7 @@ EOF
     [ "$key" != C-l ] || wanted=0
     [ "$(screen | grep -c '[█╚]')" = "$wanted" ]
     [ "$wanted" = 0 ] || [ "$(screen | sed -n 4,9p)" = "$(sed 's/^/  /' "$ROOT/config/logo.txt")" ]
-    tmux -L light kill-server
+    close_shell
   done
 }
 
