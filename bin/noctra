@@ -50,6 +50,7 @@ main() {
     theme) cmd_theme "$@" ;;
     motion) cmd_motion "$@" ;;
     gadgets) cmd_gadgets "$@" ;;
+    scene) cmd_scene "$@" ;;
     dash | cat | focus | todo | agenda | status | speed) _gadgets_need && _gadget "$cmd" "$@" ;;
     notify) cmd_notify "$@" ;;
     lang) cmd_lang "$@" ;;

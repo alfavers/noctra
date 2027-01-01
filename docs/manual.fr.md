@@ -114,6 +114,7 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra ssh` / `noctra ssh web1` | choisir un serveur / se connecter avec Noctra |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | plusieurs serveurs côte à côte / une commande pour tous / montrer ce qui y tourne |
 | `noctra speed` | mesurer la vitesse d’internet |
+| `noctra scene` / `noctra scene saver 10` | des scènes vivantes, aussi comme économiseur d’écran |
 | `noctra container` | choisir un conteneur actif et y entrer avec Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | garder les mêmes réglages sur d’autres ordinateurs / ajouter un fichier |
 | `noctra ai`, `ai` | agent IA, voir plus bas |
@@ -233,6 +234,25 @@ Pour les dev containers, indiquez Noctra comme dotfiles dans VS Code. Chaque nou
 - **Quantité de données :** plus la ligne est rapide, plus il y en a. 500 Mbit/s demandent environ 250 Mo par sens, et jamais plus de 4 Go par sens. Évitez-le donc avec un petit forfait mobile.
 - **Pas trop souvent :** Cloudflare limite ce qu’une adresse peut demander. Après de grandes mesures, une pause allant jusqu’à une heure peut être nécessaire ; Noctra l’indique alors.
 - **Limites :** aucun proxy n’est utilisé, et d’autres téléchargements simultanés faussent le résultat.
+
+## Scènes et économiseur d’écran
+
+`noctra scene` remplit la fenêtre d’un petit monde qui répond à la souris :
+
+| Scène | Souris | Clic |
+|---|---|---|
+| `pond` bassin de koïs | fait des vagues | nourriture, les koïs viennent |
+| `space` vol stellaire | dirige | saut |
+| `fire` feu de camp | est le vent | étincelles |
+| `fireworks` feu d’artifice | – | envoie une fusée à cet endroit |
+| `aurora` aurore boréale | les lucioles la suivent | étoile filante |
+| `code` pluie de code | écarte les caractères | envoie un anneau |
+
+- **Touches :** ← et → changent de scène, 1 à 6 choisissent directement, Espace clique à un endroit au hasard, `q` quitte.
+- **Économiseur d’écran :** `noctra scene saver 10` lance une scène au hasard après 10 minutes sans touche, `noctra scene saver off` le désactive. Au départ, il est désactivé. Toute touche et tout mouvement de souris y met fin. Les programmes continuent derrière. Un verrouillage à vous dans tmux ou votre propre `TMOUT` dans zsh reste, et il n’y démarre alors pas.
+- **Aucun verrou :** il ne demande pas de mot de passe. Pour verrouiller, utilisez votre système.
+- **Où il démarre :** toujours dans tmux, sinon seulement quand le shell attend une commande. Hors de tmux, un nouveau réglage vaut dans les nouvelles fenêtres.
+- **Les couleurs** viennent de votre thème. Sans animations (`noctra motion off`), une image reste immobile. Sur batterie et par SSH, il y a moins d’images par seconde.
 
 ## Plusieurs ordinateurs
 

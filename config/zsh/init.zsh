@@ -166,6 +166,7 @@ _noctra_complete() {
       esac
       ;;
     status) (( CURRENT == 3 )) && items=(add list remove) ;;
+    scene) (( CURRENT == 3 )) && items=(pond space fire fireworks aurora code random saver); [[ $words[3] == saver ]] && items=(5 10 30 off) ;;
     speed) (( CURRENT == 3 )) && items=(history --json) ;;
     focus) items=(25 50 stop status) ;;
     todo) (( CURRENT == 3 )) && items=(done) ;;
@@ -298,6 +299,25 @@ source $NOCTRA_HOME/config/zsh/welcome.zsh
 source $NOCTRA_HOME/config/zsh/look.zsh
 source $NOCTRA_HOME/config/zsh/notify.zsh
 [[ -r ${XDG_CONFIG_HOME:-$HOME/.config}/noctra/local.zsh ]] && source ${XDG_CONFIG_HOME:-$HOME/.config}/noctra/local.zsh
+
+# ── Screensaver ──────────────────────────────────────────────────────
+# In tmux it belongs to tmux. Here it starts when this shell waits for a command. Without the function zsh would end the shell.
+# After local.zsh: a time limit or an alarm of the user stays.
+if [[ -z $TMUX && -z $TMOUT && -z $functions[TRAPALRM] && $(cat $_noctra_cache/theme/saver 2>/dev/null) == [1-9]<-> ]]; then
+  TRAPALRM() {
+    # It may have been switched off or changed in another window.
+    if [[ $(cat $_noctra_cache/theme/saver 2>/dev/null) != [1-9]<-> ]]; then
+      unset TMOUT
+      return
+    fi
+    TMOUT=$(<$_noctra_cache/theme/saver)
+    $NOCTRA_HOME/bin/noctra scene --saver </dev/tty >/dev/tty 2>/dev/null
+    zle && zle reset-prompt
+  }
+  # Never exported: it would end shells and scripts that start from here.
+  typeset -g +x TMOUT
+  TMOUT=$(<$_noctra_cache/theme/saver)
+fi
 
 # These two wrap the line editor and therefore come last.
 [[ -r $_noctra_plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]] &&

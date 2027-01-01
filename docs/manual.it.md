@@ -114,6 +114,7 @@ Funzionano anche F10 e F11: riga successiva ed entrata nella funzione. In GNOME 
 | `noctra ssh` / `noctra ssh web1` | scegli un server / connettiti con Noctra |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | più server affiancati / un comando per tutti / mostrare cosa è in esecuzione |
 | `noctra speed` | misurare la velocità di internet |
+| `noctra scene` / `noctra scene saver 10` | scene vive, anche come salvaschermo |
 | `noctra container` | scegli un container in esecuzione ed entraci con Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | mantieni le stesse impostazioni su altri computer / aggiungi un altro file |
 | `noctra ai`, `ai` | agente AI, vedi sotto |
@@ -233,6 +234,25 @@ Per i dev container, inserisci Noctra come dotfile in VS Code. Ogni nuovo dev co
 - **Quantità di dati:** più veloce è la linea, più sono. 500 Mbit/s richiedono circa 250 MB per direzione, e non si superano mai 4 GB per direzione. Non usarlo quindi con un piccolo piano mobile.
 - **Non troppo spesso:** Cloudflare limita quanto può chiedere un indirizzo. Dopo misure grandi può servire una pausa fino a un’ora; Noctra dice quanto.
 - **Limiti:** non viene usato un proxy, e altri download nello stesso momento falsano il risultato.
+
+## Scene e salvaschermo
+
+`noctra scene` riempie la finestra con un piccolo mondo che risponde al mouse:
+
+| Scena | Mouse | Clic |
+|---|---|---|
+| `pond` laghetto di koi | fa le onde | cibo, e le koi arrivano |
+| `space` volo stellare | guida | salto |
+| `fire` falò | è il vento | scintille |
+| `fireworks` fuochi d’artificio | – | manda un razzo lì |
+| `aurora` aurora boreale | le lucciole lo seguono | stella cadente |
+| `code` pioggia di codice | allontana i caratteri | manda un anello |
+
+- **Tasti:** ← e → cambiano scena, da 1 a 6 scelgono direttamente, Spazio fa clic in un punto a caso, `q` termina.
+- **Salvaschermo:** `noctra scene saver 10` avvia una scena a caso dopo 10 minuti senza tasti, `noctra scene saver off` lo spegne. All’inizio è spento. Ogni tasto e ogni movimento del mouse lo termina. I programmi continuano dietro. Un tuo blocco in tmux o un tuo `TMOUT` in zsh resta, e allora lì non parte.
+- **Nessun blocco:** non chiede password. Per bloccare usa il tuo sistema.
+- **Dove parte:** sempre in tmux, altrimenti solo quando la shell attende un comando. Fuori da tmux una nuova impostazione vale nelle nuove finestre.
+- **I colori** vengono dal tuo tema. Senza animazioni (`noctra motion off`) c’è un’immagine ferma. A batteria e via SSH ci sono meno immagini al secondo.
 
 ## Più computer
 

@@ -114,6 +114,7 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra ssh` / `noctra ssh web1` | sunucu seç / Noctra ile bağlan |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | birkaç sunucu yan yana / hepsi için tek komut / orada ne çalıştığını göster |
 | `noctra speed` | internet hızını ölç |
+| `noctra scene` / `noctra scene saver 10` | canlı sahneler, ekran koruyucu olarak da |
 | `noctra container` | çalışan bir konteyner seç ve Noctra ile içine gir |
 | `noctra sync` / `noctra sync add .gitconfig` | ayarları diğer bilgisayarlarda aynı tut / başka bir dosya ekle |
 | `noctra ai`, `ai` | AI ajanı, aşağıya bakın |
@@ -233,6 +234,25 @@ Dev container’lar için VS Code’da Noctra’yı dotfiles olarak girin. Böyl
 - **Veri miktarı:** hat ne kadar hızlıysa o kadar çok. 500 Mbit/s yön başına yaklaşık 250 MB ister, yön başına 4 GB’ı geçmez. Küçük bir mobil pakette kullanmayın.
 - **Çok sık değil:** Cloudflare bir adresin ne kadar isteyebileceğini sınırlar. Büyük ölçümlerden sonra bir saate kadar ara gerekebilir; Noctra süreyi söyler.
 - **Sınırlar:** vekil sunucu kullanılmaz, aynı anda başka indirmeler sonucu bozar.
+
+## Sahneler ve ekran koruyucu
+
+`noctra scene` pencereyi fareye tepki veren küçük bir dünyayla doldurur:
+
+| Sahne | Fare | Tıklama |
+|---|---|---|
+| `pond` koi havuzu | dalga yapar | yem, koiler gelir |
+| `space` yıldız uçuşu | yön verir | sıçrama |
+| `fire` kamp ateşi | rüzgârdır | kıvılcım |
+| `fireworks` havai fişek | – | oraya bir roket gönderir |
+| `aurora` kuzey ışıkları | ateş böcekleri onu izler | kayan yıldız |
+| `code` kod yağmuru | karakterleri uzak tutar | içlerinden bir halka geçirir |
+
+- **Tuşlar:** ← ve → sahneyi değiştirir, 1–6 doğrudan seçer, Boşluk rastgele bir yere tıklar, `q` çıkar.
+- **Ekran koruyucu:** `noctra scene saver 10` tuşa basılmadan geçen 10 dakikadan sonra rastgele bir sahne başlatır, `noctra scene saver off` kapatır. Başlangıçta kapalıdır. Her tuş ve her fare hareketi onu bitirir. Programlar arkada çalışmayı sürdürür. tmux’taki kendi kilidiniz ya da zsh’deki kendi `TMOUT` değeriniz kalır, o zaman orada başlamaz.
+- **Kilit değildir:** parola sormaz. Kilitlemek için sisteminizi kullanın.
+- **Nerede başlar:** tmux içinde her zaman, dışında yalnızca kabuk komut beklerken. tmux dışında yeni ayar yeni pencerelerde geçerlidir.
+- **Renkler** temanızdan gelir. Animasyonlar kapalıysa (`noctra motion off`) tek bir durağan resim görünür. Pilde ve SSH üzerinden saniyede daha az resim vardır.
 
 ## Birden fazla bilgisayar
 

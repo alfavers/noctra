@@ -114,6 +114,7 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra ssh` / `noctra ssh web1` | pick a server / connect with Noctra |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | several servers side by side / one command for all / show what runs there |
 | `noctra speed` | measure the speed of the internet |
+| `noctra scene` / `noctra scene saver 10` | living scenes, also as a screensaver |
 | `noctra container` | pick a running container and enter it with Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | keep settings the same on other computers / add another file |
 | `noctra ai`, `ai` | AI agent, see below |
@@ -233,6 +234,25 @@ For dev containers, enter Noctra as dotfiles in VS Code. Every new dev container
 - **Amount of data:** the faster the line, the more. 500 Mbit/s need about 250 MB in each direction, and it never gets more than 4 GB in each direction. So do not use it on a small mobile plan.
 - **Not too often:** Cloudflare limits how much one address may ask for. After large tests a break of up to an hour can be needed, and Noctra then says how long.
 - **Limits:** a proxy is not used, and other downloads at the same time distort the result.
+
+## Scenes and screensaver
+
+`noctra scene` fills the window with a small world that answers the mouse:
+
+| Scene | Mouse | Click |
+|---|---|---|
+| `pond` koi pond | makes waves | food, and the koi come |
+| `space` starflight | steers | jump |
+| `fire` camp fire | is the wind | sparks |
+| `fireworks` fireworks | – | sends a rocket there |
+| `aurora` northern lights | fireflies follow it | shooting star |
+| `code` code rain | keeps the characters away | sends a ring through them |
+
+- **Keys:** ← and → change the scene, 1 to 6 choose directly, Space clicks at a random place, `q` quits.
+- **Screensaver:** `noctra scene saver 10` starts a random scene after 10 minutes without a key, `noctra scene saver off` switches it off. At first it is off. Any key and any movement of the mouse ends it. Programs go on behind it. A lock of your own in tmux or your own `TMOUT` in zsh stays, and then it does not start there.
+- **No lock:** it asks for no password. Use your system to lock the screen.
+- **Where it starts:** always in tmux, otherwise only while the shell waits for a command. Outside of tmux a new setting applies in new windows.
+- **Colours** come from your theme. With animations off (`noctra motion off`) there is one still picture. On battery and over SSH there are fewer pictures per second.
 
 ## Several computers
 

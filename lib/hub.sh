@@ -192,6 +192,7 @@ speed 󰛳
 guide 󰋖
 theme 󰏘
 motion 󰑮
+scene 󰖔
 gadgets 󰄛
 notify 󰂚
 lang 󰗊
@@ -294,7 +295,7 @@ cmd_hub() {
       theme) theme_pick ;;
       motion) cmd_motion toggle ;;
       notify) cmd_notify toggle ;;
-      dash | gadgets | db)
+      dash | gadgets | db | scene)
         # They have a screen of their own, so there is nothing to read afterwards.
         if gadgets_python; then
           if "$NOCTRA_HOME/bin/noctra" "$choice" || [ "$choice" != db ]; then continue; fi

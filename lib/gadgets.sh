@@ -21,6 +21,7 @@ gadgets_in_bar() { [ "$(conf_get gadgets)" != off ] && [ "$(conf_get gadgets_bar
 # The bar asks every few seconds. The program answers within a few hundredths of a second and does slow things in the background.
 gadgets_render() { # folder
   local program
+  _saver_render "$1"
   gadgets_in_bar || return 0
   # tmux would read a bracket or a percent sign of the folder as its own, so the path takes the way through a variable.
   # The shell of the bar replaces it. tmux must not: while it reads this file, it does not know the variable yet.
@@ -139,4 +140,81 @@ cmd_gadgets() {
   esac
   [ "$what" = list ] || theme_alone theme_refresh
   _gadget list
+}
+
+# ── Scenes and the screensaver ───────────────────────────────────────
+# tmux starts it when nobody typed for a while, and so does a shell outside of tmux that waits for a command.
+_saver_render() { # folder
+  local minutes program mine free
+  minutes=$(conf_get saver)
+  case $minutes in
+    '') return 0 ;;
+    *[!0-9]* | 0*) minutes=0 ;;
+  esac
+  [ "${#minutes}" -le 3 ] || minutes=999
+  gadgets_python || minutes=0
+  printf '%s\n' "$((minutes * 60))" >"$1/saver"
+  # A lock of the user stays as it is, and the server of the AI panel never gets a screensaver.
+  # shellcheck disable=SC2016
+  mine='#{m:*/bin/noctra* scene --saver,#{lock-command}}'
+  free='#{&&:#{==:#{lock-after-time},0},#{==:#{lock-command},lock -np}}'
+  if [ "$minutes" -eq 0 ]; then
+    cat >>"$1/tmux.conf" <<EOF
+%if "$mine"
+set -g lock-after-time 0
+set -gu lock-command
+%endif
+EOF
+    return
+  fi
+  # Once for the shell that runs it, once for the quotes of tmux.
+  program=$(printf '%s' "$NOCTRA_HOME/bin/noctra" | sed "s/'/'\\\\''/g; s/^/'/; s/\$/'/" | sed 's/[\\"$]/\\&/g')
+  cat >>"$1/tmux.conf" <<EOF
+%if "#{?#{m:*/noctra-ai,#{socket_path}},0,#{||:$mine,$free}}"
+set -g lock-after-time $((minutes * 60))
+set -g lock-command "$program scene --saver"
+%endif
+EOF
+}
+
+# The running tmux has a lock that is not from Noctra.
+_saver_foreign() {
+  local lock
+  real_home && has tmux && tmux info >/dev/null 2>&1 || return 1
+  lock=$(tmux show -gv lock-command 2>/dev/null) || return 1
+  case $lock in *'/bin/noctra'*' scene --saver') return 1 ;; esac
+}
+
+cmd_scene() { # [name|random|list|saver [minutes|off]]
+  _gadgets_need || return
+  if [ "${1:-}" != saver ]; then
+    _gadget scene "$@"
+    return
+  fi
+  case $#:${2:-} in
+    1:) ;;
+    2:off) conf_set saver off ;;
+    2:0* | 2:*[!0-9]* | 2:???? | 2:?????*)
+      err "$(t scene_usage)"
+      return 2
+      ;;
+    2:?*) conf_set saver "$2" ;;
+    *)
+      err "$(t scene_usage)"
+      return 2
+      ;;
+  esac
+  [ $# -eq 1 ] || theme_alone theme_refresh
+  case $(conf_get saver off) in
+    off) t saver_off ;;
+    *)
+      t saver_on "$(conf_get saver)"
+      if _saver_foreign; then
+        echo
+        warn "$(t saver_foreign)"
+        return 0
+      fi
+      ;;
+  esac
+  echo
 }

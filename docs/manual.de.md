@@ -114,6 +114,7 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra ssh` / `noctra ssh web1` | Server wählen / mit Noctra verbinden |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | mehrere Server nebeneinander / ein Befehl für alle / zeigen, was dort läuft |
 | `noctra speed` | Geschwindigkeit des Internets messen |
+| `noctra scene` / `noctra scene saver 10` | lebendige Szenen, auch als Bildschirmschoner |
 | `noctra container` | laufenden Container wählen und mit Noctra betreten |
 | `noctra sync` / `noctra sync add .gitconfig` | Einstellungen mit anderen Rechnern abgleichen / weitere Datei aufnehmen |
 | `noctra ai`, `ai` | KI-Agent, siehe unten |
@@ -233,6 +234,25 @@ Für Dev-Container trägst du Noctra in VS Code als Dotfiles ein. Jeder neue Dev
 - **Datenmenge:** Je schneller die Leitung, desto mehr. 500 Mbit/s brauchen je Richtung rund 250 MB, mehr als 4 GB je Richtung werden es nicht. Nimm ihn also nicht über ein knappes Handyvolumen.
 - **Nicht zu oft:** Cloudflare begrenzt, wie viel eine Adresse abrufen darf. Nach großen Messungen kann eine Pause von bis zu einer Stunde nötig sein, Noctra nennt sie dann.
 - **Grenzen:** Ein Proxy wird nicht benutzt, und andere Downloads zur selben Zeit verfälschen das Ergebnis.
+
+## Szenen und Bildschirmschoner
+
+`noctra scene` füllt das Fenster mit einer kleinen Welt, die auf die Maus reagiert:
+
+| Szene | Maus | Klick |
+|---|---|---|
+| `pond` Koi-Teich | macht Wellen | Futter, die Koi kommen |
+| `space` Sternenflug | lenkt | Sprung |
+| `fire` Lagerfeuer | ist der Wind | Funken |
+| `fireworks` Feuerwerk | – | schickt eine Rakete dorthin |
+| `aurora` Nordlicht | Glühwürmchen folgen ihr | Sternschnuppe |
+| `code` Code-Regen | hält die Zeichen auf Abstand | schickt einen Ring hindurch |
+
+- **Tasten:** ← und → wechseln die Szene, 1 bis 6 wählen direkt, Leertaste klickt an einer zufälligen Stelle, `q` beendet.
+- **Bildschirmschoner:** `noctra scene saver 10` startet nach 10 Minuten ohne Eingabe eine zufällige Szene, `noctra scene saver off` schaltet ihn aus. Anfangs ist er aus. Jede Taste und jede Mausbewegung beendet ihn. Programme laufen dahinter weiter. Eine eigene Sperre in tmux oder ein eigenes `TMOUT` in zsh bleibt, dann startet er dort nicht.
+- **Keine Sperre:** Er fragt nach keinem Passwort. Zum Sperren ist dein System da.
+- **Wo er startet:** in tmux immer, sonst nur, wenn die Shell auf einen Befehl wartet. Neue Einstellungen gelten außerhalb von tmux in neuen Fenstern.
+- **Farben** kommen aus deinem Theme. Sind die Animationen aus (`noctra motion off`), steht ein ruhiges Bild da. Im Akkubetrieb und über SSH gibt es weniger Bilder je Sekunde.
 
 ## Mehrere Rechner
 

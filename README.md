@@ -38,6 +38,7 @@ All tools go into your home directory. Root is only used for missing system pack
 | `noctra env set NAME` | keep secrets of a project in the keyring, `noctra run` hands them over. `.env` files keep working, `noctra env import` takes them in |
 | `noctra db` | look into the databases of the project, follow references between tables, read only: SQLite, PostgreSQL, MySQL and MariaDB, also in containers |
 | `noctra new next shop` | new project from one of more than 20 templates |
+| `noctra scene` | living scenes that answer the mouse: koi pond, starflight, camp fire, fireworks, northern lights, code rain; also as a screensaver |
 | `noctra speed` | internet test with live curves, a grade for answers under load, and a history |
 | `noctra ssh web1` | to a server, with prompt, colours and shortcuts; `--tiles` opens several side by side, `--run` sends one command to all, `--look` shows what runs there |
 | `noctra container` | the same for running containers |

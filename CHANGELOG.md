@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.32.0 – 01.01.2027
+
+- `noctra scene`: sechs lebendige Szenen, die auf die Maus reagieren: Koi-Teich, Sternenflug, Lagerfeuer, Feuerwerk, Nordlicht und Code-Regen, in den Farben deines Themes
+- `noctra scene saver 10`: Bildschirmschoner nach 10 Minuten ohne Eingabe, anfangs aus. Er sperrt nichts
+
 ## 1.31.0 – 01.01.2027
 
 - `noctra speed`: Internet-Test mit Live-Kurven für Download und Upload. Eine Note zeigt, wie viel langsamer Antworten unter Last kommen, und ob es für Videoanrufe oder Spiele reicht

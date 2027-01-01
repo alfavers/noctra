@@ -114,6 +114,7 @@ También valen F10 y F11: línea siguiente y entrar en la función. En GNOME Ter
 | `noctra ssh` / `noctra ssh web1` | elegir un servidor / conectar con Noctra |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | varios servidores lado a lado / una orden para todos / mostrar qué se ejecuta allí |
 | `noctra speed` | medir la velocidad de internet |
+| `noctra scene` / `noctra scene saver 10` | escenas vivas, también como salvapantallas |
 | `noctra container` | elegir un contenedor en marcha y entrar con Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | mantener iguales los ajustes en otros ordenadores / añadir otro archivo |
 | `noctra ai`, `ai` | agente de IA, ver más abajo |
@@ -233,6 +234,25 @@ Para los dev containers, indica Noctra como dotfiles en VS Code. Cada dev contai
 - **Cantidad de datos:** cuanto más rápida la línea, más. 500 Mbit/s necesitan unos 250 MB por dirección, y nunca son más de 4 GB por dirección. No lo uses con una tarifa móvil pequeña.
 - **No muy a menudo:** Cloudflare limita cuánto puede pedir una dirección. Tras pruebas grandes puede hacer falta una pausa de hasta una hora; Noctra indica cuánto.
 - **Límites:** no se usa un proxy, y otras descargas a la vez falsean el resultado.
+
+## Escenas y salvapantallas
+
+`noctra scene` llena la ventana con un pequeño mundo que responde al ratón:
+
+| Escena | Ratón | Clic |
+|---|---|---|
+| `pond` estanque de koi | hace olas | comida, y los koi vienen |
+| `space` vuelo estelar | dirige | salto |
+| `fire` hoguera | es el viento | chispas |
+| `fireworks` fuegos artificiales | – | envía un cohete allí |
+| `aurora` aurora boreal | las luciérnagas lo siguen | estrella fugaz |
+| `code` lluvia de código | aparta los caracteres | envía un anillo |
+
+- **Teclas:** ← y → cambian de escena, 1 a 6 eligen directamente, Espacio hace clic en un lugar al azar, `q` sale.
+- **Salvapantallas:** `noctra scene saver 10` inicia una escena al azar tras 10 minutos sin teclear, `noctra scene saver off` lo apaga. Al principio está apagado. Cualquier tecla o movimiento del ratón lo termina. Los programas siguen detrás. Un bloqueo propio en tmux o un `TMOUT` propio en zsh se mantiene, y entonces no se inicia allí.
+- **No bloquea:** no pide contraseña. Para bloquear usa tu sistema.
+- **Dónde se inicia:** siempre en tmux; fuera, solo cuando el shell espera una orden. Fuera de tmux, un ajuste nuevo vale en ventanas nuevas.
+- **Los colores** vienen de tu tema. Con las animaciones apagadas (`noctra motion off`) hay una imagen quieta. Con batería y por SSH hay menos imágenes por segundo.
 
 ## Varios ordenadores
 

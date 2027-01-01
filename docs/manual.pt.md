@@ -114,6 +114,7 @@ F10 e F11 também funcionam: próxima linha e entrar na função. No GNOME Termi
 | `noctra ssh` / `noctra ssh web1` | escolher um servidor / conectar com o Noctra |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | vários servidores lado a lado / um comando para todos / mostrar o que roda lá |
 | `noctra speed` | medir a velocidade da internet |
+| `noctra scene` / `noctra scene saver 10` | cenas vivas, também como protetor de tela |
 | `noctra container` | escolher um container em execução e entrar nele com o Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | manter as configurações iguais em outros computadores / adicionar outro arquivo |
 | `noctra ai`, `ai` | agente de IA, veja abaixo |
@@ -233,6 +234,25 @@ Para dev containers, informe o Noctra como dotfiles no VS Code. Cada novo dev co
 - **Quantidade de dados:** quanto mais rápida a linha, mais. 500 Mbit/s precisam de cerca de 250 MB por direção, e nunca passa de 4 GB por direção. Não use com um plano móvel pequeno.
 - **Não com muita frequência:** a Cloudflare limita quanto um endereço pode pedir. Depois de testes grandes pode ser preciso esperar até uma hora; o Noctra diz quanto.
 - **Limites:** um proxy não é usado, e outros downloads ao mesmo tempo distorcem o resultado.
+
+## Cenas e protetor de tela
+
+`noctra scene` preenche a janela com um pequeno mundo que responde ao mouse:
+
+| Cena | Mouse | Clique |
+|---|---|---|
+| `pond` lago de carpas | faz ondas | comida, e as carpas vêm |
+| `space` voo estelar | dirige | salto |
+| `fire` fogueira | é o vento | faíscas |
+| `fireworks` fogos de artifício | – | envia um foguete até lá |
+| `aurora` aurora boreal | os vaga-lumes o seguem | estrela cadente |
+| `code` chuva de código | afasta os caracteres | envia um anel |
+
+- **Teclas:** ← e → trocam a cena, 1 a 6 escolhem diretamente, Espaço clica em um lugar ao acaso, `q` sai.
+- **Protetor de tela:** `noctra scene saver 10` inicia uma cena ao acaso após 10 minutos sem teclas, `noctra scene saver off` o desliga. No início está desligado. Qualquer tecla e qualquer movimento do mouse o encerra. Os programas continuam por trás. Um bloqueio seu no tmux ou um `TMOUT` seu no zsh permanece, e então ele não inicia ali.
+- **Sem bloqueio:** ele não pede senha. Para bloquear, use o seu sistema.
+- **Onde começa:** sempre no tmux; fora dele, só quando o shell espera um comando. Fora do tmux, um novo ajuste vale em janelas novas.
+- **As cores** vêm do seu tema. Sem animações (`noctra motion off`) há uma imagem parada. Na bateria e por SSH há menos imagens por segundo.
 
 ## Vários computadores
 
