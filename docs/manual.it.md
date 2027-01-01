@@ -113,6 +113,7 @@ Funzionano anche F10 e F11: riga successiva ed entrata nella funzione. In GNOME 
 | `noctra new` / `noctra new next shop` | nuovo progetto da un template |
 | `noctra ssh` / `noctra ssh web1` | scegli un server / connettiti con Noctra |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | più server affiancati / un comando per tutti / mostrare cosa è in esecuzione |
+| `noctra speed` | misurare la velocità di internet |
 | `noctra container` | scegli un container in esecuzione ed entraci con Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | mantieni le stesse impostazioni su altri computer / aggiungi un altro file |
 | `noctra ai`, `ai` | agente AI, vedi sotto |
@@ -221,6 +222,17 @@ Per i dev container, inserisci Noctra come dotfile in VS Code. Ogni nuovo dev co
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## Test internet
+
+`noctra speed` misura in circa 20 secondi download, upload e quanto rapida arriva una risposta.
+
+- **Il voto** da A+ a F mostra quanto più tardano le risposte mentre la linea è piena. Un voto basso spiega perché le videochiamate si inceppano anche se la linea è veloce. Spesso aiuta SQM o QoS nel router.
+- **Risultati precedenti:** `noctra speed history` li mostra, `noctra speed history clear` li elimina. Per gli script c’è `--json`.
+- **Dall’altra parte** c’è il servizio pubblico di misura di Cloudflare. Vede il tuo indirizzo IP come ogni sito web. Noctra misura solo quando avvii il comando, e i risultati restano sul tuo computer.
+- **Quantità di dati:** più veloce è la linea, più sono. 500 Mbit/s richiedono circa 250 MB per direzione, e non si superano mai 4 GB per direzione. Non usarlo quindi con un piccolo piano mobile.
+- **Non troppo spesso:** Cloudflare limita quanto può chiedere un indirizzo. Dopo misure grandi può servire una pausa fino a un’ora; Noctra dice quanto.
+- **Limiti:** non viene usato un proxy, e altri download nello stesso momento falsano il risultato.
 
 ## Più computer
 

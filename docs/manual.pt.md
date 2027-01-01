@@ -113,6 +113,7 @@ F10 e F11 também funcionam: próxima linha e entrar na função. No GNOME Termi
 | `noctra new` / `noctra new next shop` | novo projeto a partir de um template |
 | `noctra ssh` / `noctra ssh web1` | escolher um servidor / conectar com o Noctra |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | vários servidores lado a lado / um comando para todos / mostrar o que roda lá |
+| `noctra speed` | medir a velocidade da internet |
 | `noctra container` | escolher um container em execução e entrar nele com o Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | manter as configurações iguais em outros computadores / adicionar outro arquivo |
 | `noctra ai`, `ai` | agente de IA, veja abaixo |
@@ -221,6 +222,17 @@ Para dev containers, informe o Noctra como dotfiles no VS Code. Cada novo dev co
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## Teste de internet
+
+`noctra speed` mede em cerca de 20 segundos o download, o upload e a rapidez de uma resposta.
+
+- **A nota** de A+ a F mostra quanto mais demoram as respostas enquanto a linha está cheia. Uma nota ruim explica por que chamadas de vídeo travam mesmo com uma linha rápida. SQM ou QoS no roteador costuma ajudar.
+- **Resultados anteriores:** `noctra speed history` os mostra, `noctra speed history clear` os apaga. Para scripts existe `--json`.
+- **Do outro lado** está o serviço público de medição da Cloudflare. Ele vê o seu endereço IP como qualquer site. O Noctra só mede quando você inicia o comando, e os resultados ficam no seu computador.
+- **Quantidade de dados:** quanto mais rápida a linha, mais. 500 Mbit/s precisam de cerca de 250 MB por direção, e nunca passa de 4 GB por direção. Não use com um plano móvel pequeno.
+- **Não com muita frequência:** a Cloudflare limita quanto um endereço pode pedir. Depois de testes grandes pode ser preciso esperar até uma hora; o Noctra diz quanto.
+- **Limites:** um proxy não é usado, e outros downloads ao mesmo tempo distorcem o resultado.
 
 ## Vários computadores
 

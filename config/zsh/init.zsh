@@ -166,6 +166,7 @@ _noctra_complete() {
       esac
       ;;
     status) (( CURRENT == 3 )) && items=(add list remove) ;;
+    speed) (( CURRENT == 3 )) && items=(history --json) ;;
     focus) items=(25 50 stop status) ;;
     todo) (( CURRENT == 3 )) && items=(done) ;;
     doctor) items=(--fix) ;;

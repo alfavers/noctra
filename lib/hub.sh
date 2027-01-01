@@ -188,6 +188,7 @@ db 󰆼
 ssh 󰒋
 container 󰡨
 ai 󱙺
+speed 󰛳
 guide 󰋖
 theme 󰏘
 motion 󰑮

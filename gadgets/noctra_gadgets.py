@@ -4,7 +4,7 @@
   noctra_gadgets.py dash [--once] | cat | bar <width> | welcome <width> | list | items | preview <name>
                     toggle <name> | switch on|off <name...> | places <name> | place <latitude;longitude;name>
                     world <zones...> | focus [minutes|stop] | todo [...] | refresh <name> | focus-wait <end>
-                    status [...] | new <name> | test <name>
+                    status [...] | new <name> | test <name> | speed [history [clear]] [--json]
 """
 import calendar
 import ctypes
@@ -493,7 +493,7 @@ def one_line(names, room, form, paint, gap):
 
 # ── Cards of the dashboard ───────────────────────────────────────────
 DIGITS = {"0": "█▀█|█ █|▀▀▀", "1": "▀█ | █ |▀▀▀", "2": "▀▀█|█▀▀|▀▀▀", "3": "▀▀█| ▀█|▀▀▀", "4": "█ █|▀▀█|  ▀", "5": "█▀▀|▀▀█|▀▀▀",
-          "6": "█▀▀|█▀█|▀▀▀", "7": "▀▀█|  █|  ▀", "8": "█▀█|█▀█|▀▀▀", "9": "█▀█|▀▀█|▀▀▀", ":": " |▀|▀", "-": "   |▀▀▀|   ", "°": "█▀█|▀▀▀|   "}
+          "6": "█▀▀|█▀█|▀▀▀", "7": "▀▀█|  █|  ▀", "8": "█▀█|█▀█|▀▀▀", "9": "█▀█|▀▀█|▀▀▀", ":": " |▀|▀", "-": "   |▀▀▀|   ", "°": "█▀█|▀▀▀|   ", ".": " | |▀", ",": " | |▀"}
 
 
 def big(text, colors=("pink", "blue")):
@@ -1380,6 +1380,11 @@ def status_tell(name, fine):
         sensors.tell(t("st_up" if fine else "st_gone", name), "emblem-ok-symbolic" if fine else "dialog-warning-symbolic")
 
 
+def speed_command(arguments):
+    import speed  # Only here: the other commands should not wait for it.
+    return speed.command(arguments)
+
+
 def own_new(arguments):
     name = arguments[0] if arguments else ""
     if not own.NAME.fullmatch(name) or name not in OWN and (name in sensors.GADGETS or name in Data.EVERY or name in ("all", "bar", "welcome", "quality")):
@@ -1446,7 +1451,7 @@ def main():
         return 0
     commands = {"dash": dash, "cat": lambda a: dash(a, True), "list": listing, "items": items, "preview": preview, "card": card, "toggle": toggle,
                 "switch": switch, "places": places, "world": world, "focus": focus, "todo": todo, "agenda": agenda,
-                "status": status_command, "new": own_new, "test": own_test}
+                "status": status_command, "new": own_new, "test": own_test, "speed": speed_command}
     if command not in commands:
         print(__doc__, file=sys.stderr)
         return 2

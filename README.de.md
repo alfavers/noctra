@@ -38,6 +38,7 @@ Alle Werkzeuge landen in deinem Home-Verzeichnis. Root wird nur für fehlende Sy
 | `noctra env set NAME` | Geheimnisse eines Projekts im Schlüsselbund, `noctra run` gibt sie mit. `.env`-Dateien gehen weiterhin, `noctra env import` übernimmt sie |
 | `noctra db` | Datenbanken des Projekts ansehen und Verweisen zwischen Tabellen folgen, nur lesend: SQLite, PostgreSQL, MySQL und MariaDB, auch in Containern |
 | `noctra new next shop` | neues Projekt aus einer von über 20 Vorlagen |
+| `noctra speed` | Internet-Test mit Live-Kurven, Note für Antworten unter Last und Verlauf |
 | `noctra ssh web1` | auf einen Server, mit Prompt, Farben und Kürzeln; `--tiles` öffnet mehrere nebeneinander, `--run` schickt einen Befehl an alle, `--look` zeigt, was dort läuft |
 | `noctra container` | dasselbe für laufende Container |
 | `noctra sync` | Einstellungen und Dateien verschlüsselt mit anderen Rechnern abgleichen, auch Gelöschtes |

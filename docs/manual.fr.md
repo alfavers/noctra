@@ -113,6 +113,7 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra new` / `noctra new next shop` | nouveau projet à partir d’un modèle |
 | `noctra ssh` / `noctra ssh web1` | choisir un serveur / se connecter avec Noctra |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | plusieurs serveurs côte à côte / une commande pour tous / montrer ce qui y tourne |
+| `noctra speed` | mesurer la vitesse d’internet |
 | `noctra container` | choisir un conteneur actif et y entrer avec Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | garder les mêmes réglages sur d’autres ordinateurs / ajouter un fichier |
 | `noctra ai`, `ai` | agent IA, voir plus bas |
@@ -221,6 +222,17 @@ Pour les dev containers, indiquez Noctra comme dotfiles dans VS Code. Chaque nou
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## Test internet
+
+`noctra speed` mesure en environ 20 secondes la réception, l’envoi et la rapidité d’une réponse.
+
+- **La note** de A+ à F montre combien les réponses tardent en plus quand la ligne est pleine. Une mauvaise note explique pourquoi les appels vidéo saccadent alors que la ligne est rapide. SQM ou QoS dans le routeur aide souvent.
+- **Résultats précédents :** `noctra speed history` les montre, `noctra speed history clear` les supprime. Pour les scripts, il y a `--json`.
+- **En face** se trouve le service public de mesure de Cloudflare. Il voit votre adresse IP comme tout site web. Noctra ne mesure que si vous lancez la commande, et les résultats restent sur votre ordinateur.
+- **Quantité de données :** plus la ligne est rapide, plus il y en a. 500 Mbit/s demandent environ 250 Mo par sens, et jamais plus de 4 Go par sens. Évitez-le donc avec un petit forfait mobile.
+- **Pas trop souvent :** Cloudflare limite ce qu’une adresse peut demander. Après de grandes mesures, une pause allant jusqu’à une heure peut être nécessaire ; Noctra l’indique alors.
+- **Limites :** aucun proxy n’est utilisé, et d’autres téléchargements simultanés faussent le résultat.
 
 ## Plusieurs ordinateurs
 

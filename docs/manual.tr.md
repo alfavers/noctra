@@ -113,6 +113,7 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra new` / `noctra new next shop` | şablondan yeni proje |
 | `noctra ssh` / `noctra ssh web1` | sunucu seç / Noctra ile bağlan |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | birkaç sunucu yan yana / hepsi için tek komut / orada ne çalıştığını göster |
+| `noctra speed` | internet hızını ölç |
 | `noctra container` | çalışan bir konteyner seç ve Noctra ile içine gir |
 | `noctra sync` / `noctra sync add .gitconfig` | ayarları diğer bilgisayarlarda aynı tut / başka bir dosya ekle |
 | `noctra ai`, `ai` | AI ajanı, aşağıya bakın |
@@ -221,6 +222,17 @@ Dev container’lar için VS Code’da Noctra’yı dotfiles olarak girin. Böyl
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## İnternet testi
+
+`noctra speed` yaklaşık 20 saniyede indirmeyi, yüklemeyi ve yanıtın ne kadar hızlı geldiğini ölçer.
+
+- **Not**, A+ ile F arasında, hat doluyken yanıtların ne kadar geciktiğini gösterir. Kötü bir not, hat hızlı olduğu hâlde görüntülü görüşmelerin neden takıldığını açıklar. Yönlendiricide SQM veya QoS çoğu zaman yardımcı olur.
+- **Önceki sonuçlar:** `noctra speed history` gösterir, `noctra speed history clear` siler. Betikler için `--json` vardır.
+- **Karşı taraf** Cloudflare’in herkese açık ölçüm hizmetidir. Her web sitesi gibi IP adresinizi görür. Noctra yalnızca komutu başlattığınızda ölçer, sonuçlar bilgisayarınızda kalır.
+- **Veri miktarı:** hat ne kadar hızlıysa o kadar çok. 500 Mbit/s yön başına yaklaşık 250 MB ister, yön başına 4 GB’ı geçmez. Küçük bir mobil pakette kullanmayın.
+- **Çok sık değil:** Cloudflare bir adresin ne kadar isteyebileceğini sınırlar. Büyük ölçümlerden sonra bir saate kadar ara gerekebilir; Noctra süreyi söyler.
+- **Sınırlar:** vekil sunucu kullanılmaz, aynı anda başka indirmeler sonucu bozar.
 
 ## Birden fazla bilgisayar
 

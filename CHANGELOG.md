@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.31.0 – 01.01.2027
+
+- `noctra speed`: Internet-Test mit Live-Kurven für Download und Upload. Eine Note zeigt, wie viel langsamer Antworten unter Last kommen, und ob es für Videoanrufe oder Spiele reicht
+- `noctra speed history` zeigt frühere Ergebnisse, `--json` gibt sie für Skripte aus. Gemessen wird nur, wenn du den Befehl startest
+
 ## 1.30.0 – 01.01.2027
 
 - `noctra ssh --tiles web1 web2`: mehrere Server nebeneinander in tmux. In der Auswahl markiert Tab mehrere

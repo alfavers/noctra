@@ -113,6 +113,7 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra new` / `noctra new next shop` | neues Projekt aus einer Vorlage |
 | `noctra ssh` / `noctra ssh web1` | Server wählen / mit Noctra verbinden |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | mehrere Server nebeneinander / ein Befehl für alle / zeigen, was dort läuft |
+| `noctra speed` | Geschwindigkeit des Internets messen |
 | `noctra container` | laufenden Container wählen und mit Noctra betreten |
 | `noctra sync` / `noctra sync add .gitconfig` | Einstellungen mit anderen Rechnern abgleichen / weitere Datei aufnehmen |
 | `noctra ai`, `ai` | KI-Agent, siehe unten |
@@ -221,6 +222,17 @@ Für Dev-Container trägst du Noctra in VS Code als Dotfiles ein. Jeder neue Dev
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## Internet-Test
+
+`noctra speed` misst in etwa 20 Sekunden Download, Upload und wie schnell eine Antwort kommt.
+
+- **Die Note** von A+ bis F zeigt, wie viel länger Antworten dauern, während die Leitung voll ist. Eine schlechte Note erklärt, warum Videoanrufe stocken, obwohl die Leitung schnell ist. Oft hilft SQM oder QoS im Router.
+- **Früher:** `noctra speed history` zeigt den Verlauf, `noctra speed history clear` löscht ihn. Für Skripte gibt es `--json`.
+- **Gegenstelle** ist der öffentliche Messdienst von Cloudflare. Er sieht deine IP-Adresse wie jede Webseite. Noctra misst nur, wenn du den Befehl startest, und die Ergebnisse bleiben auf deinem Rechner.
+- **Datenmenge:** Je schneller die Leitung, desto mehr. 500 Mbit/s brauchen je Richtung rund 250 MB, mehr als 4 GB je Richtung werden es nicht. Nimm ihn also nicht über ein knappes Handyvolumen.
+- **Nicht zu oft:** Cloudflare begrenzt, wie viel eine Adresse abrufen darf. Nach großen Messungen kann eine Pause von bis zu einer Stunde nötig sein, Noctra nennt sie dann.
+- **Grenzen:** Ein Proxy wird nicht benutzt, und andere Downloads zur selben Zeit verfälschen das Ergebnis.
 
 ## Mehrere Rechner
 

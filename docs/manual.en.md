@@ -113,6 +113,7 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra new` / `noctra new next shop` | new project from a template |
 | `noctra ssh` / `noctra ssh web1` | pick a server / connect with Noctra |
 | `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | several servers side by side / one command for all / show what runs there |
+| `noctra speed` | measure the speed of the internet |
 | `noctra container` | pick a running container and enter it with Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | keep settings the same on other computers / add another file |
 | `noctra ai`, `ai` | AI agent, see below |
@@ -221,6 +222,17 @@ For dev containers, enter Noctra as dotfiles in VS Code. Every new dev container
 ```json
 "dotfiles.repository": "alfavers/noctra"
 ```
+
+## Internet test
+
+`noctra speed` measures download, upload and how fast an answer arrives, in about 20 seconds.
+
+- **The grade** from A+ to F shows how much longer answers take while the line is full. A bad grade explains why video calls stutter although the line is fast. SQM or QoS in the router often helps.
+- **Earlier results:** `noctra speed history` shows how they changed, `noctra speed history clear` deletes them. For scripts there is `--json`.
+- **The other side** is the public test service of Cloudflare. It sees your IP address like any website does. Noctra measures only when you start the command, and the results stay on your computer.
+- **Amount of data:** the faster the line, the more. 500 Mbit/s need about 250 MB in each direction, and it never gets more than 4 GB in each direction. So do not use it on a small mobile plan.
+- **Not too often:** Cloudflare limits how much one address may ask for. After large tests a break of up to an hour can be needed, and Noctra then says how long.
+- **Limits:** a proxy is not used, and other downloads at the same time distort the result.
 
 ## Several computers
 
