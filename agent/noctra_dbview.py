@@ -145,6 +145,7 @@ class View:
             self.base.stop()
         self.number += 1
         self.busy = 0
+        self.wanted = self.order, self.down
 
     def open(self, source):
         self.source, self.base, self.past = source, None, db.Past(source)

@@ -31,6 +31,8 @@ O Noctra encontra projetos em `~/Projects` e pastas semelhantes.
 
 `noctra ssh` leva seu prompt e seus atalhos para servidores, `noctra container` para containers.
 
+Ctrl+A, depois `b` digita em todas as partes de uma janela ao mesmo tempo, e a moldura fica vermelha. `noctra ssh --tiles web1 web2` abre assim vários servidores lado a lado.
+
 ## git · Git
 
 - `gs` status, `gd` alterações, `ga` stage, `gc` commit

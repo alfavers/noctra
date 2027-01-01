@@ -112,6 +112,7 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra db` / `noctra db query SQL` | look into the databases of the project / ask in SQL |
 | `noctra new` / `noctra new next shop` | new project from a template |
 | `noctra ssh` / `noctra ssh web1` | pick a server / connect with Noctra |
+| `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | several servers side by side / one command for all / show what runs there |
 | `noctra container` | pick a running container and enter it with Noctra |
 | `noctra sync` / `noctra sync add .gitconfig` | keep settings the same on other computers / add another file |
 | `noctra ai`, `ai` | AI agent, see below |
@@ -207,6 +208,9 @@ for example `noctra ssh -p 2222 me@web1`. Without a name you choose from the ser
 - **Settings of the server** are loaded first. Its own for tmux and Vim stay, and so do starship, Oh My Zsh and Powerlevel10k. Noctra replaces any other prompt, unless you set `NOCTRA_PROMPT=0` there.
 - **`local.zsh` is never transferred**, because it can contain secrets.
 - **tmux on the server:** Ctrl+A there as well. If you are already in tmux at home, press Ctrl+A twice for the inner one.
+- **Several side by side:** `noctra ssh --tiles web1 web2 web3` opens them in one window of tmux. In the list, Tab marks several. Ctrl+A, then `b` types into all of them as long as the frame is red. That works in every split window. Panes that you open afterwards belong to it, also the AI sidebar.
+- **One command for all:** `noctra ssh --run "uptime" web1 web2` runs it at the same time and shows the answers in order. The exit code is 1 if it fails on a server. ssh asks for no passwords here, so you need a key.
+- **What runs there:** `noctra ssh --look web1`, or Ctrl+O in the list, shows load, memory and disk, your sessions of tmux and screen, and the running containers. Enter opens what you choose. You see containers if your user may use Docker or Podman there without root.
 - **Remove:** `noctra ssh --clean web1`
 - **If it does not work**, for example with a restricted shell, just use `ssh` there.
 

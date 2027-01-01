@@ -168,7 +168,7 @@ ssh_hosts() {
 }
 
 cmd_ssh() {
-  local host loader
+  local host key loader
   case ${1:-} in
     -h | --help)
       t ssh_usage
@@ -185,16 +185,29 @@ cmd_ssh() {
       ssh "$@" 'rm -rf ~/.cache/noctra-lean' && ok "$(t ssh_cleaned)"
       return
       ;;
+    --tiles | --run | --look)
+      ssh_several "$@"
+      return
+      ;;
     '')
-      host=$(ssh_hosts)
-      if [ -z "$host" ] || ! has fzf || [ ! -t 0 ]; then
+      if [ -z "$(ssh_hosts)" ] || ! has fzf || [ ! -t 0 ]; then
         t ssh_usage
         echo
         return 0
       fi
-      host=$(printf '%s\n' "$host" | awk '{ printf "%s\t\033[35m󰒋\033[0m  %s\n", $1, $1 }' |
-        pick "$(t menu_ssh)" "$(t remote_hint)" --ansi) || return 0
-      set -- "$host"
+      # The first line is the key, empty for Enter. Then one server per line.
+      host=$(ssh_pick --multi --expect=ctrl-o) || return 0
+      key=${host%%$'\n'*} host=${host#*$'\n'}
+      if [ "$key" = ctrl-o ]; then
+        ssh_several --look "${host%%$'\n'*}"
+        return
+      fi
+      # shellcheck disable=SC2086
+      set -- $host
+      if [ $# -gt 1 ]; then
+        ssh_several --tiles "$@"
+        return
+      fi
       ;;
   esac
   has ssh || {

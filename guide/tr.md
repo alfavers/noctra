@@ -31,6 +31,8 @@ Noctra projeleri `~/Projects` ve benzeri klasörlerde bulur.
 
 `noctra ssh` prompt ve kısayollarınızı sunuculara, `noctra container` konteynerlere taşır.
 
+Ctrl+A, sonra `b` bir pencerenin tüm bölümlerine birden yazar ve çerçeve kırmızı olur. `noctra ssh --tiles web1 web2` birkaç sunucuyu böyle yan yana açar.
+
 ## git · Git
 
 - `gs` durum, `gd` değişiklikler, `ga` stage, `gc` commit

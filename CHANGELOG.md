@@ -1,5 +1,12 @@
 # Änderungen
 
+## 1.30.0 – 01.01.2027
+
+- `noctra ssh --tiles web1 web2`: mehrere Server nebeneinander in tmux. In der Auswahl markiert Tab mehrere
+- Strg+A, dann `b` tippt in alle Teile eines Fensters zugleich, der Rahmen ist dann rot
+- `noctra ssh --run "uptime" web1 web2` führt einen Befehl auf mehreren Servern gleichzeitig aus
+- `noctra ssh --look web1` zeigt Last, Speicher, Platte, Sitzungen von tmux und screen und laufende Container eines Servers und öffnet sie
+
 ## 1.29.0 – 01.01.2027
 
 - `noctra db` folgt Verweisen: `f` springt von einem Fremdschlüssel zur passenden Zeile und zeigt umgekehrt alle Tabellen, die auf eine Zeile verweisen, samt Anzahl. Esc führt zurück

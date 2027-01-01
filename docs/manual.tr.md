@@ -112,6 +112,7 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra db` / `noctra db query SQL` | projenin veritabanlarına bak / SQL ile sor |
 | `noctra new` / `noctra new next shop` | şablondan yeni proje |
 | `noctra ssh` / `noctra ssh web1` | sunucu seç / Noctra ile bağlan |
+| `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | birkaç sunucu yan yana / hepsi için tek komut / orada ne çalıştığını göster |
 | `noctra container` | çalışan bir konteyner seç ve Noctra ile içine gir |
 | `noctra sync` / `noctra sync add .gitconfig` | ayarları diğer bilgisayarlarda aynı tut / başka bir dosya ekle |
 | `noctra ai`, `ai` | AI ajanı, aşağıya bakın |
@@ -207,6 +208,9 @@ Birden çok veritabanı varsa `--on AD` birini seçer.
 - **Sunucunun ayarları** önce yüklenir. tmux ve Vim için kendi ayarları kalır; starship, Oh My Zsh ve Powerlevel10k da öyle. Noctra, orada `NOCTRA_PROMPT=0` ayarlamadığınız sürece diğer tüm prompt’ların yerini alır.
 - **`local.zsh` asla aktarılmaz**, çünkü gizli bilgiler içerebilir.
 - **Sunucuda tmux:** Orada da Ctrl+A. Kendi bilgisayarınızda zaten tmux içindeyseniz içteki tmux için Ctrl+A’ya iki kez basın.
+- **Birkaçı yan yana:** `noctra ssh --tiles web1 web2 web3` onları tek bir tmux penceresinde açar. Listede Tab birkaçını işaretler. Ctrl+A, sonra `b` çerçeve kırmızı olduğu sürece hepsine birden yazar. Bölünmüş her pencerede çalışır. Sonradan açtığınız bölmeler de buna dahildir, yapay zekâ kenar çubuğu da.
+- **Hepsi için tek komut:** `noctra ssh --run "uptime" web1 web2` komutu aynı anda çalıştırır ve yanıtları sırayla gösterir. Bir sunucuda başarısız olursa kod 1 olur. ssh burada parola sormaz, bu yüzden bir anahtar gerekir.
+- **Orada ne çalışıyor:** `noctra ssh --look web1` veya listede Ctrl+O yükü, belleği ve diski, tmux ve screen oturumlarınızı ve çalışan kapsayıcıları gösterir. Enter seçtiğinizi açar. Kapsayıcıları, kullanıcınız orada Docker veya Podman’ı root olmadan kullanabiliyorsa görürsünüz.
 - **Kaldırma:** `noctra ssh --clean web1`
 - **Çalışmazsa**, örneğin kısıtlı bir shell’de, orada doğrudan `ssh` kullanın.
 

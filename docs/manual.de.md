@@ -112,6 +112,7 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra db` / `noctra db query SQL` | Datenbanken des Projekts ansehen / in SQL fragen |
 | `noctra new` / `noctra new next shop` | neues Projekt aus einer Vorlage |
 | `noctra ssh` / `noctra ssh web1` | Server wählen / mit Noctra verbinden |
+| `noctra ssh --tiles web1 web2` / `--run "uptime" web1 web2` / `--look web1` | mehrere Server nebeneinander / ein Befehl für alle / zeigen, was dort läuft |
 | `noctra container` | laufenden Container wählen und mit Noctra betreten |
 | `noctra sync` / `noctra sync add .gitconfig` | Einstellungen mit anderen Rechnern abgleichen / weitere Datei aufnehmen |
 | `noctra ai`, `ai` | KI-Agent, siehe unten |
@@ -207,6 +208,9 @@ zum Beispiel `noctra ssh -p 2222 ich@web1`. Ohne Namen wählst du aus den Server
 - **Eigene Einstellungen des Servers** werden zuerst geladen. Eigene für tmux und Vim bleiben, ebenso starship, Oh My Zsh und Powerlevel10k. Jedes andere Prompt ersetzt Noctra, außer du setzt dort `NOCTRA_PROMPT=0`.
 - **`local.zsh` wird nie übertragen**, denn darin können Geheimnisse stehen.
 - **tmux auf dem Server:** auch dort Strg+A. Bist du schon zu Hause in tmux, drücke Strg+A zweimal für das innere.
+- **Mehrere nebeneinander:** `noctra ssh --tiles web1 web2 web3` öffnet sie in einem Fenster von tmux. In der Auswahl markierst du mehrere mit Tab. Strg+A, dann `b` tippt in alle zugleich, solange der Rahmen rot ist. Das geht in jedem geteilten Fenster. Felder, die du danach öffnest, gehören dazu, auch die KI-Seitenleiste.
+- **Ein Befehl für alle:** `noctra ssh --run "uptime" web1 web2` führt ihn gleichzeitig aus und zeigt die Antworten geordnet. Der Code ist 1, wenn es auf einem Server nicht klappt. ssh fragt dabei nicht nach Passwörtern, du brauchst also einen Schlüssel.
+- **Was läuft dort:** `noctra ssh --look web1`, in der Auswahl Strg+O, zeigt Last, Speicher und Platte, dazu deine Sitzungen von tmux und screen und die laufenden Container. Enter öffnet, was du wählst. Container siehst du, wenn dein Benutzer dort Docker oder Podman ohne Root benutzen darf.
 - **Entfernen:** `noctra ssh --clean web1`
 - **Klappt es nicht**, etwa mit einer eingeschränkten Shell, nimm dort einfach `ssh`.
 

@@ -148,6 +148,7 @@ lg::Lazygit
 Ctrl+A::tmux ön eki
 Ctrl+A, sonra | veya -::tmux: böl
 Ctrl+A, sonra h j k l::tmux: bölme değiştir
+Ctrl+A, sonra b::tmux: tüm bölmelere birden yaz
 Ctrl+A, sonra p::tmux: proje aç
 Ctrl+A, sonra a::tmux: AI yan paneli
 Ctrl+A, sonra i::tmux: pano'
@@ -321,8 +322,25 @@ MSG_remote_missing='%s kurulu değil.'
 MSG_container_none='Çalışan konteyner yok.'
 MSG_container_unknown='Bu adda çalışan bir konteyner yok: %s'
 MSG_ssh_cleaned='Noctra sunucudan kaldırıldı.'
+MSG_ssh_hint='Enter bağlanır · Tab birkaçını işaretler · Ctrl+O orada ne çalıştığını gösterir'
+MSG_ssh_bad_name='Bu bir sunucu adı değil: %s'
+MSG_ssh_closed='Enter bu bölmeyi kapatır. '
+MSG_ssh_no_room='Pencerede şunlar için yer kalmadı: %s'
+MSG_ssh_tiles_hint='Ctrl+A, sonra b hepsine birden yazar'
+MSG_ssh_code='kod %s'
+MSG_ssh_load='yük'
+MSG_ssh_memory='bellek'
+MSG_ssh_disk='disk'
+MSG_ssh_up='açık'
+MSG_ssh_shell='Yeni kabuk'
+MSG_ssh_windows='pencere'
+MSG_ssh_looking='Sunucuya soruluyor …'
+MSG_ssh_no_answer='Sunucu yanıt vermedi ya da üzerinde kabuk yok.'
 MSG_lean_done='Tamamlandı. Bu konteynerdeki yeni shell’ler Noctra ile başlar.'
 MSG_ssh_usage='Kullanım: noctra ssh [ssh seçenekleri] <sunucu>
+  noctra ssh --tiles <sunucu> …            birkaçını tmux içinde yan yana aç
+  noctra ssh --run "komut" <sunucu> …      aynı komutu hepsinde çalıştır
+  noctra ssh --look <sunucu>               yük, oturum ve kapsayıcıları göster ve aç
   noctra ssh --clean <sunucu>   Noctra’yı oradan kaldır
 
 Sunucu belirtmezseniz Noctra ~/.ssh/config içindekileri sunar.'

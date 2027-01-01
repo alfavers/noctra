@@ -184,3 +184,92 @@ EOF
   [ "$(cat "$HOME/.bashrc")" = mine ]
   [ ! -e "$HOME/.cache/noctra-lean" ] && [ ! -e "$HOME/.zshrc" ]
 }
+
+# "ssh" that answers like a server, for commands that do not open a shell.
+plain_ssh() {
+  mkdir -p "$HOME/fake"
+  cat >"$HOME/fake/ssh" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >>"$HOME/ssh.log"
+case " $* " in
+  *" -O exit "*) exit 0 ;;
+  *" down "*) echo refused >&2; exit 255 ;;
+  *" slow "*) sleep 0.5 ;;
+  *" sh ") cat >"$HOME/ssh.script"; cat "$HOME/answer"; exit ;;
+esac
+sh -c "${*: -1}"
+EOF
+  chmod +x "$HOME/fake/ssh"
+  export PATH=$HOME/fake:$PATH
+}
+
+@test "ssh --run: all servers, in the given order, and a failure shows" {
+  plain_ssh
+  run noctra ssh --run 'echo one; exit 0' slow web2 down
+  [ "$status" -eq 1 ]
+  [ "$(grep -n '●' <<<"$output" | cut -d: -f1 | tr '\n' ' ')" = "1 3 5 " ]
+  [[ ${lines[0]} == *slow* && ${lines[1]} == '  one' && ${lines[4]} == *down*255* && ${lines[5]} == *refused* ]]
+  grep -q 'BatchMode=yes' "$HOME/ssh.log"
+  run noctra ssh --run true web1 web2
+  [ "$status" -eq 0 ]
+  rm "$HOME/ssh.log"
+  for name in -oProxyCommand=x '' 'a b'; do
+    run noctra ssh --run true "$name"
+    [ "$status" -eq 2 ]
+    run noctra ssh --tiles web1 "$name"
+    [ "$status" -eq 2 ]
+  done
+  run noctra ssh --run
+  [ "$status" -eq 2 ]
+  [ ! -e "$HOME/ssh.log" ]
+}
+
+@test "ssh --look: only harmless names of the server are offered" {
+  plain_ssh
+  cat >"$HOME/answer" <<'EOF'
+load 0.50 8
+memory 2048 8192
+disk 42
+up 90061
+tmux 2 main two
+tmux 1 x'; touch pwned; '
+tmux 1 -d
+tmux x y
+screen - 12.build
+podman docker.io/postgres:17 db
+docker img $(touch)
+load 1;2 3
+end
+EOF
+  printf 'podman img \033[31mred\n' >>"$HOME/answer"
+  run noctra ssh --look web1
+  [ "$status" -eq 1 ]
+  sed -i.old '$d' "$HOME/answer"
+  run noctra ssh --look web1
+  [ "$status" -eq 0 ]
+  [[ ${lines[0]} == *'0.50 / 8'*'2.0 / 8.0 GB'*'42 %'*'1 d 1 h'* ]]
+  [ "$(printf '%s\n' "${lines[@]:1}")" = $'tmux main two\nscreen 12.build\npodman db' ]
+  # Nothing is left of the shared connection.
+  path=$(grep -o 'ControlPath=[^ ]*' "$HOME/ssh.log" | head -n 1)
+  [ ! -e "$(dirname "${path#*=}")" ]
+  # What is asked there runs with any sh, and ends with the word that proves it.
+  [ "$(sh "$HOME/ssh.script" 2>/dev/null | tail -n 1)" = end ]
+}
+
+@test "ssh --tiles: one pane for each server, and typing into all is off at first" {
+  command -v tmux >/dev/null || skip "tmux is missing"
+  plain_ssh
+  export TMUX_TMPDIR=$(mktemp -d /tmp/nt.XXXXXX)
+  tmux -f "$ROOT/config/tmux/tmux.conf" new-session -d -x 120 -y 40 cat
+  TMUX=$(tmux display-message -p '#{socket_path},1,0') noctra ssh --tiles down down || true
+  sleep 0.5
+  panes=$(tmux list-panes -s -F '#{@noctra_server} #{pane_synchronized}' | sort | tr '\n' ',')
+  tmux kill-server
+  rm -rf "$TMUX_TMPDIR"
+  [[ $panes == *'down 0,down 0,'* ]]
+}
+
+@test "the ssh configuration of the user stays valid" {
+  # The first value wins in ssh, so an IgnoreUnknown of ours would switch off theirs.
+  ! grep -q 'o IgnoreUnknown' "$ROOT/lib/servers.sh"
+}

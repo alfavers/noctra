@@ -148,6 +148,7 @@ lg::Lazygit
 Ctrl+A::Prefixo do tmux
 Ctrl+A, depois | ou -::tmux: dividir
 Ctrl+A, depois h j k l::tmux: trocar de painel
+Ctrl+A, depois b::tmux: digitar em todos os painéis ao mesmo tempo
 Ctrl+A, depois p::tmux: abrir projeto
 Ctrl+A, depois a::tmux: painel de IA
 Ctrl+A, depois i::tmux: painel'
@@ -321,8 +322,25 @@ MSG_remote_missing='%s não está instalado.'
 MSG_container_none='Nenhum container em execução.'
 MSG_container_unknown='Nenhum container em execução tem este nome: %s'
 MSG_ssh_cleaned='O Noctra foi removido do servidor.'
+MSG_ssh_hint='Enter conecta · Tab marca vários · Ctrl+O mostra o que roda lá'
+MSG_ssh_bad_name='Não é o nome de um servidor: %s'
+MSG_ssh_closed='Enter fecha este painel. '
+MSG_ssh_no_room='Não há mais espaço na janela para: %s'
+MSG_ssh_tiles_hint='Ctrl+A, depois b digita em todos ao mesmo tempo'
+MSG_ssh_code='código %s'
+MSG_ssh_load='carga'
+MSG_ssh_memory='memória'
+MSG_ssh_disk='disco'
+MSG_ssh_up='ativo há'
+MSG_ssh_shell='Novo shell'
+MSG_ssh_windows='janelas'
+MSG_ssh_looking='Perguntando ao servidor …'
+MSG_ssh_no_answer='O servidor não respondeu, ou não há shell nele.'
 MSG_lean_done='Pronto. Novos shells neste container iniciam com o Noctra.'
 MSG_ssh_usage='Uso: noctra ssh [opções do ssh] <servidor>
+  noctra ssh --tiles <servidor> …          vários lado a lado no tmux
+  noctra ssh --run "comando" <servidor> …  o mesmo comando em todos
+  noctra ssh --look <servidor>             mostrar carga, sessões e contêineres, e abrir
   noctra ssh --clean <servidor>   remover o Noctra de lá
 
 Sem um servidor, o Noctra oferece os de ~/.ssh/config.'
