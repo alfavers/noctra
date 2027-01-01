@@ -9,6 +9,19 @@ MSG_help_theme='Show or change the theme'
 MSG_help_lang='Show or change the language'
 MSG_help_stack='Show or add programming languages'
 MSG_help_project='Pick a project and open its workspace'
+MSG_help_workspace='Bring the workspaces back after a restart'
+MSG_help_float='Floating terminal that stays'
+MSG_help_note='Notes for the project'
+MSG_rooms_on='Workspaces are remembered: sessions, windows, folders and programs, never input or output.'
+MSG_rooms_off='Workspaces are not remembered.'
+MSG_rooms_none='Nothing to restore.'
+MSG_rooms_there='already running'
+MSG_rooms_offer='Restore workspaces'
+MSG_rooms_hint='Restore: noctra workspace restore [number]'
+MSG_rooms_forgotten='Remembered workspaces deleted.'
+MSG_rooms_usage='Usage: noctra workspace [restore [number]|on|off|forget]'
+MSG_note_none='No notes for this project yet.'
+MSG_note_added='Noted.'
 MSG_help_commit='Suggest a commit message with AI'
 MSG_help_bench='Measure the shell start-up time'
 MSG_help_keys='Show shortcuts'
@@ -149,6 +162,8 @@ Ctrl+A::tmux prefix
 Ctrl+A, then | or -::tmux: split
 Ctrl+A, then h j k l::tmux: change pane
 Ctrl+A, then b::tmux: type into all panes at once
+Ctrl+A, then t::tmux: floating terminal, stays
+Ctrl+A, then N::tmux: notes for the project
 Ctrl+A, then p::tmux: open project
 Ctrl+A, then a::tmux: AI side panel
 Ctrl+A, then i::tmux: Dashboard'

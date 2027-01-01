@@ -172,8 +172,9 @@ load helper
   tmux -L bar show-options -gv status-right >"$HOME/line"
   tmux -L bar show-environment -g NOCTRA_GADGETS >"$HOME/path"
   tmux -L bar kill-server
-  grep -qF '"$NOCTRA_GADGETS"' "$HOME/line"
-  [ "$(cat "$HOME/path")" = "NOCTRA_GADGETS=$odd/gadgets/noctra_gadgets.py" ]
+  # Version 3.4 shows a backslash in front of each dollar sign, the value has none.
+  tr -d '\\' <"$HOME/line" | grep -qF '"$NOCTRA_GADGETS"'
+  [ "$(tr -d '\\' <"$HOME/path")" = "NOCTRA_GADGETS=$odd/gadgets/noctra_gadgets.py" ]
   # What the shell of the bar gets from tmux.
   NOCTRA_GADGETS=$odd/gadgets/noctra_gadgets.py sh -c 'python3 "$NOCTRA_GADGETS" bar 200' | grep -q '%'
 }

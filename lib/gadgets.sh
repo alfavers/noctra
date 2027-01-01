@@ -20,9 +20,13 @@ gadgets_in_bar() { [ "$(conf_get gadgets)" != off ] && [ "$(conf_get gadgets_bar
 
 # The bar asks every few seconds. The program answers within a few hundredths of a second and does slow things in the background.
 gadgets_render() { # folder
-  local program
   _saver_render "$1"
-  gadgets_in_bar || return 0
+  if gadgets_in_bar; then _bar_render "$1"; fi
+  rooms_render "$1"
+}
+
+_bar_render() { # folder
+  local program
   # tmux would read a bracket or a percent sign of the folder as its own, so the path takes the way through a variable.
   # The shell of the bar replaces it. tmux must not: while it reads this file, it does not know the variable yet.
   program=$(printf '%s' "$NOCTRA_HOME/gadgets/noctra_gadgets.py" | sed 's/[\\"$]/\\&/g')
@@ -145,7 +149,7 @@ cmd_gadgets() {
 # ── Scenes and the screensaver ───────────────────────────────────────
 # tmux starts it when nobody typed for a while, and so does a shell outside of tmux that waits for a command.
 _saver_render() { # folder
-  local minutes program mine free
+  local minutes program mine free usual=''
   minutes=$(conf_get saver)
   case $minutes in
     '') return 0 ;;
@@ -157,7 +161,6 @@ _saver_render() { # folder
   # A lock of the user stays as it is, and the server of the AI panel never gets a screensaver.
   # shellcheck disable=SC2016
   mine='#{m:*/bin/noctra* scene --saver,#{lock-command}}'
-  free='#{&&:#{==:#{lock-after-time},0},#{==:#{lock-command},lock -np}}'
   if [ "$minutes" -eq 0 ]; then
     cat >>"$1/tmux.conf" <<EOF
 %if "$mine"
@@ -167,6 +170,10 @@ set -gu lock-command
 EOF
     return
   fi
+  # The preset differs between systems. An empty server of its own knows it, and ends at once.
+  ! has tmux || usual=$(tmux -L "noctra-preset" -f /dev/null start-server \; show-options -gv lock-command 2>/dev/null) || usual=''
+  case $usual in '' | *[!A-Za-z0-9\ ./_-]*) usual='lock -np' ;; esac
+  free="#{&&:#{==:#{lock-after-time},0},#{==:#{lock-command},$usual}}"
   # Once for the shell that runs it, once for the quotes of tmux.
   program=$(printf '%s' "$NOCTRA_HOME/bin/noctra" | sed "s/'/'\\\\''/g; s/^/'/; s/\$/'/" | sed 's/[\\"$]/\\&/g')
   cat >>"$1/tmux.conf" <<EOF

@@ -53,11 +53,27 @@ Her kısayol **Ctrl+A** ile başlar.
 | `c` / `1`–`9` | yeni pencere / pencere seç |
 | <code>&#124;</code> / `-` | yan yana / alt alta böl |
 | `h` `j` `k` `l` | bölmeler arasında geçiş yap, büyük harfle: boyutlandır |
-| `p` / `g` / `t` | üst katmanda proje / Lazygit / shell |
+| `p` / `g` | üst katmanda proje / Lazygit |
+| `t` | yüzen terminal, açılır ve gizlenir, kalıcıdır (`noctra float`) |
+| `N` | projenin notları |
+| `b` | tüm bölmelere birden yaz |
 | `a` | AI yan panelini aç/kapat |
 | `i` | kedi ve havalı pano |
 | `[`, sonra `v` ve `y` | kaydır, seç, kopyala |
 | `r` | yapılandırmayı yeniden yükle |
+
+## Çalışma alanları, yüzen terminal ve notlar
+
+**Bilgisayar yeniden başladıktan sonra** tmux boştur. Noctra her dakika nerede olduğunuzu not eder:
+
+- **Geri getirme:** `noctra project` ilk yarım saat boyunca bunu ilk girdi olarak sunar. `noctra workspace restore` her zaman çalışır, `noctra workspace` son durumları gösterir, `noctra workspace restore 2` daha eskisini alır.
+- **Geri gelenler:** oturumlar, pencereler, yerleşim ve klasörler. Neovim, Vim, Helix, Lazygit, Lazydocker, Yazi, btop, htop ve k9s yeniden başlar, diğer her şey bir kabuk alır.
+- **Kaydedilmeyenler:** yazdıklarınız, çıktılar ve programların argümanları. Dosyalar bu bilgisayarda kalır.
+- **Kapatma:** `noctra workspace off`. `noctra workspace forget` hatırlananları siler.
+
+**Yüzen terminal:** Ctrl+A, sonra `t` onu pencerenizin üzerinde açar, aynı tuşlar gizler. İçinde çalışan sürer. Her oturumun kendi terminali vardır. `exit` bitirir.
+
+**Notlar:** Ctrl+A, sonra `N` projenin notlarını düzenleyicinizde açar. `noctra note sertifikayı yenile` bir satır ekler, `noctra note show` hepsini gösterir. Projelerin dışında ortak bir dosya vardır. Notlar `~/.local/share/noctra/notes` içindedir, depoda değil.
 
 ## Neovim
 
@@ -107,6 +123,8 @@ F10 ve F11 de çalışır: sonraki satır ve fonksiyonun içine. GNOME Terminal 
 | `noctra help` / `noctra help konu` | tüm komutları listele / bir konunun rehberi, örneğin `ai` veya `git` |
 | `noctra guide` | konu listesiyle rehber |
 | `noctra project`, `p` | bir proje seç ve tmux içinde aç |
+| `noctra workspace` / `noctra workspace restore` | hatırlanan çalışma alanlarını göster / geri getir |
+| `noctra note` / `noctra note …` | projenin notlarını aç / bir satır ekle |
 | `noctra run`, `nr` | projenin görevlerini göster ve çalıştır: `nr test`, `nr build`, `nr start` |
 | `noctra env` / `noctra env set AD` | projenin değişkenleri / anahtarlığa gizli bilgi koy |
 | `noctra db` / `noctra db query SQL` | projenin veritabanlarına bak / SQL ile sor |

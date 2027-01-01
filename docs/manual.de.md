@@ -53,11 +53,27 @@ Jedes Kürzel beginnt mit **Strg+A**.
 | `c` / `1`–`9` | neues Fenster / Fenster wählen |
 | <code>&#124;</code> / `-` | nebeneinander / untereinander teilen |
 | `h` `j` `k` `l` | Bereich wechseln, groß geschrieben: Größe ändern |
-| `p` / `g` / `t` | Projekt / Lazygit / Shell als Overlay |
+| `p` / `g` | Projekt / Lazygit als Overlay |
+| `t` | schwebendes Terminal auf und zu, es bleibt erhalten (`noctra float`) |
+| `N` | Notizen zum Projekt |
+| `b` | in alle Bereiche zugleich tippen |
 | `a` | KI-Seitenleiste auf und zu |
 | `i` | Dashboard mit Katze und Wetter |
 | `[`, dann `v` und `y` | blättern, markieren, kopieren |
 | `r` | Konfiguration neu laden |
+
+## Arbeitsbereiche, schwebendes Terminal und Notizen
+
+**Nach einem Neustart des Rechners** ist tmux leer. Noctra merkt sich jede Minute, wo du warst:
+
+- **Wiederherstellen:** `noctra project` bietet es in der ersten halben Stunde als ersten Eintrag an. Jederzeit geht `noctra workspace restore`, `noctra workspace` zeigt die letzten Stände und `noctra workspace restore 2` nimmt einen älteren.
+- **Was zurückkommt:** Sitzungen, Fenster, Aufteilung und Ordner. Neovim, Vim, Helix, Lazygit, Lazydocker, Yazi, btop, htop und k9s starten wieder, alles andere bekommt eine Shell.
+- **Was nicht gespeichert wird:** Eingaben, Ausgaben und die Argumente von Programmen. Die Dateien liegen nur auf diesem Rechner.
+- **Abschalten:** `noctra workspace off`, Gemerktes löscht `noctra workspace forget`.
+
+**Schwebendes Terminal:** Strg+A, dann `t` öffnet es über deinem Fenster, dieselben Tasten blenden es aus. Was darin läuft, läuft weiter. Jede Sitzung hat ihr eigenes. `exit` beendet es.
+
+**Notizen:** Strg+A, dann `N` öffnet die Notizen zum Projekt in deinem Editor. `noctra note Zertifikat erneuern` hängt eine Zeile an, `noctra note show` zeigt alles. Außerhalb von Projekten gibt es eine gemeinsame Datei. Sie liegen in `~/.local/share/noctra/notes`, nicht im Repository.
 
 ## Neovim
 
@@ -107,6 +123,8 @@ F10 und F11 gehen auch: nächste Zeile und in die Funktion. In GNOME Terminal un
 | `noctra help` / `noctra help Thema` | alle Befehle zeigen / Anleitung zu einem Thema, zum Beispiel `ai` oder `git` |
 | `noctra guide` | Anleitung mit Themenauswahl |
 | `noctra project`, `p` | Projekt wählen und in tmux öffnen |
+| `noctra workspace` / `noctra workspace restore` | gemerkte Arbeitsbereiche zeigen / wiederherstellen |
+| `noctra note` / `noctra note …` | Notizen zum Projekt öffnen / eine Zeile anhängen |
 | `noctra run`, `nr` | Aufgaben des Projekts zeigen und ausführen: `nr test`, `nr build`, `nr start` |
 | `noctra env` / `noctra env set NAME` | Variablen des Projekts / ein Geheimnis in den Schlüsselbund legen |
 | `noctra db` / `noctra db query SQL` | Datenbanken des Projekts ansehen / in SQL fragen |

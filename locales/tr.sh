@@ -9,6 +9,19 @@ MSG_help_theme='Temayı göster veya değiştir'
 MSG_help_lang='Dili göster veya değiştir'
 MSG_help_stack='Programlama dillerini göster veya ekle'
 MSG_help_project='Bir proje seç ve çalışma alanını aç'
+MSG_help_workspace='Yeniden başlatmadan sonra çalışma alanlarını geri getir'
+MSG_help_float='Kalıcı yüzen terminal'
+MSG_help_note='Projenin notları'
+MSG_rooms_on='Çalışma alanları hatırlanır: oturumlar, pencereler, klasörler ve programlar; yazılanlar ve çıktılar asla.'
+MSG_rooms_off='Çalışma alanları hatırlanmaz.'
+MSG_rooms_none='Geri getirilecek bir şey yok.'
+MSG_rooms_there='zaten çalışıyor'
+MSG_rooms_offer='Çalışma alanlarını geri getir'
+MSG_rooms_hint='Geri getir: noctra workspace restore [numara]'
+MSG_rooms_forgotten='Hatırlanan çalışma alanları silindi.'
+MSG_rooms_usage='Kullanım: noctra workspace [restore [numara]|on|off|forget]'
+MSG_note_none='Bu proje için henüz not yok.'
+MSG_note_added='Not edildi.'
 MSG_help_commit='AI ile commit mesajı öner'
 MSG_help_bench='Shell’in açılış süresini ölç'
 MSG_help_keys='Kısayolları göster'
@@ -149,6 +162,8 @@ Ctrl+A::tmux ön eki
 Ctrl+A, sonra | veya -::tmux: böl
 Ctrl+A, sonra h j k l::tmux: bölme değiştir
 Ctrl+A, sonra b::tmux: tüm bölmelere birden yaz
+Ctrl+A, sonra t::tmux: yüzen terminal, kalıcı
+Ctrl+A, sonra N::tmux: projenin notları
 Ctrl+A, sonra p::tmux: proje aç
 Ctrl+A, sonra a::tmux: AI yan paneli
 Ctrl+A, sonra i::tmux: pano'

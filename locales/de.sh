@@ -9,6 +9,19 @@ MSG_help_theme='Theme anzeigen oder wechseln'
 MSG_help_lang='Sprache anzeigen oder wechseln'
 MSG_help_stack='Programmiersprachen anzeigen oder hinzufügen'
 MSG_help_project='Projekt wählen und Arbeitsbereich öffnen'
+MSG_help_workspace='Arbeitsbereiche nach einem Neustart wiederherstellen'
+MSG_help_float='Schwebendes Terminal, das erhalten bleibt'
+MSG_help_note='Notizen zum Projekt'
+MSG_rooms_on='Arbeitsbereiche werden gemerkt: Sitzungen, Fenster, Ordner und Programme, nie Eingaben oder Ausgaben.'
+MSG_rooms_off='Arbeitsbereiche werden nicht gemerkt.'
+MSG_rooms_none='Nichts zum Wiederherstellen.'
+MSG_rooms_there='läuft schon'
+MSG_rooms_offer='Arbeitsbereiche wiederherstellen'
+MSG_rooms_hint='Wiederherstellen: noctra workspace restore [Nummer]'
+MSG_rooms_forgotten='Gemerkte Arbeitsbereiche gelöscht.'
+MSG_rooms_usage='Aufruf: noctra workspace [restore [Nummer]|on|off|forget]'
+MSG_note_none='Noch keine Notizen zu diesem Projekt.'
+MSG_note_added='Notiert.'
 MSG_help_commit='Commit-Nachricht per KI vorschlagen lassen'
 MSG_help_bench='Startzeit der Shell messen'
 MSG_help_keys='Tastenkürzel anzeigen'
@@ -149,6 +162,8 @@ Strg+A::tmux-Präfix
 Strg+A, dann | oder -::tmux: teilen
 Strg+A, dann h j k l::tmux: Bereich wechseln
 Strg+A, dann b::tmux: in alle Bereiche zugleich tippen
+Strg+A, dann t::tmux: schwebendes Terminal, bleibt erhalten
+Strg+A, dann N::tmux: Notizen zum Projekt
 Strg+A, dann p::tmux: Projekt öffnen
 Strg+A, dann a::tmux: KI-Seitenleiste
 Strg+A, dann i::tmux: Dashboard'

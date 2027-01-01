@@ -9,6 +9,19 @@ MSG_help_theme='Mostra o cambia il tema'
 MSG_help_lang='Mostra o cambia la lingua'
 MSG_help_stack='Mostra o aggiungi linguaggi di programmazione'
 MSG_help_project='Scegli un progetto e apri il suo spazio di lavoro'
+MSG_help_workspace='Ripristinare gli spazi di lavoro dopo un riavvio'
+MSG_help_float='Terminale fluttuante che resta'
+MSG_help_note='Note del progetto'
+MSG_rooms_on='Gli spazi di lavoro vengono ricordati: sessioni, finestre, cartelle e programmi, mai ciò che scrivi o vedi.'
+MSG_rooms_off='Gli spazi di lavoro non vengono ricordati.'
+MSG_rooms_none='Niente da ripristinare.'
+MSG_rooms_there='già in esecuzione'
+MSG_rooms_offer='Ripristina gli spazi di lavoro'
+MSG_rooms_hint='Ripristinare: noctra workspace restore [numero]'
+MSG_rooms_forgotten='Spazi ricordati eliminati.'
+MSG_rooms_usage='Uso: noctra workspace [restore [numero]|on|off|forget]'
+MSG_note_none='Ancora nessuna nota per questo progetto.'
+MSG_note_added='Annotato.'
 MSG_help_commit='Proponi un messaggio di commit con l’AI'
 MSG_help_bench='Misura il tempo di avvio della shell'
 MSG_help_keys='Mostra le scorciatoie'
@@ -149,6 +162,8 @@ Ctrl+A::Prefisso tmux
 Ctrl+A, poi | o -::tmux: dividi
 Ctrl+A, poi h j k l::tmux: cambia riquadro
 Ctrl+A, poi b::tmux: scrivere in tutti i riquadri insieme
+Ctrl+A, poi t::tmux: terminale fluttuante, resta
+Ctrl+A, poi N::tmux: note del progetto
 Ctrl+A, poi p::tmux: apri progetto
 Ctrl+A, poi a::tmux: pannello AI
 Ctrl+A, poi i::tmux: pannello'

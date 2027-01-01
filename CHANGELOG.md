@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.33.0 – 01.01.2027
+
+- `noctra workspace restore` bringt nach einem Neustart des Rechners alle Sitzungen, Fenster, Aufteilungen und Ordner von tmux zurück, auch als erster Eintrag in `noctra project`. Gemerkt werden nur Orte und Programmnamen, nie Eingaben oder Ausgaben
+- Strg+A, dann `t` öffnet ein schwebendes Terminal, das beim Ausblenden weiterläuft
+- `noctra note` und Strg+A, dann `N`: Notizen zu jedem Projekt
+
 ## 1.32.0 – 01.01.2027
 
 - `noctra scene`: sechs lebendige Szenen, die auf die Maus reagieren: Koi-Teich, Sternenflug, Lagerfeuer, Feuerwerk, Nordlicht und Code-Regen, in den Farben deines Themes

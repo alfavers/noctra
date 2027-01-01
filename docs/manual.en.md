@@ -53,11 +53,27 @@ Every shortcut starts with **Ctrl+A**.
 | `c` / `1`–`9` | new window / select a window |
 | <code>&#124;</code> / `-` | split side by side / one above the other |
 | `h` `j` `k` `l` | move between panes, in upper case: resize |
-| `p` / `g` / `t` | project / Lazygit / shell as an overlay |
+| `p` / `g` | project / Lazygit as an overlay |
+| `t` | floating terminal on and off, it stays (`noctra float`) |
+| `N` | notes for the project |
+| `b` | type into all panes at once |
 | `a` | AI side panel on and off |
 | `i` | dashboard with cat and weather |
 | `[`, then `v` and `y` | scroll, select, copy |
 | `r` | reload the configuration |
+
+## Workspaces, floating terminal and notes
+
+**After a restart of the computer** tmux is empty. Noctra notes every minute where you were:
+
+- **Restoring:** `noctra project` offers it as the first entry for the first half an hour. `noctra workspace restore` works at any time, `noctra workspace` shows the last states, and `noctra workspace restore 2` takes an older one.
+- **What comes back:** sessions, windows, layout and folders. Neovim, Vim, Helix, Lazygit, Lazydocker, Yazi, btop, htop and k9s start again, everything else gets a shell.
+- **What is not saved:** input, output and the arguments of programs. The files stay on this computer.
+- **Switching it off:** `noctra workspace off`. `noctra workspace forget` deletes what was remembered.
+
+**Floating terminal:** Ctrl+A, then `t` opens it above your window, and the same keys hide it. What runs in it goes on. Each session has its own. `exit` ends it.
+
+**Notes:** Ctrl+A, then `N` opens the notes for the project in your editor. `noctra note renew the certificate` adds a line, `noctra note show` shows everything. Outside of projects there is one common file. They are in `~/.local/share/noctra/notes`, not in the repository.
 
 ## Neovim
 
@@ -107,6 +123,8 @@ F10 and F11 work as well: next line and into the function. In GNOME Terminal and
 | `noctra help` / `noctra help topic` | list all commands / guide on one topic, for example `ai` or `git` |
 | `noctra guide` | guide with a list of topics |
 | `noctra project`, `p` | pick a project and open it in tmux |
+| `noctra workspace` / `noctra workspace restore` | show / restore remembered workspaces |
+| `noctra note` / `noctra note …` | open the notes for the project / add a line |
 | `noctra run`, `nr` | show and run the tasks of the project: `nr test`, `nr build`, `nr start` |
 | `noctra env` / `noctra env set NAME` | variables of the project / put a secret into the keyring |
 | `noctra db` / `noctra db query SQL` | look into the databases of the project / ask in SQL |

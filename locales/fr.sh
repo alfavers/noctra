@@ -9,6 +9,19 @@ MSG_help_theme='Afficher ou changer le thème'
 MSG_help_lang='Afficher ou changer la langue'
 MSG_help_stack='Afficher ou ajouter des langages de programmation'
 MSG_help_project='Choisir un projet et ouvrir son espace de travail'
+MSG_help_workspace='Retrouver les espaces de travail après un redémarrage'
+MSG_help_float='Terminal flottant qui reste'
+MSG_help_note='Notes du projet'
+MSG_rooms_on='Les espaces de travail sont mémorisés : sessions, fenêtres, dossiers et programmes, jamais les saisies ni les sorties.'
+MSG_rooms_off='Les espaces de travail ne sont pas mémorisés.'
+MSG_rooms_none='Rien à restaurer.'
+MSG_rooms_there='déjà en cours'
+MSG_rooms_offer='Restaurer les espaces de travail'
+MSG_rooms_hint='Restaurer : noctra workspace restore [numéro]'
+MSG_rooms_forgotten='Espaces mémorisés supprimés.'
+MSG_rooms_usage='Utilisation : noctra workspace [restore [numéro]|on|off|forget]'
+MSG_note_none='Pas encore de notes pour ce projet.'
+MSG_note_added='Noté.'
 MSG_help_commit='Proposer un message de commit par IA'
 MSG_help_bench='Mesurer le temps de démarrage du shell'
 MSG_help_keys='Afficher les raccourcis'
@@ -149,6 +162,8 @@ Ctrl+A::Préfixe tmux
 Ctrl+A, puis | ou -::tmux : diviser
 Ctrl+A, puis h j k l::tmux : changer de volet
 Ctrl+A, puis b::tmux : écrire dans tous les volets à la fois
+Ctrl+A, puis t::tmux : terminal flottant, reste
+Ctrl+A, puis N::tmux : notes du projet
 Ctrl+A, puis p::tmux : ouvrir un projet
 Ctrl+A, puis a::tmux : panneau IA
 Ctrl+A, puis i::tmux: tableau de bord'

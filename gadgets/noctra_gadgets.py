@@ -5,7 +5,7 @@
                     toggle <name> | switch on|off <name...> | places <name> | place <latitude;longitude;name>
                     world <zones...> | focus [minutes|stop] | todo [...] | refresh <name> | focus-wait <end>
                     status [...] | new <name> | test <name> | speed [history [clear]] [--json]
-                    scene [--saver] [name|random|list]
+                    scene [--saver] [name|random|list] | workspace [restore [number]|forget|save|offer]
 """
 import calendar
 import ctypes
@@ -1391,6 +1391,11 @@ def scene_command(arguments):
     return worlds.command(arguments)
 
 
+def workspace_command(arguments):
+    import rooms
+    return rooms.command(arguments)
+
+
 def own_new(arguments):
     name = arguments[0] if arguments else ""
     if not own.NAME.fullmatch(name) or name not in OWN and (name in sensors.GADGETS or name in Data.EVERY or name in ("all", "bar", "welcome", "quality")):
@@ -1457,7 +1462,7 @@ def main():
         return 0
     commands = {"dash": dash, "cat": lambda a: dash(a, True), "list": listing, "items": items, "preview": preview, "card": card, "toggle": toggle,
                 "switch": switch, "places": places, "world": world, "focus": focus, "todo": todo, "agenda": agenda,
-                "status": status_command, "new": own_new, "test": own_test, "speed": speed_command, "scene": scene_command}
+                "status": status_command, "new": own_new, "test": own_test, "speed": speed_command, "scene": scene_command, "workspace": workspace_command}
     if command not in commands:
         print(__doc__, file=sys.stderr)
         return 2

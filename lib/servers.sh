@@ -42,6 +42,8 @@ ssh_tiles() { # servers...
       -n "󰒋 $#" sh -c "$run" noctra "$NOCTRA_HOME/bin/noctra" "$1" "$words") || return 1
   fi
   pane=${window#* } window=${window%% *}
+  # No workspace to bring back later.
+  [ -z "$session" ] || tmux set-option -t "=$session:" @noctra_passing 1
   theme_load "$(conf_get theme night)"
   colour="#{?pane_synchronized,$RED,$ACCENT}"
   # Also if somebody has it on for every window.

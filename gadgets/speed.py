@@ -276,7 +276,7 @@ class Test:
             work.close(line)
 
     def transfer(self, name):
-        self.part, work = name, Work(name)
+        self.part, self.refused, work = name, False, Work(name)
         action = self.receive if name == "down" else self.send
         threads = [threading.Thread(target=self.work, args=(action, work), daemon=True) for _ in range(STREAMS)]
         threads.append(threading.Thread(target=self.probe, args=(work,), daemon=True))

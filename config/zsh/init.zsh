@@ -167,6 +167,8 @@ _noctra_complete() {
       ;;
     status) (( CURRENT == 3 )) && items=(add list remove) ;;
     scene) (( CURRENT == 3 )) && items=(pond space fire fireworks aurora code random saver); [[ $words[3] == saver ]] && items=(5 10 30 off) ;;
+    workspace) (( CURRENT == 3 )) && items=(restore on off forget) ;;
+    note) (( CURRENT == 3 )) && items=(show) ;;
     speed) (( CURRENT == 3 )) && items=(history --json) ;;
     focus) items=(25 50 stop status) ;;
     todo) (( CURRENT == 3 )) && items=(done) ;;

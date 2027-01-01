@@ -53,11 +53,27 @@ Chaque raccourci commence par **Ctrl+A**.
 | `c` / `1`–`9` | nouvelle fenêtre / choisir une fenêtre |
 | <code>&#124;</code> / `-` | diviser côte à côte / l’un sous l’autre |
 | `h` `j` `k` `l` | changer de panneau, en majuscule : changer la taille |
-| `p` / `g` / `t` | projet / Lazygit / shell en superposition |
+| `p` / `g` | projet / Lazygit en superposition |
+| `t` | terminal flottant, affiché ou masqué, il reste (`noctra float`) |
+| `N` | notes du projet |
+| `b` | écrire dans tous les volets à la fois |
 | `a` | ouvrir et fermer le panneau de l’IA |
 | `i` | tableau de bord avec chat et météo |
 | `[`, puis `v` et `y` | remonter, sélectionner, copier |
 | `r` | recharger la configuration |
+
+## Espaces de travail, terminal flottant et notes
+
+**Après un redémarrage de l’ordinateur**, tmux est vide. Noctra note chaque minute où vous étiez :
+
+- **Restaurer :** `noctra project` le propose en première entrée pendant la première demi-heure. `noctra workspace restore` marche à tout moment, `noctra workspace` montre les derniers états et `noctra workspace restore 2` en prend un plus ancien.
+- **Ce qui revient :** sessions, fenêtres, disposition et dossiers. Neovim, Vim, Helix, Lazygit, Lazydocker, Yazi, btop, htop et k9s redémarrent, le reste reçoit un shell.
+- **Ce qui n’est pas enregistré :** les saisies, les sorties et les arguments des programmes. Les fichiers restent sur cet ordinateur.
+- **Désactiver :** `noctra workspace off`. `noctra workspace forget` supprime ce qui est mémorisé.
+
+**Terminal flottant :** Ctrl+A, puis `t` l’ouvre au-dessus de votre fenêtre, les mêmes touches le masquent. Ce qui y tourne continue. Chaque session a le sien. `exit` le termine.
+
+**Notes :** Ctrl+A, puis `N` ouvre les notes du projet dans votre éditeur. `noctra note renouveler le certificat` ajoute une ligne, `noctra note show` montre tout. Hors des projets, il y a un fichier commun. Elles sont dans `~/.local/share/noctra/notes`, pas dans le dépôt.
 
 ## Neovim
 
@@ -107,6 +123,8 @@ F10 et F11 fonctionnent aussi : ligne suivante et entrer dans la fonction. Dans 
 | `noctra help` / `noctra help sujet` | afficher toutes les commandes / le guide d’un sujet, par exemple `ai` ou `git` |
 | `noctra guide` | guide avec choix du sujet |
 | `noctra project`, `p` | choisir un projet et l’ouvrir dans tmux |
+| `noctra workspace` / `noctra workspace restore` | afficher / restaurer les espaces de travail |
+| `noctra note` / `noctra note …` | ouvrir les notes du projet / ajouter une ligne |
 | `noctra run`, `nr` | afficher et lancer les tâches du projet : `nr test`, `nr build`, `nr start` |
 | `noctra env` / `noctra env set NOM` | variables du projet / mettre un secret dans le trousseau |
 | `noctra db` / `noctra db query SQL` | consulter les bases de données du projet / interroger en SQL |

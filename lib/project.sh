@@ -55,6 +55,10 @@ project_recent() {
 }
 
 project_preview() { # dir
+  if [ "$1" = workspace ]; then
+    _gadget workspace
+    return
+  fi
   printf '\n'
   project_log "$1" -n 12 --color=always --format='%C(magenta)%h%C(reset) %s %C(dim)%cr%C(reset)'
   printf '\n'
@@ -66,7 +70,7 @@ project_preview() { # dir
 }
 
 # tmux does not allow dots and colons. The checksum keeps equal names apart.
-project_session() { printf '%s-%s' "$(basename "$1" | tr '.: ' '___')" "$(printf '%s' "$1" | cksum | cut -c1-4)"; }
+project_session() { printf '%s-%s' "$(basename "$1" | tr '.: #' '____')" "$(printf '%s' "$1" | cksum | cut -c1-4)"; }
 
 _project_items() {
   local dir head mark sessions folder
@@ -98,12 +102,18 @@ cmd_project() {
     done
     self=$(printf '%q' "$NOCTRA_HOME/bin/noctra")
     items=$(_project_items)
+    # After a restart of the computer the first entry brings everything back.
+    if gadgets_python && name=$(_gadget workspace offer 2>/dev/null) && [ -n "$name" ]; then items="workspace$name"$'\n'"$items"; fi
     if [ -z "$items" ]; then
       info "$(t project_none "$(project_roots | tr '\n' ' ')")"
       return 0
     fi
     dir=$(printf '%s\n' "$items" | pick "$(t menu_project)" "$(t project_hint)" --ansi --preview-window 'right,58%,border-left,<40(hidden)' \
       --preview "$self _project {1}") || return 0
+    if [ "$dir" = workspace ]; then
+      cmd_workspace restore
+      return
+    fi
   fi
   [ -d "$dir" ] || {
     err "$(t project_unknown "$dir")"
@@ -112,10 +122,12 @@ cmd_project() {
   dir=$(cd "$dir" && pwd -P)
   name=$(project_session "$dir")
   if ! tmux has-session -t "=$name" 2>/dev/null; then
-    tmux new-session -d -s "$name" -c "$dir" -n code
+    # Everything new starts in this folder. As an argument (-c) tmux would run what stands in #( ) of its name.
+    cd "$dir" || return
+    tmux new-session -d -s "$name" -n code
     tmux send-keys -t "=$name:code" "${VISUAL:-${EDITOR:-nvim}} ." Enter
-    tmux new-window -d -t "=$name:" -c "$dir" -n shell
-    tmux new-window -d -t "=$name:" -c "$dir" -n git
+    tmux new-window -d -t "=$name:" -n shell
+    tmux new-window -d -t "=$name:" -n git
     tmux send-keys -t "=$name:git" lazygit Enter
   fi
   if [ -n "${TMUX:-}" ]; then

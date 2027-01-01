@@ -753,6 +753,9 @@ class Stage:
                     elif not self.key(key):
                         return 0
         finally:
+            # Nothing may interrupt this, or the terminal stays as it is now.
+            for name in (signal.SIGTERM, signal.SIGHUP):
+                signal.signal(name, signal.SIG_IGN)
             sys.stdout.write("\x1b[?1003l\x1b[?1006l\x1b[?2026l\x1b[0m\x1b[?7h\x1b[?25h\x1b[?1049l")
             sys.stdout.flush()
             settle(stdin)
